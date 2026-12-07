@@ -16,7 +16,7 @@ view App<> >> [
       ];
       row<"header-links"> >> [
         link >> <"Documentation", "/docs.html", "header-link">
-        link >> <"GitHub", "https://github.com/kuza-lang/kuza", "header-link">
+        link >> <"GitHub", "https://github.com/Asadov-A/kuza", "header-link">
       ];
     ];
   ];
@@ -73,7 +73,7 @@ view App<> >> [
       card<"next-card"> >> [
         para >> <"Examples", "next-title">
         para >> <"Programs and sites to copy from, from counters to HTTP servers.", "next-text">
-        link >> <"Browse on GitHub", "https://github.com/kuza-lang/kuza/tree/main/packages/core/examples", "next-link">
+        link >> <"Browse on GitHub", "https://github.com/Asadov-A/kuza/tree/main/packages/core/examples", "next-link">
       ];
     ];
   ];
