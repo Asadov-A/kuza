@@ -1,6 +1,6 @@
 {
   "name": "kuza-lang",
-  "version": "0.5.7",
+  "version": "0.5.8",
   "description": "Kuza CLI — run, build, check and ship sites with an AI assistant",
   "license": "MIT",
   "type": "module",
