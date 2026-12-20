@@ -1,0 +1,11 @@
+use "../../packages/contracts/src/pricing.kuza";
+
+## Kuza-бэкенд: один и тот же контракт с фронтендом.
+func price<> >> [
+  :raw = param >> "cents";
+  :cents = normalizeCents<raw>;
+  respond >> <{ cents: cents, label: formatPrice<cents> }, 200>;
+];
+
+route >> <"GET", "/api/price/:cents", price>;
+listen >> int >> env >> "PORT";

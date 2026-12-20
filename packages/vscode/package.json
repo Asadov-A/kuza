@@ -8,9 +8,9 @@
   "icon": "icons/kuza-dark.png",
   "repository": {
     "type": "git",
-    "url": "https://github.com/kuza-lang/kuza.git"
+    "url": "https://github.com/Asadov-A/kuza.git"
   },
-  "homepage": "https://github.com/kuza-lang/kuza#readme",
+  "homepage": "https://github.com/Asadov-A/kuza#readme",
   "galleryBanner": {
     "color": "#101417",
     "theme": "dark"

@@ -84,6 +84,11 @@
       "id": "integration",
       "title": "Интеграции",
       "titleEn": "Integration"
+    },
+    {
+      "id": "async",
+      "title": "Асинхронность",
+      "titleEn": "Async"
     }
   ],
   "keywords": [
@@ -397,6 +402,20 @@
       "example": ":t = typeof >> 42;",
       "codegen": "typeof ({0})",
       "returns": "string"
+    },
+    {
+      "id": "new",
+      "name": "new",
+      "aliases": [],
+      "category": "types",
+      "args": "single",
+      "params": [
+        "constructorCall"
+      ],
+      "description": "Создать экземпляр класса из npm-пакета: new >> Database<\":memory:\">;",
+      "example": ":db = new >> Date<0>;",
+      "codegen": "new {0}",
+      "returns": "any"
     },
     {
       "id": "int",
@@ -3334,6 +3353,265 @@
       "example": "choices<\"План\", [\"Free\", \"Pro\"], \"plan\">;",
       "codegen": "__kz.siteChoices({rest})",
       "returns": "void"
+    },
+    {
+      "id": "all",
+      "name": "all",
+      "aliases": [
+        "promiseAll"
+      ],
+      "category": "async",
+      "args": "single",
+      "params": [
+        "values"
+      ],
+      "description": "Дождаться всех Promise из массива",
+      "example": ":results = all >> [fetchText<\"https://a\">, fetchText<\"https://b\">];",
+      "codegen": "await __kz.all({0})",
+      "returns": "array"
+    },
+    {
+      "id": "allSettled",
+      "name": "allSettled",
+      "aliases": [
+        "settleAll"
+      ],
+      "category": "async",
+      "args": "single",
+      "params": [
+        "values"
+      ],
+      "description": "Дождаться всех Promise и вернуть статусы (fulfilled/rejected)",
+      "example": ":results = allSettled >> tasks;",
+      "codegen": "await __kz.allSettled({0})",
+      "returns": "array"
+    },
+    {
+      "id": "race",
+      "name": "race",
+      "aliases": [
+        "promiseRace"
+      ],
+      "category": "async",
+      "args": "single",
+      "params": [
+        "values"
+      ],
+      "description": "Первый завершившийся Promise",
+      "example": ":first = race >> [fastTask<>, slowTask<>];",
+      "codegen": "await __kz.race({0})",
+      "returns": "any"
+    },
+    {
+      "id": "any",
+      "name": "any",
+      "aliases": [
+        "promiseAny"
+      ],
+      "category": "async",
+      "args": "single",
+      "params": [
+        "values"
+      ],
+      "description": "Первый успешный Promise (ошибки игнорируются)",
+      "example": ":ok = any >> [primary<>, fallback<>];",
+      "codegen": "await __kz.any({0})",
+      "returns": "any"
+    },
+    {
+      "id": "timeout",
+      "name": "timeout",
+      "aliases": [
+        "withTimeout"
+      ],
+      "category": "async",
+      "args": "list",
+      "params": [
+        "promise",
+        "ms",
+        "message"
+      ],
+      "description": "Ограничить ожидание Promise по времени",
+      "example": ":data = timeout >> <task, 2000>;",
+      "codegen": "await __kz.timeout({rest})",
+      "returns": "any",
+      "min": 2,
+      "max": 3
+    },
+    {
+      "id": "retry",
+      "name": "retry",
+      "aliases": [
+        "withRetry"
+      ],
+      "category": "async",
+      "args": "list",
+      "params": [
+        "operation",
+        "options"
+      ],
+      "description": "Повторить асинхронную операцию с задержкой и backoff",
+      "example": ":data = retry >> <(()-> fetchJson<>()), { attempts: 3, delay: 200 }>;",
+      "codegen": "await __kz.retry({rest})",
+      "returns": "any",
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "abortController",
+      "name": "abortController",
+      "aliases": [
+        "newAbort"
+      ],
+      "category": "async",
+      "args": "none",
+      "params": [],
+      "description": "Создать AbortController для отмены async-операций",
+      "example": ":ctrl = abortController<>;",
+      "codegen": "__kz.abortController()",
+      "returns": "AbortController"
+    },
+    {
+      "id": "abortError",
+      "name": "abortError",
+      "aliases": [
+        "cancelError"
+      ],
+      "category": "async",
+      "args": "single",
+      "params": [
+        "reason"
+      ],
+      "description": "Создать стандартную ошибку отмены (AbortError)",
+      "example": "throw >> abortError<\"cancelled\">;",
+      "codegen": "__kz.abortError({0})",
+      "returns": "Error"
+    },
+    {
+      "id": "isAbortError",
+      "name": "isAbortError",
+      "aliases": [],
+      "category": "async",
+      "args": "single",
+      "params": [
+        "error"
+      ],
+      "description": "Проверить, является ли ошибка отменой",
+      "example": "?isAbortError<e> >> [ log >> \"cancelled\"; ]",
+      "codegen": "__kz.isAbortError({0})",
+      "returns": "boolean"
+    },
+    {
+      "id": "mapAsync",
+      "name": "mapAsync",
+      "aliases": [
+        "asyncMap"
+      ],
+      "category": "async",
+      "args": "list",
+      "params": [
+        "items",
+        "fn",
+        "concurrency"
+      ],
+      "description": "Асинхронно преобразовать элементы с ограничением параллельности",
+      "example": ":pages = mapAsync >> <urls, (url) -> fetchText<url>, 4>;",
+      "codegen": "await __kz.mapAsync({rest})",
+      "returns": "array",
+      "min": 2,
+      "max": 3
+    },
+    {
+      "id": "filterAsync",
+      "name": "filterAsync",
+      "aliases": [
+        "asyncFilter"
+      ],
+      "category": "async",
+      "args": "list",
+      "params": [
+        "items",
+        "predicate",
+        "concurrency"
+      ],
+      "description": "Асинхронно отфильтровать элементы",
+      "example": ":ok = filterAsync >> <urls, (url) -> checkUrl<url>, 4>;",
+      "codegen": "await __kz.filterAsync({rest})",
+      "returns": "array",
+      "min": 2,
+      "max": 3
+    },
+    {
+      "id": "forEachAsync",
+      "name": "forEachAsync",
+      "aliases": [
+        "asyncEach"
+      ],
+      "category": "async",
+      "args": "list",
+      "params": [
+        "items",
+        "fn",
+        "concurrency"
+      ],
+      "description": "Асинхронно выполнить действие для каждого элемента",
+      "example": "forEachAsync >> <files, (file) -> writeFile<file, \"...\">, 2>;",
+      "codegen": "await __kz.forEachAsync({rest})",
+      "returns": "void",
+      "min": 2,
+      "max": 3
+    },
+    {
+      "id": "collectAsync",
+      "name": "collectAsync",
+      "aliases": [
+        "gatherAsync"
+      ],
+      "category": "async",
+      "args": "single",
+      "params": [
+        "iterable"
+      ],
+      "description": "Собрать значения async-итератора в массив",
+      "example": ":all = collectAsync >> stream;",
+      "codegen": "await __kz.collectAsync({0})",
+      "returns": "array"
+    },
+    {
+      "id": "promisify",
+      "name": "promisify",
+      "aliases": [
+        "toPromise"
+      ],
+      "category": "async",
+      "args": "single",
+      "params": [
+        "fn"
+      ],
+      "description": "Превратить callback-функцию (error, value) в функцию с Promise",
+      "example": ":readAsync = promisify<fs.readFile>;",
+      "codegen": "__kz.promisify({0})",
+      "returns": "function"
+    },
+    {
+      "id": "callSafely",
+      "name": "callSafely",
+      "aliases": [
+        "safeCall"
+      ],
+      "category": "async",
+      "args": "list",
+      "params": [
+        "fn",
+        "thisArg",
+        "args"
+      ],
+      "description": "Безопасно вызвать sync/async обработчик, не теряя ошибки",
+      "example": "callSafely >> <handler, null, [event]>;",
+      "codegen": "__kz.callSafely({rest})",
+      "returns": "any",
+      "min": 1,
+      "max": 3
     }
   ]
 }

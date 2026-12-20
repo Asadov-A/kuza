@@ -11,6 +11,8 @@
  */
 
 import { spawnSync } from "node:child_process";
+import { lookup } from "node:dns/promises";
+import { isIP } from "node:net";
 import {
   existsSync,
   mkdirSync,
@@ -23,6 +25,7 @@ import {
 import { createInterface } from "node:readline/promises";
 import { dirname, extname, join, relative, resolve, sep } from "node:path";
 import { compile, formatDiagnostic, VERSION } from "kuza-core";
+import { applyCompileHooks, loadProjectConfig } from "./config.js";
 import { cliVersion } from "./kuza-knowledge.js";
 import { danger, dim, success, warning } from "./ui.js";
 
@@ -239,20 +242,33 @@ function preview(content: string): string {
   return lines.slice(0, 8).join("\n") + (lines.length > 8 ? `\n… (${lines.length} lines)` : "");
 }
 
-export function compileCheck(root: string): string {
+/** Проверка проекта ровно так же, как в `kuza check`: config hooks + локальные use. */
+export async function compileCheck(root: string): Promise<string> {
   const files = findKuzaFiles(root);
   if (files.length === 0) return "No .kuza files found.";
+  const cfg = await loadProjectConfig(root);
   const problems: string[] = [];
   for (const path of files) {
     const source = readFileSync(path, "utf8");
-    const result = compile(source, { filename: path });
+    const filename = resolve(path);
+    const prepared = applyCompileHooks(cfg, { source, filename });
+    const result = compile(prepared, {
+      filename,
+      resolveModule: (specifier, from = filename) => {
+        const target = resolve(dirname(from), specifier);
+        return { source: readFileSync(target, "utf8"), filename: target };
+      },
+    });
     if (!result.ok) {
       problems.push(
         `${relative(root, path).split(sep).join("/")}:\n${formatDiagnostic(result.errors[0]!, source)}`,
       );
     }
   }
-  if (problems.length === 0) return `OK — ${files.length} file(s) compile.`;
+  if (problems.length === 0) {
+    const warningText = cfg.warnings.length > 0 ? ` Warnings: ${cfg.warnings.join("; ")}` : "";
+    return `OK — ${files.length} file(s) compile.${warningText}`;
+  }
   return problems.join("\n\n");
 }
 
@@ -366,21 +382,191 @@ function safeRunCommand(command: string, root: string): string | null {
   return null;
 }
 
-/** Защита от обращения к локальным сервисам через fetch (SSRF). */
-function fetchHostAllowed(url: URL): boolean {
-  const host = url.hostname.toLowerCase().replace(/^\[|\]$/g, "");
-  const allow = (process.env.KUZA_AI_FETCH_HOSTS ?? "")
+function normalizedFetchHost(url: URL): string {
+  return url.hostname.toLowerCase().replace(/^\[|\]$/g, "");
+}
+
+function fetchAllowlist(): string[] {
+  return (process.env.KUZA_AI_FETCH_HOSTS ?? "")
     .split(",")
     .map((item) => item.trim().toLowerCase())
     .filter(Boolean);
+}
+
+/** Защита от обращения к локальным именам через fetch (SSRF). */
+function fetchHostAllowed(url: URL): boolean {
+  const host = normalizedFetchHost(url);
+  const allow = fetchAllowlist();
   if (allow.length > 0) {
     return allow.some((entry) => host === entry || host.endsWith(`.${entry}`));
   }
-  if (host === "localhost" || host.endsWith(".localhost") || host === "::1") return false;
-  if (/^127\./.test(host) || /^10\./.test(host) || /^192\.168\./.test(host)) return false;
-  if (/^169\.254\./.test(host) || /^172\.(1[6-9]|2\d|3[01])\./.test(host)) return false;
-  if (/^(fc|fd|fe)[0-9a-f]*:|^fe80:/i.test(host)) return false;
+  if (
+    host === "localhost" ||
+    host.endsWith(".localhost") ||
+    host.endsWith(".local") ||
+    host.endsWith(".internal") ||
+    host === "::1"
+  ) {
+    return false;
+  }
   return true;
+}
+
+function expandIPv6(input: string): number[] | null {
+  const text = input.split("%")[0]!.toLowerCase();
+  if (text.includes(".")) {
+    const lastColon = text.lastIndexOf(":");
+    if (lastColon === -1) return null;
+    const ipv4 = text.slice(lastColon + 1);
+    if (isIP(ipv4) !== 4) return null;
+    const octets = ipv4.split(".").map(Number);
+    const high = ((octets[0]! << 8) | octets[1]!).toString(16);
+    const low = ((octets[2]! << 8) | octets[3]!).toString(16);
+    return expandIPv6(`${text.slice(0, lastColon + 1)}${high}:${low}`);
+  }
+  const halves = text.split("::");
+  if (halves.length > 2) return null;
+  const left = halves[0] ? halves[0].split(":") : [];
+  const right = halves.length === 2 && halves[1] ? halves[1].split(":") : [];
+  const missing = 8 - left.length - right.length;
+  if (halves.length === 2 ? missing < 0 : missing !== 0) return null;
+  const raw =
+    halves.length === 2 ? [...left, ...Array<string>(missing).fill("0"), ...right] : left;
+  if (raw.length !== 8 || raw.some((part) => !/^[0-9a-f]{1,4}$/.test(part))) return null;
+  return raw.map((part) => parseInt(part, 16));
+}
+
+/** true для loopback/private/link-local/reserved адресов — их нельзя fetch-ить агенту. */
+export function isBlockedFetchAddress(address: string): boolean {
+  const value = address.trim().toLowerCase().replace(/^\[|\]$/g, "").split("%")[0]!;
+  const family = isIP(value);
+  if (family === 4) {
+    const [a, b, c] = value.split(".").map(Number) as [number, number, number, number];
+    if (a === 0 || a === 10 || a === 127) return true;
+    if (a === 100 && b >= 64 && b <= 127) return true;
+    if (a === 169 && b === 254) return true;
+    if (a === 172 && b >= 16 && b <= 31) return true;
+    if (a === 192 && b === 168) return true;
+    if (a === 192 && b === 0 && (c === 0 || c === 2)) return true;
+    if (a === 198 && (b === 18 || b === 19)) return true;
+    if (a === 198 && b === 51 && c === 100) return true;
+    if (a === 203 && b === 0 && c === 113) return true;
+    if (a >= 224) return true;
+    return false;
+  }
+  if (family === 6) {
+    if (value.startsWith("::ffff:")) {
+      const mapped = value.slice(7);
+      if (isIP(mapped) === 4) return isBlockedFetchAddress(mapped);
+    }
+    const groups = expandIPv6(value);
+    if (!groups) return true;
+    const [g0, g1, g2, g3, g4, g5, g6, g7] = groups as [
+      number,
+      number,
+      number,
+      number,
+      number,
+      number,
+      number,
+      number,
+    ];
+    if (groups.every((group) => group === 0)) return true;
+    if (g0 === 0 && g1 === 0 && g2 === 0 && g3 === 0 && g4 === 0 && g5 === 0 && g6 === 0 && g7 === 1) {
+      return true;
+    }
+    if ((g0 & 0xfe00) === 0xfc00) return true; // fc00::/7 unique local
+    if ((g0 & 0xffc0) === 0xfe80) return true; // fe80::/10 link-local
+    if ((g0 & 0xff00) === 0xff00) return true; // multicast
+    if (g0 === 0x2002 || (g0 === 0x2001 && g1 === 0)) return true; // 6to4, Teredo
+    if (
+      g0 === 0 &&
+      g1 === 0 &&
+      g2 === 0 &&
+      g3 === 0 &&
+      g4 === 0 &&
+      (g5 === 0xffff || g5 === 0)
+    ) {
+      const mapped = [
+        (g6 >> 8) & 255,
+        g6 & 255,
+        (g7 >> 8) & 255,
+        g7 & 255,
+      ].join(".");
+      return isBlockedFetchAddress(mapped);
+    }
+    return false;
+  }
+  return false;
+}
+
+/** Проверить URL перед каждым сетевым запросом, включая каждый redirect. */
+async function validateFetchUrl(url: URL): Promise<string | null> {
+  if (url.protocol !== "https:" && url.protocol !== "http:") {
+    return "only http(s) URLs are allowed.";
+  }
+  if (!fetchHostAllowed(url)) {
+    return "this host is not allowed. Set KUZA_AI_FETCH_HOSTS to a comma-separated allowlist if you trust it.";
+  }
+  const host = normalizedFetchHost(url);
+  // Явный allowlist — доверие оператора к перечисленным хостам.
+  if (fetchAllowlist().length > 0) return null;
+  if (isBlockedFetchAddress(host)) return "this address is blocked.";
+  try {
+    const addresses = await lookup(host, { all: true, verbatim: true });
+    if (addresses.length === 0) return `cannot resolve host "${host}".`;
+    const blocked = addresses.find((entry) => isBlockedFetchAddress(entry.address));
+    if (blocked) return `host "${host}" resolves to a blocked address (${blocked.address}).`;
+  } catch {
+    return `cannot resolve host "${host}".`;
+  }
+  return null;
+}
+
+const MAX_FETCH_REDIRECTS = 5;
+
+async function discardResponse(response: Response): Promise<void> {
+  try {
+    await response.body?.cancel();
+  } catch {
+    /* тело уже закрыто или недоступно */
+  }
+}
+
+async function readTextCapped(response: Response, limit: number): Promise<string | null> {
+  const length = response.headers.get("content-length");
+  if (length && Number(length) > limit) {
+    await discardResponse(response);
+    return null;
+  }
+  if (!response.body) {
+    const text = await response.text();
+    return text.length > limit ? null : text;
+  }
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let total = 0;
+  let text = "";
+  try {
+    while (true) {
+      const chunk = await reader.read();
+      if (chunk.done) break;
+      total += chunk.value.byteLength;
+      if (total > limit) {
+        await reader.cancel();
+        return null;
+      }
+      text += decoder.decode(chunk.value, { stream: true });
+    }
+    text += decoder.decode();
+    return text;
+  } finally {
+    try {
+      reader.releaseLock();
+    } catch {
+      /* уже освобождён */
+    }
+  }
 }
 
 const PACKAGE_NAME = /^(@[\w.-]+\/)?[\w.-]+(@[\w.^~*<>=|-]+)?$/;
@@ -559,7 +745,7 @@ async function executeActionInner(action: Action, ctx: ToolContext): Promise<str
     }
 
     case "check": {
-      const result = compileCheck(root);
+      const result = await compileCheck(root);
       console.log(dim("› check ") + (result.startsWith("OK") ? success(result) : danger(result.split("\n")[0]!)));
       return result;
     }
@@ -591,37 +777,54 @@ async function executeActionInner(action: Action, ctx: ToolContext): Promise<str
 
     case "fetch": {
       const raw = action.url ?? "";
-      let url: URL;
+      let current: URL;
       try {
-        url = new URL(raw);
+        current = new URL(raw);
       } catch {
         return "ERROR: invalid URL.";
       }
-      if (url.protocol !== "https:" && url.protocol !== "http:") return "ERROR: only http(s) URLs are allowed.";
-      if (!fetchHostAllowed(url)) {
-        return "ERROR: this host is not allowed. Set KUZA_AI_FETCH_HOSTS to a comma-separated allowlist if you trust it.";
-      }
       console.log(dim(`› fetch ${raw}`));
-      let response: Response;
-      try {
-        response = await fetch(url, { signal: AbortSignal.timeout(20_000) });
-      } catch (error) {
-        return `ERROR: request failed: ${error instanceof Error ? error.message : String(error)}`;
+      let response: Response | undefined;
+      for (let hop = 0; hop <= MAX_FETCH_REDIRECTS; hop++) {
+        const problem = await validateFetchUrl(current);
+        if (problem) return `ERROR: ${problem}`;
+        try {
+          response = await fetch(current, {
+            signal: AbortSignal.timeout(20_000),
+            redirect: "manual",
+          });
+        } catch (error) {
+          return `ERROR: request failed: ${error instanceof Error ? error.message : String(error)}`;
+        }
+        if (![301, 302, 303, 307, 308].includes(response.status)) break;
+        if (hop === MAX_FETCH_REDIRECTS) return "ERROR: too many redirects.";
+        const location = response.headers.get("location");
+        if (!location) return `ERROR: HTTP ${response.status} for ${current.href}`;
+        let next: URL;
+        try {
+          next = new URL(location, current);
+        } catch {
+          return "ERROR: invalid redirect URL.";
+        }
+        await discardResponse(response);
+        current = next;
+        response = undefined;
       }
-      if (!response.ok) return `ERROR: HTTP ${response.status} for ${raw}`;
-      if (response.url && !fetchHostAllowed(new URL(response.url))) {
-        return "ERROR: redirect pointed to a blocked host.";
+      if (!response) return "ERROR: request failed.";
+      if (!response.ok) {
+        await discardResponse(response);
+        return `ERROR: HTTP ${response.status} for ${current.href}`;
       }
-      const text = await response.text();
-      if (text.length > MAX_FETCH) return "ERROR: response is too large (>2 MB).";
+      const text = await readTextCapped(response, MAX_FETCH);
+      if (text === null) return "ERROR: response is too large (>2 MB).";
       if (!action.path) return cap(text, 12000);
       const path = safePath(root, action.path);
       if (!path) return "ERROR: path is outside the project.";
       if (!WRITABLE.has(extname(path))) return `ERROR: ${extname(path) || "this file type"} is read-only.`;
-      if (!(await askConfirm(`Save ${url.host} to ${action.path}?`, ctx))) return "REJECTED: the user did not approve saving it.";
+      if (!(await askConfirm(`Save ${current.host} to ${action.path}?`, ctx))) return "REJECTED: the user did not approve saving it.";
       mkdirSync(dirname(path), { recursive: true });
       writeFileSync(path, text, "utf8");
-      return `Saved ${raw} → ${action.path} (${text.length} bytes).`;
+      return `Saved ${current.href} → ${action.path} (${text.length} bytes).`;
     }
 
     case "version": {

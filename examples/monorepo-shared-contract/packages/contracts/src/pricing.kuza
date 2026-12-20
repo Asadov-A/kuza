@@ -1,0 +1,19 @@
+## Общий контракт данных (monorepo example).
+## Собирается в pricing.js: kuza build packages/contracts/src/pricing.kuza --lib
+
+func normalizeCents<raw> >> [
+  :value = int >> raw;
+  ## NaN не равен сам себе; отрицательные суммы сбрасываем в 0.
+  ?value != value or value < 0 >> [
+    return 0;
+  ];
+  return value;
+];
+
+func formatPrice<cents> >> [
+  :whole = floor >> (cents / 100);
+  :rest = cents % 100;
+  :text = str >> rest;
+  :padded = padLeft >> <text, 2, "0">;
+  return "$" + whole + "." + padded;
+];

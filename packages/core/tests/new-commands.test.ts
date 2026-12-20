@@ -86,6 +86,26 @@ describe("таблицы как основной вид данных", () => {
     );
     expect(out).toEqual(["2"]);
   });
+
+  it("new создаёт экземпляр класса, а не вызывает его как функцию", async () => {
+    const out = await messages([":c = new >> Date<0>;", "log >> c.getFullYear<>;"].join("\n"));
+    expect(out).toEqual(["1970"]);
+  });
+
+  it("new поддерживает члены объекта: new >> ns.Class<args>", async () => {
+    const out = await messages(
+      [
+        'use "node:events";',
+        ":emitter = new >> events.EventEmitter<>;",
+        ":seen = [];",
+        ":handler = (value) -> seen.push<value>;",
+        'emitter.on<"ping", handler>;',
+        'emitter.emit<"ping", 7>;',
+        "log >> seen[0];",
+      ].join("\n"),
+    );
+    expect(out).toEqual(["7"]);
+  });
 });
 
 describe("интеграция с хостом", () => {

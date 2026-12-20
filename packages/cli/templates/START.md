@@ -92,7 +92,35 @@ npx kuza help                 # short terminal help
 command, CLI command, AI setup example and plugin/backend reference. `kuza docs`
 never points to a dead external link: it opens that local file.
 
-## 5. AI assistant and agent
+## 5. Integrations
+
+Verified integrations are real, tested packages you can add safely:
+
+```bash
+npx kuza integrations        # verified list + roadmap catalog
+npx kuza integrate zod       # files in kuza/integrations/zod + dependency
+npx kuza integrate dayjs
+npx kuza integrate react     # functions Kuza imported by React
+npx kuza integrate express   # Express server calling Kuza functions
+npx kuza remove              # remove kuza-lang from package.json, keep files
+```
+
+Only `verified` entries can be installed. `candidate`/`planned` entries are
+refused until they have a real test. Each integration creates files under
+`kuza/integrations/<id>/` and never overwrites existing ones. Docs:
+`docs/integrations/` in the repository.
+
+If you later add Kuza to another existing project, use the smart installer:
+
+```bash
+npx kuza new . --mode minimal     # only package.json + kuza-lang
+npx kuza new . --dry-run          # preview without writing
+```
+
+It detects React/Vue/Python/.NET/workspaces, preserves existing files and skips
+a monorepo root unless you pass `--allow-root`.
+
+## 6. AI assistant and agent
 
 `kuza ai` is the single entry point. It reads `.kuza`, `.html`, `.js`, `.ts`,
 `.json` and `.md` files from the current folder, can open URLs from your prompt,
@@ -186,7 +214,7 @@ If plain `kuza` in PowerShell behaves like an old version while `npx kuza`
 works, run `npx kuza doctor`: it shows the active CLI, the global package version
 and the execution policy that may block `kuza.ps1`.
 
-## 6. Backend
+## 7. Backend
 
 ```kuza
 func home<> >> [
@@ -201,7 +229,7 @@ Run with `kuza serve server.kuza`, then open `http://localhost:3000`.
 `param`, `query`, `requestBody`, `header`, `method` and `serverPath` read the
 current request.
 
-## 7. Plugins
+## 8. Plugins
 
 Create `kuza.config.js` next to `package.json`:
 
@@ -228,7 +256,7 @@ export default {
 };
 ```
 
-## 8. VS Code
+## 9. VS Code
 
 Search for **Kuza** in the Extensions panel, or install the local
 `packages/vscode/*.vsix` via **Install from VSIX…**. The extension gives

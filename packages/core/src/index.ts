@@ -28,6 +28,68 @@ export {
   findCommand,
 } from "./builtins.js";
 export type { CommandDef, CategoryDef, KeywordDef, StructureDef } from "./builtins.js";
+export {
+  ADAPTER_API_VERSION,
+  KUZA_RUNTIME_FEATURES,
+  analyzeDependencies,
+  classifyModule,
+  detectRuntimeFeatures,
+  detectVersionConflict,
+  interopModule,
+  listExportTargets,
+  parsePackageSpecifier,
+  resolvePackageEntry,
+  satisfiesVersionRange,
+} from "./interop.js";
+export type {
+  DependencyReport,
+  InteropMode,
+  InteropResult,
+  ModuleKind,
+  ModuleShape,
+  PackageJsonLike,
+  PackageSpecifier,
+  ResolveEntryOptions,
+  ResolvedEntry,
+  RuntimeFeatureSet,
+  KuzaRuntimeFeature,
+} from "./interop.js";
+export {
+  COMPATIBILITY_LEVELS,
+  checkAdapterCompatibility,
+  createAdapterContext,
+  defineAdapter,
+  validateAdapter,
+} from "./adapter.js";
+export type {
+  AdapterBuildConfig,
+  AdapterCompatibility,
+  AdapterCompatibilityReport,
+  AdapterContext,
+  AdapterFile,
+  AdapterIssue,
+  AdapterPackage,
+  AdapterRuntimeConfig,
+  AdapterTypesConfig,
+  AdapterValidationResult,
+  CompatibilityLevel,
+  KuzaAdapter,
+} from "./adapter.js";
+export {
+  analyzeDts,
+  diagnoseTypesEntry,
+  generateDeclarations,
+  validateDeclarations,
+} from "./typescript.js";
+export type {
+  DeclarationResult,
+  DtsDiagnostic,
+  DtsExport,
+  DtsSummary,
+  KuzaDeclaration,
+  TypeEntryDiagnosis,
+  TypesResolveOptions,
+} from "./typescript.js";
 
 export interface CompileOptions extends CodegenOptions {
   /** Имя файла — только для сообщений об ошибках. */
@@ -87,6 +149,15 @@ export interface RunResult {
   error?: Diagnostic;
 }
 
+export interface RunOptions extends CompileOptions {
+  /**
+   * Не перехватывать console: вывод сразу идёт в настоящий консоль.
+   * Нужно для долгоживущих серверов (`kuza serve`), где обработчики
+   * пишут уже после возврата run().
+   */
+  liveConsole?: boolean;
+}
+
 function formatValue(value: unknown): string {
   if (typeof value === "string") return value;
   if (value === undefined) return "undefined";
@@ -105,8 +176,9 @@ function formatValue(value: unknown): string {
  * Выполнить программу и вернуть всё, что она вывела в консоль.
  * Работает и в Node.js, и в браузере.
  */
-export async function run(source: string, options: CompileOptions = {}): Promise<RunResult> {
-  const compiled = compile(source, { ...options, includeRuntime: true, mode: "runtime" });
+export async function run(source: string, options: RunOptions = {}): Promise<RunResult> {
+  const { liveConsole, ...compileOptions } = options;
+  const compiled = compile(source, { ...compileOptions, includeRuntime: true, mode: "runtime" });
   if (!compiled.ok) {
     return { ok: false, output: [], error: compiled.errors[0] };
   }
@@ -115,7 +187,7 @@ export async function run(source: string, options: CompileOptions = {}): Promise
   const push = (type: LogEntry["type"]) => (...args: unknown[]) => {
     output.push({ type, message: args.map(formatValue).join(" ") });
   };
-  const fakeConsole = {
+  const captureConsole = {
     log: push("log"),
     info: push("info"),
     warn: push("warn"),
@@ -126,18 +198,19 @@ export async function run(source: string, options: CompileOptions = {}): Promise
       output.length = 0;
     },
   };
+  const fakeConsole = liveConsole ? globalThis.console : captureConsole;
 
-  // new Function не умеет import(), поэтому даём рантайму свою функцию импорта.
-  const importRuntime = globalThis as unknown as {
-    __kzImport?: (specifier: string) => Promise<unknown>;
-  };
-  const previousImport = importRuntime.__kzImport;
-  importRuntime.__kzImport = (specifier: string) => import(specifier);
-
+  // new Function не умеет import(), поэтому передаём функцию импорта параметром:
+  // каждый запуск получает собственный контекст, без гонки через globalThis.
+  const importModule = (specifier: string) => import(specifier);
   try {
     // eslint-disable-next-line no-new-func
-    const factory = new Function("console", `${compiled.code}\n;return __kz.__main();`);
-    await factory(fakeConsole);
+    const factory = new Function(
+      "console",
+      "__kzImport",
+      `${compiled.code}\n;return __kz.__main();`,
+    );
+    await factory(fakeConsole, importModule);
     return { ok: true, output };
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
@@ -147,7 +220,5 @@ export async function run(source: string, options: CompileOptions = {}): Promise
       output,
       error: { message, line: 0, column: 0, source: "runtime" },
     };
-  } finally {
-    importRuntime.__kzImport = previousImport;
   }
 }

@@ -4,7 +4,7 @@
 
 Версия: 0.5.7. Расширение файлов: `.kuza`. маленький язык, который компилируется в JavaScript.
 
-Всего команд: **186**.
+Всего команд: **202**.
 
 ## Синтаксис
 
@@ -87,6 +87,7 @@ func add<a, b> >> [
 | Команда | Что делает | Пример |
 | --- | --- | --- |
 | `typeof` (type) | Тип значения: number, string, object, boolean... | `:t = typeof >> 42;` |
+| `new` | Создать экземпляр класса из npm-пакета: new >> Database<":memory:">; | `:db = new >> Date<0>;` |
 | `int` (toInt) | Превратить в целое число | `:n = int >> "42";` |
 | `float` (toFloat) | Превратить в число с дробной частью | `:x = float >> "3.14";` |
 | `str` (toStr) | Превратить в строку | `:s = str >> 42;` |
@@ -341,6 +342,26 @@ func add<a, b> >> [
 | `onEvent` | Подписаться на событие хоста или другой части приложения | `onEvent >> <"kuza:count", (data) -> log >> data>;` |
 | `hostCall` | Вызвать функцию, которую хост (React/Vue/Node) положил в globalThis | `:result = hostCall >> <"onLogin", { id: 1 }>;` |
 | `hostValue` | Прочитать значение из globalThis хоста | `:token = hostValue >> "__INITIAL_STATE__";` |
+
+### Асинхронность
+
+| Команда | Что делает | Пример |
+| --- | --- | --- |
+| `all` (promiseAll) | Дождаться всех Promise из массива | `:results = all >> [fetchText<"https://a">, fetchText<"https://b">];` |
+| `allSettled` (settleAll) | Дождаться всех Promise и вернуть статусы (fulfilled/rejected) | `:results = allSettled >> tasks;` |
+| `race` (promiseRace) | Первый завершившийся Promise | `:first = race >> [fastTask<>, slowTask<>];` |
+| `any` (promiseAny) | Первый успешный Promise (ошибки игнорируются) | `:ok = any >> [primary<>, fallback<>];` |
+| `timeout` (withTimeout) | Ограничить ожидание Promise по времени | `:data = timeout >> <task, 2000>;` |
+| `retry` (withRetry) | Повторить асинхронную операцию с задержкой и backoff | `:data = retry >> <(()-> fetchJson<>()), { attempts: 3, delay: 200 }>;` |
+| `abortController` (newAbort) | Создать AbortController для отмены async-операций | `:ctrl = abortController<>;` |
+| `abortError` (cancelError) | Создать стандартную ошибку отмены (AbortError) | `throw >> abortError<"cancelled">;` |
+| `isAbortError` | Проверить, является ли ошибка отменой | `?isAbortError<e> >> [ log >> "cancelled"; ]` |
+| `mapAsync` (asyncMap) | Асинхронно преобразовать элементы с ограничением параллельности | `:pages = mapAsync >> <urls, (url) -> fetchText<url>, 4>;` |
+| `filterAsync` (asyncFilter) | Асинхронно отфильтровать элементы | `:ok = filterAsync >> <urls, (url) -> checkUrl<url>, 4>;` |
+| `forEachAsync` (asyncEach) | Асинхронно выполнить действие для каждого элемента | `forEachAsync >> <files, (file) -> writeFile<file, "...">, 2>;` |
+| `collectAsync` (gatherAsync) | Собрать значения async-итератора в массив | `:all = collectAsync >> stream;` |
+| `promisify` (toPromise) | Превратить callback-функцию (error, value) в функцию с Promise | `:readAsync = promisify<fs.readFile>;` |
+| `callSafely` (safeCall) | Безопасно вызвать sync/async обработчик, не теряя ошибки | `callSafely >> <handler, null, [event]>;` |
 
 ## Как добавить свою команду
 

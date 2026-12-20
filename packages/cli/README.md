@@ -21,23 +21,50 @@ main.kuza           the whole app: structure, logic and state
 public/styles.css   optional starter design (delete the link in index.html to reset)
 public/favicon.svg  site icon
 START.md            short getting-started guide
-public/docs.html           full local reference (132 commands, CLI, AI, backend)
+public/docs.html    full local reference (all commands, CLI, AI, backend)
 .env.example        copy to .env to connect AI
 README.md
 .gitignore
 ```
 
-Installing into an existing project (React, Next.js, etc.) **never overwrites**
-your files — scaffolding only runs when the folder is effectively empty.
+Installing into an existing project (React, Vue, Next.js, Python, .NET, …)
+**never overwrites** your files: the smart installer detects the project from
+manifests, dependencies, sources and workspace files and adds only the
+`kuza-lang` dependency. A folder with just `.git` or a README still counts as
+new and gets the starter. An existing Kuza project is preserved, and a monorepo
+root is skipped automatically.
+
+Install modes: `minimal`, `standard` (default), `full`, `integration`, `custom`,
+`script`. Use `--dry-run` to preview, `--force` to overwrite, `--allow-root` to
+explicitly allow a workspace root, and `--json` for a machine-readable report.
+
 Without installing, use `npx kuza-lang@latest new my-site`. Always include
 `@latest`: npx caches older releases and plain `npx kuza-lang` can silently run
 an outdated version. Inside a project, `npx kuza` uses the installed local one.
+
+## Integrations
+
+```bash
+kuza integrations          # verified integrations + prioritized catalog
+kuza integrate zod         # add a verified integration safely
+kuza integrate dayjs my-app
+kuza integrate zod --dry-run
+kuza remove                # remove kuza-lang from package.json, keep your files
+```
+
+Only `verified` integrations can be installed; `candidate` and `planned`
+entries are refused until a real test exists. Verified today: `zod` 4.6.7,
+`dayjs` 1.11.23, `react` 19.3.1, `express` 5.3.0. Docs and cross-technology
+guides: [docs/integrations/README.md](../../docs/integrations/README.md).
 
 ## CLI commands
 
 | Command | What it does |
 | --- | --- |
-| `kuza new <dir>` (`init`, `create`) | create a project; `--script` for a console app, `--force` to overwrite |
+| `kuza new <dir>` (`init`, `create`) | create a project; `--mode`, `--integration`, `--script`, `--force`, `--dry-run`, `--json` |
+| `kuza integrations` | list verified integrations and the roadmap catalog (`--json`) |
+| `kuza integrate <id>` (`add`) | safely add a verified integration to this project |
+| `kuza remove` (`uninstall`) | remove `kuza-lang` from `package.json`, keep user files |
 | `kuza start` (`dev`) | dev server at `http://localhost:5173`; `--port=3000` |
 | `kuza build` | build `dist/index.html` and `dist/<page>/index.html` |
 | `kuza check` (`doctor`) | check every `.kuza` file without running |

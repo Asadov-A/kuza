@@ -1,0 +1,16 @@
+{
+  "name": "kuza-monorepo-shared-contract",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "build:contract": "npx kuza build packages/contracts/src/pricing.kuza --lib",
+    "api": "npx kuza serve apps/api/server.kuza",
+    "web:react": "node apps/web-react/render.mjs",
+    "web:vue": "node apps/web-vue/render.mjs",
+    "mobile": "node apps/mobile/client.mjs"
+  }
+}

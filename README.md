@@ -30,10 +30,12 @@ func increase<> >> [
 | `kuza-lang` | CLI `kuza`: `new`, `start`, `build`, `check`, `serve`, `ai`, REPL. Зависит от `kuza-core`. |
 | `kuza-vscode` | расширение VS Code: подсветка, автодополнение, ошибки, кнопки Run/Dev/Build/AI. |
 
-`npm install kuza-lang` в пустой папке создаёт базовый проект:
-`index.html`, `main.kuza`, `public/favicon.svg`, `START.md`, `README.md`,
-`.gitignore` и обновляет `package.json`. В уже существующем проекте с другими зависимостями postinstall
-ничего не трогает.
+`npm install kuza-lang` в пустой папке (или папке только с `.git`/README)
+создаёт базовый проект: `index.html`, `main.kuza`, `public/favicon.svg`,
+`START.md`, `README.md`, `.gitignore` и обновляет `package.json`. В уже
+существующем проекте (React, Vue, Python, .NET, …) postinstall добавляет только
+зависимость `kuza-lang` и не создаёт landing/docs. Существующий Kuza-проект не
+перезаписывается, а корень monorepo автоматически пропускается.
 
 ## Быстрый старт
 
@@ -57,7 +59,7 @@ kuza doctor         # проверить, какой kuza реально зап�
 ```
 
 Полная инструкция после установки — в `START.md`. Полный список команд:
-[docs/commands.md](docs/commands.md) (186 команд, генерируется из
+[docs/commands.md](docs/commands.md) (202 команды, генерируется из
 `packages/core/commands.json`).
 
 ## Таблицы, npm-пакеты и React/Vue/Svelte
@@ -104,6 +106,103 @@ console.log(total([1, 2, 3])); // 6
 `kuza c` (check), `kuza r main.kuza` (run), `kuza s server.kuza` (serve),
 `kuza a "вопрос"` (ai), `kuza g "задача"` (agent), `kuza u` (upgrade).
 
+## Умная установка и интеграции
+
+`kuza new`/`init`/`create` и postinstall используют один движок, который сначала
+определяет проект по манифестам, зависимостям, исходникам и workspace-файлам —
+`.git` и README сами по себе проектом не считаются.
+
+| Режим | Пустой каталог | Существующий проект | Kuza-проект |
+| --- | --- | --- | --- |
+| `standard` | полный стартовый сайт | только `kuza-lang` | ничего не меняет |
+| `minimal` | `package.json` + зависимость | `package.json` + зависимость | без дублей |
+| `full` | полный стартовый сайт | досоздаёт недостающее | досоздаёт недостающее |
+| `integration` | файлы интеграции | файлы интеграции + зависимость | то же |
+| `custom` | `--with` модули | `--with` модули | `--with` модули |
+| `script` | консольный `main.kuza` | консольный `main.kuza` | консольный `main.kuza` |
+
+```bash
+kuza new . --mode minimal                 # добавить Kuza в текущий проект
+kuza new app --integration zod            # проект с проверенной интеграцией
+kuza new . --mode custom --with page,docs # выбрать модули
+kuza new . --dry-run                      # показать план
+kuza new . --force                        # разрешить перезапись
+kuza new . --allow-root                   # явно разрешить корень monorepo
+kuza new app --script                     # совместимость: режим script
+```
+
+Существующие файлы не перезаписываются без `--force`, битый `package.json`
+сохраняется, повторный запуск не дублирует зависимости. Отчёт печатает
+`Detected`, `Mode`, `Created`, `Updated`, `Skipped`, зависимости, скрипты,
+интеграции и следующие шаги; `--json` даёт тот же отчёт машинно.
+
+Проверенные интеграции (реальный тест с настоящим пакетом):
+
+| id | Пакет | Проверено | Что даёт |
+| --- | --- | --- | --- |
+| `zod` | `zod` | 4.6.7 | runtime-валидация |
+| `dayjs` | `dayjs` | 1.11.23 | даты |
+| `react` | `react` | 19.3.1 | функции Kuza в React |
+| `express` | `express` | 5.3.0 | Kuza-функции в Express + статика |
+| `lodash` | `lodash` | 4.18.1 | утилиты массивов/объектов/строк |
+| `semver` | `semver` | 7.8.6 | semver-диапазоны |
+| `marked` | `marked` | 18.4.2 | Markdown в HTML |
+| `ms` | `ms` | 2.1.3 | длительности |
+| `pluralize` | `pluralize` | 8.0.0 | множественные формы |
+| `qs` | `qs` | 6.17.2 | query-строки |
+| `dotenv` | `dotenv` | 18.0.10 | `.env` |
+| `yaml` | `yaml` | 2.9.1 | YAML |
+| `uuid` | `uuid` | 14.0.3 | UUID v4 |
+| `nanoid` | `nanoid` | 6.0.2 | идентификаторы |
+| `cookie` | `cookie` | 2.0.2 | HTTP cookie |
+| `jsonwebtoken` | `jsonwebtoken` | 9.0.3 | JWT |
+| `minimatch` | `minimatch` | 11.0.19 | glob-паттерны |
+| `picocolors` | `picocolors` | 1.1.1 | раскраска терминала |
+| `validator` | `validator` | 13.15.35 | email/URL валидаторы |
+| `slugify` | `slugify` | 1.6.9 | slug-строки |
+| `ajv` | `ajv` | 8.20.0 | JSON-схемы валидации |
+| `chalk` | `chalk` | 6.0.1 | цветная выводка терминала |
+| `moment` | `moment` | 2.31.0 | даты и форматы |
+| `cors` | `cors` | 2.8.6 | CORS-middleware для Express |
+| `helmet` | `helmet` | 9.0.0 | security-заголовки |
+| `pino` | `pino` | 10.4.0 | структурированные JSON-логи |
+| `supertest` | `supertest` | 7.3.2 | HTTP-утверждения |
+| `undici` | `undici` | 8.14.1 | fetch/Request/Response |
+| `better-sqlite3` | `better-sqlite3` | 13.2.0 | локальная SQLite |
+| `zustand` | `zustand` | 5.1.0 | хранилище для client-состояния |
+| `ws` | `ws` | 8.23.4 | WebSocket-соединения |
+| `glob` | `glob` | 15.0.9 | glob-поиск файлов |
+| `vue` | `vue` | 3.5.48 | Vue 3 реактивность и SSR API |
+| `json5` | `json5` | 2.2.3 | JS-совместимый JSON-парсинг |
+| `axios` | `axios` | 1.22.0 | HTTP-клиент: getUri, isAxiosError, конфигурация запросов. |
+| `date-fns` | `date-fns` | 4.4.0 | Функциональные даты: parseISO, format, addDays и др. |
+| `rxjs` | `rxjs` | 7.8.2 | Потоки: of, subscribe, observable-операторы. |
+| `ramda` | `ramda` | 0.32.0 | Функциональные утилиты: sum, uniq, map и каррирование. |
+| `koa` | `koa` | 3.3.1 | Минималистичный HTTP-фреймворк: new Koa, listen, middleware. |
+| `hono` | `hono` | 5.0.3 | Лёгкий веб-фреймворк: Hono, app.get, app.request. |
+| `fastify` | `fastify` | 5.12.10 | Быстрый HTTP-фреймворк: fastify(), routes, inject. |
+| `cheerio` | `cheerio` | 1.2.0 | jQuery-подобный парсинг HTML: load, селекторы, length. |
+| `js-yaml` | `js-yaml` | 5.6.1 | YAML: load/dump, схемы и ошибки разбора. |
+| `debug` | `debug` | 4.4.3 | Namespace-логирование с включением через DEBUG. |
+| `lru-cache` | `lru-cache` | 11.6.3 | LRU-кэш: new LRUCache, set/get/has, вытеснение. |
+
+```bash
+kuza integrations          # verified + каталог направлений
+kuza integrations --search zod --status verified
+kuza integrate zod         # добавить проверенную интеграцию
+kuza inspect zod           # версия пакета, диапазон, рекомендации
+kuza adapters              # обнаружение и применение сторонних адаптеров (Adapter SDK)
+kuza types main.kuza --out .kuza/types   # генерация .d.ts для .kuza-файла
+kuza remove                # убрать kuza-lang из package.json, файлы остаются
+```
+
+`kuza integrate` отказывается ставить `candidate`/`planned`: совместимость без
+теста не обещается. Каталог, статусы и кросс-технологические сценарии —
+[docs/integrations/README.md](docs/integrations/README.md).
+Гайд по адаптерам: [docs/adapters.md](docs/adapters.md).
+Бенчмарки (компиляция, разрешение импортов, асинхронное выполнение, память,
+стартап): `node scripts/benchmarks.mjs`.
+
 ## ИИ-помощник и агент
 
 `kuza ai` — единый вход. Он сам решает: ответить на вопрос (прочитав файлы
@@ -131,7 +230,7 @@ stdin для подтверждений и открывает новую сес�
 
 - **Правила проекта** из `AGENTS.md`, `KUZA.md`, `CLAUDE.md`; `kuza new` создаёт
   `AGENTS.md` сразу.
-- **Знание языка** собирается из компилятора: все 186 команд, таблицы, страницы,
+- **Знание языка** собирается из компилятора: все 202 команды, таблицы, страницы,
   бэкенд, npm-модули, версии ядра и CLI. После `npm run generate` модель знает
   новые команды автоматически.
 - **Контекст и память:** карта файлов в `.kuza/agent/project-map.json`, решения —
@@ -165,6 +264,40 @@ stdin для подтверждений и открывает новую сес�
 
 Без ключа доступны только чтение и диагностика: `kuza agent --print-prompt`
 покажет системный промпт, а `kuza check` проверит код.
+
+## Что нового в 0.5.8
+
+- Умная установка: `kuza new/init/create` и postinstall определяют проект
+  (пустой, существующий, Kuza, monorepo) и не засоряют чужие каталоги. Режимы
+  `minimal`, `standard`, `full`, `integration`, `custom`, `script`; флаги
+  `--dry-run`, `--force`, `--allow-root`, `--with`, `--without`, `--json`.
+- Проверенные интеграции `zod`, `dayjs`, `react`, `express` с реальными тестами,
+  `kuza integrations`, `kuza integrate <id>` и безопасный `kuza remove`.
+  Каталог направлений честно разделён на `verified`/`candidate`/`planned`.
+- Рантайм `use "pkg"` разворачивает CommonJS/default-экспорт, если `default`
+  покрывает все именованные экспорты: `dayjs(...)`, `React.createElement`,
+  `express()` работают напрямую, а `zod`/`node:path` остаются namespace.
+- Стабилизация dev-сервера (`kuza start`): отдаются только файлы из `public/`,
+  закрыты обход каталогов, симлинки и некорректные URL; `</script>` в
+  скомпилированной странице экранируется; live reload следит за проектом.
+- `kuza build` очищает `dist/` перед сборкой, `kuza check` пропускает
+  `node_modules`, `dist` и скрытые каталоги.
+- Локальные модули `use "./file.kuza"` разрешаются рекурсивно, с защитой от
+  циклов и повторным подключением общих зависимостей. `resolveModule` получил
+  необязательный второй аргумент `from`.
+- Объявленные переменные и параметры важнее команд без аргументов: `:id = ...`
+  больше не превращается в `uuid()` при чтении `id`.
+- Изоляция запусков: `run()` больше не меняет `globalThis.__kzImport`, а
+  параллельные запуски не смешивают вывод.
+- `kuza serve`: контекст запроса хранится в `AsyncLocalStorage`, тело запроса
+  ограничено 1 МиБ (413), внутренние ошибки отдают общий 500 и пишутся в лог.
+  `kuza run` и `kuza serve` применяют `onCompile` из `kuza.config.js` один раз;
+  серверный режим выводит логи обработчиков напрямую в консоль.
+- Агент: `fetch` защищён от SSRF (только http(s), проверка IP до и после
+  редиректов, лимит размера ответа), `compileCheck` асинхронный и учитывает
+  конфиг и вложенные модули.
+- Документация: исправлены команда `doctor` и ссылки на репозиторий в
+  метаданных VS Code.
 
 ## Что нового в 0.5.7
 

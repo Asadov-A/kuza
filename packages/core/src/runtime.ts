@@ -191,6 +191,128 @@ export const RUNTIME_SOURCE = String.raw`const __kz = {
   env: (name) => (__kz.isNode() ? process.env[String(name)] || "" : ""),
   argv: () => (__kz.isNode() ? process.argv.slice(2) : []),
   sleep: (ms) => new Promise((resolve) => setTimeout(resolve, Number(ms) || 0)),
+  // ── async/await: Promise, concurrency, cancellation, streaming ─────────
+  all: (values) => Promise.all(values),
+  allSettled: (values) => Promise.allSettled(values),
+  race: (values) => Promise.race(values),
+  any: (values) => Promise.any(values),
+  withResolvers: () => {
+    if (typeof Promise.withResolvers === "function") return Promise.withResolvers();
+    let resolve;
+    let reject;
+    const promise = new Promise((res, rej) => {
+      resolve = res;
+      reject = rej;
+    });
+    return { promise, resolve, reject };
+  },
+  timeout: (promise, ms, message) => {
+    const delay = Math.max(0, Number(ms) || 0);
+    let timer;
+    const guard = new Promise((_, reject) => {
+      timer = setTimeout(() => {
+        const error = new Error(
+          message === undefined || message === null
+            ? "Operation timed out after " + delay + " ms"
+            : String(message),
+        );
+        error.name = "TimeoutError";
+        error.code = "ETIMEDOUT";
+        reject(error);
+      }, delay);
+    });
+    return Promise.race([Promise.resolve(promise), guard]).finally(() => clearTimeout(timer));
+  },
+  abortController: () => new AbortController(),
+  abortError: (reason) => {
+    const error = new Error(reason === undefined || reason === null ? "Aborted" : String(reason));
+    error.name = "AbortError";
+    error.code = "ABORT_ERR";
+    return error;
+  },
+  isAbortError: (error) => !!error && (error.name === "AbortError" || error.code === "ABORT_ERR"),
+  async retry(operation, options) {
+    const opts =
+      typeof options === "number"
+        ? { attempts: options }
+        : options && typeof options === "object"
+          ? options
+          : {};
+    const attempts = Math.max(1, Number(opts.attempts === undefined ? 3 : opts.attempts) || 1);
+    const baseDelay = Math.max(0, Number(opts.delay === undefined ? 0 : opts.delay) || 0);
+    const factor = Math.max(1, Number(opts.backoff === undefined ? 1 : opts.backoff) || 1);
+    const maxDelay = Math.max(0, Number(opts.maxDelay === undefined ? 30000 : opts.maxDelay) || 0);
+    let lastError;
+    for (let attempt = 1; attempt <= attempts; attempt++) {
+      try {
+        return await operation(attempt);
+      } catch (error) {
+        lastError = error;
+        if (attempt >= attempts) break;
+        if (typeof opts.shouldRetry === "function" && !opts.shouldRetry(error, attempt)) break;
+        if (opts.signal && opts.signal.aborted) throw __kz.abortError(opts.signal.reason);
+        const wait = Math.min(maxDelay, baseDelay * Math.pow(factor, attempt - 1));
+        if (wait > 0) await __kz.sleep(wait);
+      }
+    }
+    throw lastError;
+  },
+  async mapAsync(items, fn, concurrency) {
+    const list = Array.from(items);
+    const limit = Math.max(1, Number(concurrency === undefined ? list.length || 1 : concurrency) || 1);
+    const results = new Array(list.length);
+    let next = 0;
+    const worker = async () => {
+      for (;;) {
+        const index = next++;
+        if (index >= list.length) return;
+        results[index] = await fn(list[index], index);
+      }
+    };
+    await Promise.all(Array.from({ length: Math.min(limit, list.length || 1) }, worker));
+    return results;
+  },
+  async filterAsync(items, predicate, concurrency) {
+    const list = Array.from(items);
+    const flags = await __kz.mapAsync(list, predicate, concurrency);
+    return list.filter((_, index) => flags[index]);
+  },
+  async forEachAsync(items, fn, concurrency) {
+    await __kz.mapAsync(Array.from(items), fn, concurrency);
+  },
+  async collectAsync(iterable) {
+    const out = [];
+    for await (const item of iterable) out.push(item);
+    return out;
+  },
+  /** Превратить callback-API в Promise: promisify(fn)(...args). */
+  promisify: (fn) => (...args) =>
+    new Promise((resolve, reject) => {
+      fn(...args, (error, value) => (error ? reject(error) : resolve(value)));
+    }),
+  /** Безопасно вызвать обработчик события (sync или async), не теряя ошибки. */
+  callSafely: (fn, thisArg, args) => {
+    try {
+      const result = fn.apply(thisArg, args || []);
+      if (result && typeof result.then === "function") {
+        result.catch((error) => {
+          try {
+            console.error("[Kuza] async handler error:", error);
+          } catch {
+            /* ignore */
+          }
+        });
+      }
+      return result;
+    } catch (error) {
+      try {
+        console.error("[Kuza] handler error:", error);
+      } catch {
+        /* ignore */
+      }
+      return undefined;
+    }
+  },
   alert: (message) => {
     if (typeof globalThis.alert === "function" && typeof document !== "undefined") globalThis.alert(message);
     else console.log(message);
@@ -289,7 +411,9 @@ export const RUNTIME_SOURCE = String.raw`const __kz = {
     __kz.dom(selector).style.setProperty(String(property), String(value));
   },
   domOn: (selector, event, handler) => {
-    __kz.dom(selector).addEventListener(String(event), handler);
+    __kz.dom(selector).addEventListener(String(event), (domEvent) =>
+      __kz.callSafely(handler, null, [domEvent]),
+    );
   },
   domAdd: (selector, html) => {
     __kz.dom(selector).insertAdjacentHTML("beforeend", String(html));
@@ -469,7 +593,16 @@ export const RUNTIME_SOURCE = String.raw`const __kz = {
     if (typeof render === "function" && !__kz.__rendering) {
       __kz.__rendering = true;
       try {
-        render();
+        const result = render();
+        if (result && typeof result.then === "function") {
+          result.catch((error) => {
+            try {
+              console.error("[Kuza] view render error:", error);
+            } catch {
+              /* ignore */
+            }
+          });
+        }
       } finally {
         __kz.__rendering = false;
       }
@@ -772,7 +905,11 @@ export const RUNTIME_SOURCE = String.raw`const __kz = {
       const element = make("button", item.text);
       element.type = "button";
       if (item.className) element.className = item.className;
-      if (typeof item.handler === "function") element.addEventListener("click", item.handler);
+      if (typeof item.handler === "function") {
+        element.addEventListener("click", (event) =>
+          __kz.callSafely(item.handler, null, [event]),
+        );
+      }
       return element;
     }
     if (item.type === "field") {
@@ -826,21 +963,158 @@ export const RUNTIME_SOURCE = String.raw`const __kz = {
   // ── бэкенд: route / respond / param / query / body / listen ──────────
   __serverRoutes: {},
   __serverContext: null,
+  __serverALS: null,
   __serverCors: "*",
-  importModule: (specifier) => {
-    if (typeof globalThis.__kzImport === "function") return globalThis.__kzImport(specifier);
-    // Динамический import внутри скомпилированного файла.
-    return new Function("specifier", "return import(specifier)")(specifier);
-  },
-  /** use "lodash"; — пакет из node_modules (или адрес, который понимает import). */
-  use: async (specifier) => {
-    const loaded = await __kz.importModule(specifier);
-    // CommonJS-пакеты и пакеты с одним default: отдаём сам объект.
-    if (loaded && typeof loaded === "object") {
-      const keys = Object.keys(loaded);
-      if (keys.length === 1 && keys[0] === "default") return loaded.default;
+  __serverCtx: () => {
+    const als = __kz.__serverALS;
+    if (als) {
+      const current = als.getStore();
+      if (current) return current;
     }
-    return loaded;
+    return __kz.__serverContext;
+  },
+  __moduleCache: new Map(),
+  classifyModule: (loaded) => {
+    const objectLike =
+      (typeof loaded === "object" && loaded !== null) || typeof loaded === "function";
+    const namedExports = objectLike
+      ? Object.keys(loaded).filter(
+          (key) => key !== "default" && key !== "__esModule" && key !== "module.exports",
+        )
+      : [];
+    const hasDefault = objectLike && "default" in loaded;
+    const fallback = hasDefault ? loaded.default : undefined;
+    const defaultType =
+      typeof fallback === "function"
+        ? "function"
+        : fallback !== null && typeof fallback === "object"
+          ? "object"
+          : fallback === undefined
+            ? "undefined"
+            : "primitive";
+    const target =
+      fallback !== null && (typeof fallback === "object" || typeof fallback === "function")
+        ? fallback
+        : null;
+    let defaultCoversNamed = false;
+    if (target && namedExports.length > 0) {
+      try {
+        defaultCoversNamed = namedExports.every((key) => key in target);
+      } catch (error) {
+        defaultCoversNamed = false;
+      }
+    }
+    let kind = "empty";
+    if (objectLike) {
+      if (!hasDefault) kind = namedExports.length > 0 ? "named-only" : "empty";
+      else if (defaultType === "primitive" || defaultType === "undefined") kind = "default-primitive";
+      else if (namedExports.length > 0 && !defaultCoversNamed) kind = "mixed";
+      else if (defaultType === "function") kind = "default-function";
+      else if (namedExports.length > 0) kind = "cjs";
+      else kind = "default-object";
+    }
+    return {
+      kind,
+      hasDefault,
+      defaultType,
+      namedExports,
+      defaultCoversNamed,
+      callable: typeof fallback === "function" || typeof loaded === "function",
+    };
+  },
+  interopModule: (loaded, mode) => {
+    const shape = __kz.classifyModule(loaded);
+    const objectLike =
+      (typeof loaded === "object" && loaded !== null) || typeof loaded === "function";
+    if (mode === "namespace" || mode === "named") {
+      return { value: loaded, shape, strategy: "namespace" };
+    }
+    if (mode === "default") {
+      if (objectLike && "default" in loaded) {
+        return { value: loaded.default, shape, strategy: "default" };
+      }
+      return { value: loaded, shape, strategy: "namespace" };
+    }
+    if (objectLike && "default" in loaded) {
+      const fallback = loaded.default;
+      const target =
+      fallback !== null && (typeof fallback === "object" || typeof fallback === "function")
+        ? fallback
+        : null;
+      const covered =
+        shape.namedExports.length === 0 || (target !== null && shape.defaultCoversNamed);
+      if (target !== null && covered) {
+        return { value: fallback, shape, strategy: "default" };
+      }
+    }
+    return { value: loaded, shape, strategy: "namespace" };
+  },
+  __fallbackLoad: async (specifier, originalError) => {
+    if (!__kz.isNode()) throw originalError;
+    try {
+      let moduleApi;
+      if (typeof process.getBuiltinModule === "function") {
+        moduleApi = process.getBuiltinModule("node:module");
+      } else {
+        moduleApi = await new Function("return import(\"node:module\")")();
+      }
+      const requireFromCwd = moduleApi.createRequire(String(process.cwd()) + "/package.json");
+      return requireFromCwd(specifier);
+    } catch (fallbackError) {
+      throw originalError;
+    }
+  },
+  importModule: async (specifier) => {
+    if (typeof __kzImport === "function") {
+      try {
+        return await __kzImport(specifier);
+      } catch (error) {
+        return await __kz.__fallbackLoad(specifier, error);
+      }
+    }
+    // Динамический import внутри скомпилированного файла; если ESM-вход
+    // недоступен (CJS-only пакет или условие require), пробуем require.
+    try {
+      return await new Function("specifier", "return import(specifier)")(specifier);
+    } catch (error) {
+      return await __kz.__fallbackLoad(specifier, error);
+    }
+  },
+  /** use "lodash"; или use "lodash" as _; — пакет из node_modules с interop. */
+  use: async (specifier, mode) => {
+    if (typeof specifier !== "string" || !specifier) {
+      throw new TypeError("use expects a module specifier string");
+    }
+    let loaded;
+    if (__kz.__moduleCache.has(specifier)) {
+      loaded = __kz.__moduleCache.get(specifier);
+    } else {
+      loaded = await __kz.importModule(specifier);
+      __kz.__moduleCache.set(specifier, loaded);
+    }
+    return __kz.interopModule(loaded, mode || "auto").value;
+  },
+  moduleInfoAsync: async (specifier) => {
+    let loaded;
+    if (__kz.__moduleCache.has(specifier)) loaded = __kz.__moduleCache.get(specifier);
+    else {
+      loaded = await __kz.importModule(specifier);
+      __kz.__moduleCache.set(specifier, loaded);
+    }
+    return __kz.classifyModule(loaded);
+  },
+  resolveModule: async (specifier) => {
+    if (__kz.isNode()) {
+      let moduleApi;
+      if (typeof process.getBuiltinModule === "function") {
+        moduleApi = process.getBuiltinModule("node:module");
+      } else {
+        moduleApi = await new Function("return import(\"node:module\")")();
+      }
+      const requireFromCwd = moduleApi.createRequire(String(process.cwd()) + "/package.json");
+      return requireFromCwd.resolve(specifier);
+    }
+    return specifier;
   },
   /** insert into users values <1, "Аня">; */
   tableInsert: (table, ...values) => {
@@ -855,27 +1129,36 @@ export const RUNTIME_SOURCE = String.raw`const __kz = {
     return handler;
   },
   serverParam: (name) => {
-    const ctx = __kz.__serverContext;
+    const ctx = __kz.__serverCtx();
     if (!ctx || !ctx.params) return "";
     const value = ctx.params[String(name)];
     return value === undefined ? "" : value;
   },
   serverQuery: (name) => {
-    const ctx = __kz.__serverContext;
+    const ctx = __kz.__serverCtx();
     if (!ctx || !ctx.query) return "";
     const value = ctx.query.get(String(name));
     return value === null ? "" : value;
   },
-  serverBody: () => (__kz.__serverContext ? __kz.__serverContext.body : ""),
+  serverBody: () => {
+    const ctx = __kz.__serverCtx();
+    return ctx ? ctx.body : "";
+  },
   serverHeader: (name) => {
-    const ctx = __kz.__serverContext;
+    const ctx = __kz.__serverCtx();
     if (!ctx || !ctx.req) return "";
     return ctx.req.headers[String(name).toLowerCase()] || "";
   },
-  serverMethod: () => (__kz.__serverContext ? __kz.__serverContext.req.method : ""),
-  serverPath: () => (__kz.__serverContext ? __kz.__serverContext.req.url : ""),
+  serverMethod: () => {
+    const ctx = __kz.__serverCtx();
+    return ctx && ctx.req ? ctx.req.method : "";
+  },
+  serverPath: () => {
+    const ctx = __kz.__serverCtx();
+    return ctx && ctx.req ? ctx.req.url : "";
+  },
   serverRespond: (payload, status, headers) => {
-    const ctx = __kz.__serverContext;
+    const ctx = __kz.__serverCtx();
     if (!ctx) return payload;
     let code = status;
     let extra = headers;
@@ -895,13 +1178,69 @@ export const RUNTIME_SOURCE = String.raw`const __kz = {
   },
   serverListen: async (port, onReady) => {
     const http = await __kz.importModule("node:http");
+    let store = __kz.__serverALS;
+    if (!store) {
+      const asyncHooks = await __kz.importModule("node:async_hooks");
+      store = new asyncHooks.AsyncLocalStorage();
+      __kz.__serverALS = store;
+    }
+    const maxBody = 1024 * 1024;
+    const readBody = (req) =>
+      new Promise((resolveBody, rejectBody) => {
+        let text = "";
+        let settled = false;
+        const finish = (value) => {
+          if (settled) return;
+          settled = true;
+          resolveBody(value);
+        };
+        req.setEncoding("utf8");
+        req.on("data", (chunk) => {
+          if (settled) return;
+          text += chunk;
+          if (text.length > maxBody) {
+            text = "";
+            finish({ tooLarge: true, text: "" });
+          }
+        });
+        req.on("end", () => finish({ tooLarge: false, text }));
+        req.on("error", (error) => {
+          if (settled) return;
+          settled = true;
+          rejectBody(error);
+        });
+        req.on("aborted", () => finish({ tooLarge: false, text: "" }));
+      });
     const server = http.createServer(async (req, res) => {
-      let raw = "";
-      req.setEncoding("utf8");
-      for await (const chunk of req) raw += chunk;
+      const declared = Number(req.headers["content-length"] || 0);
+      if (declared > maxBody) {
+        res.writeHead(413, { "content-type": "text/plain; charset=utf-8" });
+        res.end("Payload too large");
+        req.resume();
+        return;
+      }
+      let body;
+      try {
+        body = await readBody(req);
+      } catch (error) {
+        if (!res.headersSent) {
+          res.writeHead(400, { "content-type": "text/plain; charset=utf-8" });
+          res.end("Bad request");
+        }
+        return;
+      }
+      if (body.tooLarge) {
+        if (!res.headersSent) {
+          res.writeHead(413, { "content-type": "text/plain; charset=utf-8" });
+          res.end("Payload too large");
+        }
+        return;
+      }
+      const raw = body.text;
       const url = new URL(req.url || "/", "http://localhost");
       const segments = url.pathname.split("/").filter(Boolean);
-      let handled = false;
+      let matchedKey = null;
+      let params = {};
       for (const key of Object.keys(__kz.__serverRoutes)) {
         const separator = key.indexOf(" ");
         const method = key.slice(0, separator);
@@ -909,54 +1248,73 @@ export const RUNTIME_SOURCE = String.raw`const __kz = {
         if (method !== req.method) continue;
         const parts = pattern.split("/").filter(Boolean);
         if (parts.length !== segments.length) continue;
-        const params = {};
+        const candidate = {};
         let matched = true;
         for (let i = 0; i < parts.length; i++) {
-          if (parts[i].startsWith(":")) params[parts[i].slice(1)] = decodeURIComponent(segments[i]);
-          else if (parts[i] !== segments[i]) {
+          if (parts[i].startsWith(":")) {
+            let decoded = segments[i];
+            try {
+              decoded = decodeURIComponent(decoded);
+            } catch (error) {
+              decoded = segments[i];
+            }
+            candidate[parts[i].slice(1)] = decoded;
+          } else if (parts[i] !== segments[i]) {
             matched = false;
             break;
           }
         }
         if (!matched) continue;
-        let bodyValue;
-        if (raw) {
-          try {
-            bodyValue = JSON.parse(raw);
-          } catch {
-            bodyValue = raw;
-          }
-        }
-        const previous = __kz.__serverContext;
-        __kz.__serverContext = { req, params, query: url.searchParams, body: bodyValue, response: null };
+        matchedKey = key;
+        params = candidate;
+        break;
+      }
+      if (!matchedKey) {
+        res.writeHead(404, { "content-type": "text/plain; charset=utf-8" });
+        res.end("Not found");
+        return;
+      }
+      let bodyValue;
+      if (raw) {
         try {
-          const handler = __kz.__serverRoutes[key];
+          bodyValue = JSON.parse(raw);
+        } catch (error) {
+          bodyValue = raw;
+        }
+      }
+      const ctx = { req, params, query: url.searchParams, body: bodyValue, response: null };
+      await store.run(ctx, async () => {
+        try {
+          const handler = __kz.__serverRoutes[matchedKey];
           await handler();
-          const response = __kz.__serverContext.response || { status: 200, payload: "", headers: {} };
+          const response = ctx.response || { status: 200, payload: "", headers: {} };
           const headers = Object.assign({}, response.headers);
           let output = response.payload;
           if (output !== null && typeof output === "object") {
-            if (!headers["content-type"]) headers["content-type"] = "application/json; charset=utf-8";
+            if (!headers["content-type"]) {
+              headers["content-type"] = "application/json; charset=utf-8";
+            }
             output = JSON.stringify(output);
           }
           if (!headers["access-control-allow-origin"]) {
             headers["access-control-allow-origin"] = __kz.__serverCors || "*";
           }
-          res.writeHead(response.status, headers);
+          if (!res.headersSent) res.writeHead(response.status, headers);
           res.end(output === undefined || output === null ? "" : String(output));
         } catch (error) {
-          res.writeHead(500, { "content-type": "text/plain; charset=utf-8" });
-          res.end("Kuza server error: " + (error && error.message ? error.message : String(error)));
-        } finally {
-          __kz.__serverContext = previous;
+          try {
+            console.error("[Kuza] server error:", error);
+          } catch (logError) {
+            /* ignore */
+          }
+          if (!res.headersSent) {
+            res.writeHead(500, { "content-type": "text/plain; charset=utf-8" });
+            res.end("Internal server error");
+          } else {
+            res.end();
+          }
         }
-        handled = true;
-        break;
-      }
-      if (!handled) {
-        res.writeHead(404, { "content-type": "text/plain; charset=utf-8" });
-        res.end("Not found");
-      }
+      });
     });
     server.listen(Number(port) || 3000, () => {
       if (typeof onReady === "function") onReady();

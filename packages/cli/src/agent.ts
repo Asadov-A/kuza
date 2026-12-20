@@ -83,6 +83,7 @@ const ACTION_NAMES = new Set<ActionName>([
 ]);
 
 const CHANGES_FILES = new Set<ActionName>(["write", "append", "replace", "delete", "mkdir"]);
+const CHANGES_PROJECT = new Set<ActionName>(["install", "upgrade"]);
 
 export interface AgentOptions {
   /** Применять изменения без вопросов. */
@@ -447,7 +448,7 @@ export async function runAgentTask(task: string, options: AgentOptions = {}): Pr
     for (const action of actions) {
       if (action.action === "done") {
         if (dirty) {
-          const check = compileCheck(root);
+          const check = await compileCheck(root);
           console.log(dim("› final check ") + (check.startsWith("OK") ? success(check) : danger(check.split("\n")[0]!)));
           if (!check.startsWith("OK")) {
             checkFailures++;
@@ -470,8 +471,11 @@ export async function runAgentTask(task: string, options: AgentOptions = {}): Pr
 
       const result = await executeAction(action, context);
       const failed = result.startsWith("ERROR") || result.startsWith("REJECTED");
-      if (CHANGES_FILES.has(action.action) && !failed && action.path) {
-        if (!changed.includes(action.path)) changed.push(action.path);
+      const changedProject = CHANGES_FILES.has(action.action) || CHANGES_PROJECT.has(action.action);
+      if (changedProject && !failed) {
+        const changedPath =
+          action.path ?? (CHANGES_PROJECT.has(action.action) ? "package.json" : undefined);
+        if (changedPath && !changed.includes(changedPath)) changed.push(changedPath);
         dirty = true;
       }
       if (action.action === "check") {
@@ -493,7 +497,7 @@ export async function runAgentTask(task: string, options: AgentOptions = {}): Pr
   console.log("");
   console.log(warning(`Stopped after ${steps} steps without a final answer. Files changed: ${changed.length}.`));
   if (dirty) {
-    const check = compileCheck(root);
+    const check = await compileCheck(root);
     console.log(check.startsWith("OK") ? success(check) : danger(focusErrors(check)));
   }
   finishInterrupted("step limit reached");

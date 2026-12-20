@@ -31,6 +31,184 @@ export interface CodegenOptions {
 
 const INDENT = "  ";
 
+/** Асинхронная ли команда (её codegen содержит await). */
+function commandIsAsync(node: AST.CommandExpr): boolean {
+  const command = findCommand(node.name);
+  return !!command && /\bawait\b/.test(command.codegen);
+}
+
+/** Нужен ли async/await в этом выражении (без захода в тела вложенных функций). */
+function expressionRequiresAsync(node: AST.Expression): boolean {
+  switch (node.kind) {
+    case "AwaitExpr":
+      return true;
+    case "LambdaExpr":
+      // У лямбды свой async-контекст; она сама станет async при необходимости.
+      return false;
+    case "NumberLit":
+    case "StringLit":
+    case "BoolLit":
+    case "NullLit":
+    case "TemplateLit":
+    case "Identifier":
+    case "TableLiteral":
+      return false;
+    case "ArrayLit":
+      return node.elements.some(expressionRequiresAsync);
+    case "ObjectLit":
+      return node.properties.some((property) => expressionRequiresAsync(property.value));
+    case "MemberExpr":
+      return expressionRequiresAsync(node.object);
+    case "IndexExpr":
+      return expressionRequiresAsync(node.object) || expressionRequiresAsync(node.index);
+    case "CallExpr":
+      return node.args.some(expressionRequiresAsync);
+    case "CommandExpr":
+      return commandIsAsync(node) || node.args.some(expressionRequiresAsync);
+    case "BinaryExpr":
+      return expressionRequiresAsync(node.left) || expressionRequiresAsync(node.right);
+    case "UnaryExpr":
+      return expressionRequiresAsync(node.argument);
+    case "InterpolatedString":
+      return node.parts.some((part) => typeof part !== "string" && expressionRequiresAsync(part));
+    case "RangeExpr":
+      return expressionRequiresAsync(node.from) || expressionRequiresAsync(node.to);
+    case "SliceExpr":
+      return (
+        expressionRequiresAsync(node.object) ||
+        expressionRequiresAsync(node.from) ||
+        (node.to ? expressionRequiresAsync(node.to) : false)
+      );
+    case "MethodCallExpr":
+      return (
+        expressionRequiresAsync(node.object) || node.args.some(expressionRequiresAsync)
+      );
+    case "SelectQuery":
+      return (
+        expressionRequiresAsync(node.source) ||
+        (node.where ? expressionRequiresAsync(node.where) : false) ||
+        (node.orderBy ? expressionRequiresAsync(node.orderBy) : false) ||
+        (node.limit ? expressionRequiresAsync(node.limit) : false)
+      );
+  }
+}
+
+/** Нужен ли async для блока операторов. */
+function statementsRequireAsync(body: AST.Statement[]): boolean {
+  for (const statement of body) {
+    switch (statement.kind) {
+      case "VarDecl":
+        if (expressionRequiresAsync(statement.value)) return true;
+        break;
+      case "Assign":
+        if (
+          expressionRequiresAsync(statement.target) ||
+          expressionRequiresAsync(statement.value)
+        ) {
+          return true;
+        }
+        break;
+      case "UpdateStmt":
+        if (expressionRequiresAsync(statement.target)) return true;
+        break;
+      case "ExprStmt":
+        if (expressionRequiresAsync(statement.expression)) return true;
+        break;
+      case "IfStmt":
+        if (
+          expressionRequiresAsync(statement.condition) ||
+          statementsRequireAsync(statement.then) ||
+          (Array.isArray(statement.otherwise)
+            ? statementsRequireAsync(statement.otherwise)
+            : statement.otherwise
+              ? statementsRequireAsync([statement.otherwise])
+              : false)
+        ) {
+          return true;
+        }
+        break;
+      case "WhileStmt":
+        if (
+          expressionRequiresAsync(statement.condition) ||
+          statementsRequireAsync(statement.body)
+        ) {
+          return true;
+        }
+        break;
+      case "ForStmt":
+        if (
+          (statement.init && statementsRequireAsync([statement.init])) ||
+          (statement.condition && expressionRequiresAsync(statement.condition)) ||
+          (statement.step && statementsRequireAsync([statement.step])) ||
+          statementsRequireAsync(statement.body)
+        ) {
+          return true;
+        }
+        break;
+      case "ForEachStmt":
+        if (
+          statement.await ||
+          expressionRequiresAsync(statement.iterable) ||
+          statementsRequireAsync(statement.body)
+        ) {
+          return true;
+        }
+        break;
+      case "ForRangeStmt":
+        if (
+          expressionRequiresAsync(statement.from) ||
+          expressionRequiresAsync(statement.to) ||
+          statementsRequireAsync(statement.body)
+        ) {
+          return true;
+        }
+        break;
+      case "DestructureDecl":
+        if (expressionRequiresAsync(statement.value)) return true;
+        break;
+      case "UseStmt":
+        if (statement.external) return true;
+        if (statement.body && statementsRequireAsync(statement.body)) return true;
+        break;
+      case "TableInsertStmt":
+        if (statement.values.some(expressionRequiresAsync)) return true;
+        break;
+      case "TableUpdateStmt":
+        if (
+          statement.changes.some((change) => expressionRequiresAsync(change.value)) ||
+          (statement.where ? expressionRequiresAsync(statement.where) : false)
+        ) {
+          return true;
+        }
+        break;
+      case "TableDeleteStmt":
+        if (statement.where && expressionRequiresAsync(statement.where)) return true;
+        break;
+      case "ReturnStmt":
+        if (statement.value && expressionRequiresAsync(statement.value)) return true;
+        break;
+      case "TryStmt":
+        if (
+          statementsRequireAsync(statement.body) ||
+          (statement.catchBody ? statementsRequireAsync(statement.catchBody) : false)
+        ) {
+          return true;
+        }
+        break;
+      case "ThrowStmt":
+        if (expressionRequiresAsync(statement.value)) return true;
+        break;
+      case "FuncDecl":
+        // Тело вложенной функции имеет собственный async-контекст.
+        break;
+      case "BreakStmt":
+      case "ContinueStmt":
+        break;
+    }
+  }
+  return false;
+}
+
 /** Имена переменных, объявленных на верхнем уровне программы. */
 function declaredNames(program: AST.Program): Set<string> {
   const names = new Set<string>();
@@ -91,7 +269,14 @@ export function generate(program: AST.Program, options: CodegenOptions = {}): st
   if (body.trim().length > 0) parts.push(body);
   // Экран запускается один раз после всех объявлений — так переменные уже есть.
   if (generator.viewNames.length > 0) {
-    parts.push(`${generator.viewNames[generator.viewNames.length - 1]}();`);
+    const lastView = generator.viewNames[generator.viewNames.length - 1]!;
+    if (generator.asyncViewNames.has(lastView)) {
+      parts.push(
+        `try { await ${lastView}(); } catch (error) { console.error("[Kuza] view render error:", error); }`,
+      );
+    } else {
+      parts.push(`${lastView}();`);
+    }
   }
   parts.push("};");
 
@@ -110,6 +295,7 @@ class Generator {
   private scopes: Set<string>[] = [new Set()];
 
   readonly viewNames: string[] = [];
+  readonly asyncViewNames = new Set<string>();
 
   constructor(
     private readonly reactive: Set<string>,
@@ -215,11 +401,13 @@ class Generator {
         this.declare(node.name);
         const inner = this.emitBlock(node.body, level + 1);
         this.popScope();
-        return `${pad}for (const ${node.name} of ${iterable}) {\n${inner}\n${pad}}`;
+        const loop = node.await ? "for await" : "for";
+        return `${pad}${loop} (const ${node.name} of ${iterable}) {\n${inner}\n${pad}}`;
       }
 
       case "FuncDecl": {
         this.declare(node.name);
+        const isAsync = node.async === true || statementsRequireAsync(node.body);
         this.pushScope();
         for (const param of node.params) this.declare(param.name);
         const inner = this.emitStatements(node.body, level + 1);
@@ -229,11 +417,13 @@ class Generator {
             param.default ? `${param.name} = ${this.emitExpression(param.default)}` : param.name,
           )
           .join(", ");
-        const keyword = this.exportFunctions ? "export function" : "function";
-        const head = `${pad}${keyword} ${node.name}(${list}) {`;
+        const exportPrefix = this.exportFunctions ? "export " : "";
+        const asyncPrefix = isAsync ? "async " : "";
+        const head = `${pad}${exportPrefix}${asyncPrefix}function ${node.name}(${list}) {`;
         const declaration = `${head}\n${inner}\n${pad}}`;
         if (!node.view) return declaration;
         this.viewNames.push(node.name);
+        if (isAsync) this.asyncViewNames.add(node.name);
         return `${declaration}\n${pad}__kz.__view = ${node.name};`;
       }
 
@@ -403,6 +593,9 @@ class Generator {
         return `${node.callee}(${node.args.map((arg) => this.emitExpression(arg)).join(", ")})`;
 
       case "CommandExpr": {
+        // `uuid`/`id`, `now`, `today` без >> — но объявленная переменная
+        // или параметр с тем же именем важнее встроенной команды.
+        if (node.implicit && this.isDeclared(node.name)) return node.name;
         const command = findCommand(node.name);
         if (!command) {
           throw new KuzaError(
@@ -423,6 +616,21 @@ class Generator {
             .map((line) => INDENT + line)
             .join("\n");
           return `${open}\n${inner}\n__kz.uiClose()`;
+        }
+
+        // `new` должен превращать вызов в конструктор: new >> Pkg.Class<args>
+        // → new Pkg.Class(args), а не new (Pkg.Class(args)).
+        if (command.id === "new" && node.args.length === 1) {
+          const argument = node.args[0]!;
+          if (argument.kind === "CallExpr") {
+            return `new ${argument.callee}(${argument.args.map((arg) => this.emitExpression(arg)).join(", ")})`;
+          }
+          if (argument.kind === "MethodCallExpr") {
+            const object = this.wrap(argument.object);
+            const args = argument.args.map((arg) => this.emitExpression(arg)).join(", ");
+            return `new ${object}.${argument.method}(${args})`;
+          }
+          return `new (${this.emitExpression(argument)})()`;
         }
 
         const args = node.args.map((arg) => this.emitExpression(arg));
@@ -452,8 +660,12 @@ class Generator {
           node.body.kind === "ObjectLit"
             ? `(${this.emitExpression(node.body)})`
             : this.emitExpression(node.body);
-        return `(${params}) => ${body}`;
+        const asyncPrefix = expressionRequiresAsync(node.body) ? "async " : "";
+        return `${asyncPrefix}(${params}) => ${body}`;
       }
+
+      case "AwaitExpr":
+        return `await ${this.wrap(node.argument)}`;
 
       case "RangeExpr":
         return `__kz.range(${this.emitExpression(node.from)}, ${this.emitExpression(node.to)})`;
@@ -540,6 +752,9 @@ class Generator {
           walk(current.body, inner);
           return;
         }
+        case "AwaitExpr":
+          walk(current.argument, bound);
+          return;
         case "RangeExpr":
           walk(current.from, bound);
           walk(current.to, bound);
@@ -581,6 +796,7 @@ class Generator {
     const needsParens =
       node.kind === "BinaryExpr" ||
       node.kind === "UnaryExpr" ||
+      node.kind === "AwaitExpr" ||
       node.kind === "ObjectLit" ||
       node.kind === "TemplateLit";
     const text = this.emitExpression(node);

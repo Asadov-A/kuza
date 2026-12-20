@@ -195,6 +195,8 @@ npm run check    # check syntax without running</code></pre>
       <tr><td><code>public/docs.html</code></td><td>this reference</td></tr>
     </table>
     <div class="note">Kuza files use <code>.kuza</code>. There is no <code>.qza</code> extension and no <code>main.html</code>; the build always produces <code>dist/index.html</code>.</div>
+    <h3>Integrations</h3>
+    <p>Verified integrations are implemented and tested with real packages: <code>zod</code>, <code>dayjs</code>, <code>react</code>, <code>express</code>. Add one with <code>kuza integrate &lt;id&gt;</code>; files go to <code>kuza/integrations/&lt;id&gt;/</code> and existing files are never overwritten. <code>candidate</code>/<code>planned</code> entries are refused until a real test exists.</p>
   </div>
 
   <div class="panel" id="cli">
@@ -203,10 +205,16 @@ npm run check    # check syntax without running</code></pre>
       <tr><th>Command</th><th>What it does</th></tr>
       <tr><td><code>kuza</code></td><td>interactive REPL</td></tr>
       <tr><td><code>kuza -v</code></td><td>print CLI and core versions</td></tr>
-      <tr><td><code>kuza new my-site</code></td><td>create a project (aliases: init, create)</td></tr>
+      <tr><td><code>kuza new my-site</code></td><td>create a project (aliases: init, create); modes: minimal, standard, full, integration, custom, script</td></tr>
+      <tr><td><code>kuza new . --mode minimal</code></td><td>add only package.json + kuza-lang to an existing project</td></tr>
+      <tr><td><code>kuza new . --dry-run</code></td><td>preview what would be created without writing</td></tr>
+      <tr><td><code>kuza integrations</code></td><td>list verified integrations and the roadmap catalog (<code>--json</code>)</td></tr>
+      <tr><td><code>kuza integrate zod</code></td><td>safely add a verified integration (alias: add)</td></tr>
+      <tr><td><code>kuza remove</code></td><td>remove kuza-lang from package.json, keep user files</td></tr>
       <tr><td><code>kuza start</code></td><td>dev server at http://localhost:5173 (alias: dev)</td></tr>
       <tr><td><code>kuza build</code></td><td>build into dist/</td></tr>
-      <tr><td><code>kuza check</code></td><td>check every .kuza file (alias: doctor)</td></tr>
+      <tr><td><code>kuza check</code></td><td>check every .kuza file</td></tr>
+      <tr><td><code>kuza doctor</code></td><td>diagnose stale global install / PATH</td></tr>
       <tr><td><code>kuza serve server.kuza</code></td><td>start a backend with route/respond</td></tr>
       <tr><td><code>kuza ai "question"</code></td><td>AI assistant that reads your files (alias: ask)</td></tr>
       <tr><td><code>kuza agent "task"</code></td><td>AI developer: reads, patches, installs, fetches, checks (alias: do)</td></tr>

@@ -62,7 +62,7 @@ view App<> >> [
     row<"next-grid"> >> [
       card<"next-card"> >> [
         para >> <"Documentation", "next-title">
-        para >> <"All 132 commands, the CLI and the backend, in one local page.", "next-text">
+        para >> <"Every command, the CLI and the backend, in one local page.", "next-text">
         link >> <"Open the reference", "/docs.html", "next-link">
       ];
       card<"next-card"> >> [

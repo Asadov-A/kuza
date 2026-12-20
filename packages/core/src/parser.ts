@@ -34,12 +34,18 @@ const AFTER_CLOSER = new Set([
 /** Встроенные модули: use math; */
 export const BUILTIN_MODULES = ["math", "time", "random", "text", "json"];
 
+export interface ResolvedModule {
+  source: string;
+  /** Реальный путь модуля — нужен для вложенных относительных use. */
+  filename?: string;
+}
+
 /** Настройки разбора: откуда брать свой файл по use "./x.kuza". */
 export interface ParseOptions {
   /** Имя файла — только для сообщений об ошибках. */
   filename?: string;
   /** Чтение своего файла: возвращает исходник по пути из use "./x.kuza". */
-  resolveModule?: (specifier: string) => string;
+  resolveModule?: (specifier: string, from?: string) => string | ResolvedModule;
 }
 
 export function parse(source: string, options: ParseOptions = {}): AST.Program {
@@ -59,10 +65,14 @@ class Parser {
   /** Параметры лямбд, которые затеняют одноимённые команды. */
   private lambdaParams: string[] = [];
   private options: ParseOptions;
+  /** Уже подключённые локальные файлы: защита от дублей и циклов. */
+  private seenLocalModules: Set<string>;
 
-  constructor(tokens: Token[], options: ParseOptions = {}) {
+  constructor(tokens: Token[], options: ParseOptions = {}, seenLocalModules?: Set<string>) {
     this.tokens = tokens;
     this.options = options;
+    this.seenLocalModules = seenLocalModules ?? new Set<string>();
+    if (!seenLocalModules && options.filename) this.seenLocalModules.add(options.filename);
   }
 
   /** Разобрать выражение как условие: `?flag >> [ ... ]` значит «если flag». */
@@ -206,9 +216,16 @@ class Parser {
 
     if (token.type === "ident") {
       switch (token.value) {
+        case "async": {
+          const next = this.peek(1);
+          if (next.type === "ident" && (next.value === "func" || next.value === "view")) {
+            return this.parseFuncDecl(true);
+          }
+          break;
+        }
         case "func":
         case "view":
-          return this.parseFuncDecl();
+          return this.parseFuncDecl(false);
         case "while":
           return this.parseWhile();
         case "for":
@@ -456,6 +473,7 @@ class Parser {
 
   private parseForEach(): AST.ForEachStmt {
     const start = this.advance(); // foreach
+    const isAwait = this.isIdent("await") ? (this.advance(), true) : false;
     this.expectPunct("<", 'После "foreach" нужен заголовок в <...>');
     this.angleDepth++;
     const nameToken = this.expectIdent('Ожидалось имя элемента после "foreach<"');
@@ -470,12 +488,14 @@ class Parser {
       name: nameToken.value,
       iterable,
       body,
+      ...(isAwait ? { await: true } : {}),
       line: start.line,
       column: start.column,
     };
   }
 
-  private parseFuncDecl(): AST.FuncDecl {
+  private parseFuncDecl(explicitAsync = false): AST.FuncDecl {
+    const asyncToken = explicitAsync ? this.advance() : null; // async
     const start = this.advance(); // func / view
     const keyword = start.value;
     const label = keyword === "view" ? "экрана" : "функции";
@@ -512,8 +532,9 @@ class Parser {
       params,
       body,
       view: keyword === "view",
-      line: start.line,
-      column: start.column,
+      ...(explicitAsync ? { async: true } : {}),
+      line: (asyncToken ?? start).line,
+      column: (asyncToken ?? start).column,
     };
   }
 
@@ -710,6 +731,15 @@ class Parser {
 
   private parseUnary(): AST.Expression {
     const token = this.peek();
+    if (token.type === "ident" && token.value === "await") {
+      this.advance();
+      return {
+        kind: "AwaitExpr",
+        argument: this.parseUnary(),
+        line: token.line,
+        column: token.column,
+      };
+    }
     if (token.type === "punct" && token.value === "-") {
       this.advance();
       return {
@@ -910,6 +940,7 @@ class Parser {
           name: token.value,
           commandId: bare.id,
           args: [],
+          implicit: true,
           line: token.line,
           column: token.column,
         };
@@ -1467,7 +1498,10 @@ class Parser {
     }
 
     if (local) {
-      const source = this.options.resolveModule?.(moduleName);
+      const resolved = this.options.resolveModule?.(moduleName, this.options.filename);
+      const source = typeof resolved === "string" ? resolved : resolved?.source;
+      const resolvedFilename =
+        typeof resolved === "object" && resolved?.filename ? resolved.filename : moduleName;
       if (source === undefined) {
         this.error(
           start,
@@ -1475,7 +1509,24 @@ class Parser {
           'Свой файл подключается при запуске через "kuza run": use "./helpers.kuza";',
         );
       }
-      const sub = new Parser(tokenize(source), { ...this.options, filename: moduleName });
+      // Повторный use того же файла (или циклический импорт) ничего не добавляет.
+      if (this.seenLocalModules.has(resolvedFilename)) {
+        return {
+          kind: "UseStmt",
+          module: moduleName,
+          alias,
+          local: true,
+          body: [],
+          line: start.line,
+          column: start.column,
+        };
+      }
+      this.seenLocalModules.add(resolvedFilename);
+      const sub = new Parser(
+        tokenize(source!),
+        { ...this.options, filename: resolvedFilename },
+        this.seenLocalModules,
+      );
       const program = sub.parseProgram();
       return {
         kind: "UseStmt",

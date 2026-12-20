@@ -62,7 +62,8 @@ export type Expression =
   | SliceExpr
   | MethodCallExpr
   | TableLiteral
-  | SelectQuery;
+  | SelectQuery
+  | AwaitExpr;
 
 export interface VarDecl extends NodeBase {
   kind: "VarDecl";
@@ -114,6 +115,8 @@ export interface ForEachStmt extends NodeBase {
   name: string;
   iterable: Expression;
   body: Statement[];
+  /** `foreach await<item : asyncIterable> >> [...]` — for await...of. */
+  await?: boolean;
 }
 
 /** Параметр функции: имя и необязательное значение по умолчанию. */
@@ -129,6 +132,8 @@ export interface FuncDecl extends NodeBase {
   body: Statement[];
   /** `view Name<> >> [...]`: функция-экран; её вызов обновляет страницу. */
   view?: boolean;
+  /** `async func ...` или функция с await/асинхронными командами. */
+  async?: boolean;
 }
 
 /** :[a, b] = pair;  или  :{name, age} = user; */
@@ -256,6 +261,8 @@ export interface CommandExpr extends NodeBase {
   /** id команды из commands.json. */
   commandId: string;
   args: Expression[];
+  /** Bare zero-arg command written without `>>`; a local binding with the same name wins. */
+  implicit?: boolean;
   /** Вложенный блок: `body >> [ ... ]`, `card >> [ ... ]`. */
   body?: Statement[];
 }
@@ -278,6 +285,12 @@ export interface UnaryExpr extends NodeBase {
 export interface InterpolatedString extends NodeBase {
   kind: "InterpolatedString";
   parts: Array<string | Expression>;
+}
+
+/** Ожидание Promise: await выражение. */
+export interface AwaitExpr extends NodeBase {
+  kind: "AwaitExpr";
+  argument: Expression;
 }
 
 /** Короткая функция: (x) -> x * 2 */
