@@ -2,7 +2,7 @@
   "name": "kuza-vscode",
   "displayName": "Kuza",
   "description": "Kuza language support: syntax, completions, hovers and run",
-  "version": "0.5.7",
+  "version": "0.5.8",
   "publisher": "kuza",
   "license": "MIT",
   "icon": "icons/kuza-dark.png",

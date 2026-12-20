@@ -1,6 +1,6 @@
 {
   "name": "kuza-monorepo",
-  "version": "0.5.7",
+  "version": "0.5.8",
   "private": true,
   "type": "module",
   "description": "Kuza — маленький язык программирования, который компилируется в JavaScript",

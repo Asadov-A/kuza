@@ -21,7 +21,7 @@ export const EXT = "kuza";
 export const FILE_EXT = `.${EXT}`;
 
 /** Версия языка и всех пакетов. */
-export const VERSION = "0.5.7";
+export const VERSION = "0.5.8";
 
 /** Короткий девиз для баннера и README. */
 export const TAGLINE = "маленький язык, который компилируется в JavaScript";
