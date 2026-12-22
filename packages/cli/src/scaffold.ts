@@ -100,7 +100,9 @@ function loadTemplates(modules: InstallModule[]): TemplateBundle {
   const bundle: TemplateBundle = {};
   for (const name of templateNamesForModules(modules)) {
     try {
-      bundle[name] = template(name);
+      bundle[name] = name.endsWith(".png")
+        ? readFileSync(new URL(name, TEMPLATES)).toString("base64")
+        : template(name);
     } catch {
       bundle[name] = "";
     }
@@ -304,7 +306,8 @@ export function installProject(target: string | undefined, options: InstallOptio
       }
       if (!dryRun) {
         mkdirSync(dirname(fullPath), { recursive: true });
-        writeFileSync(fullPath, file.content, { encoding: "utf8", flag: force ? "w" : "wx" });
+        const content = relPath.endsWith(".png") ? Buffer.from(file.content, "base64") : file.content;
+        writeFileSync(fullPath, content, { encoding: "utf8", flag: force ? "w" : "wx" });
       }
       if (exists) {
         overwritten.push(relPath);

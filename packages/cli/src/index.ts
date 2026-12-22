@@ -25,9 +25,9 @@ import {
   writeFileSync,
 } from "node:fs";
 import { basename, dirname, extname, isAbsolute, join, relative, resolve, sep } from "node:path";
-import { createServer } from "node:http";
+import { createServer, request as httpRequest } from "node:http";
 import { fileURLToPath } from "node:url";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import {
   FILE_EXT,
   NAME,
@@ -620,11 +620,44 @@ function projectMtime(dir: string, pages: Map<string, string>): number {
   return latest;
 }
 
-async function startDevServer(file: string | undefined, portArg?: string): Promise<void> {
+async function startDevServer(file: string | undefined, portArg?: string, withServer = false): Promise<void> {
   const dir = file ? dirname(resolve(file)) : process.cwd();
   const pages = projectPages(dir);
   const cfg = await config();
   const port = Number(portArg ?? process.env.PORT ?? 5173);
+  const apiPort = Number(process.env.API_PORT ?? 3000);
+  const backend = withServer
+    ? spawn(process.execPath, [fileURLToPath(import.meta.url), "serve", "server.kuza"], {
+        cwd: dir, stdio: "inherit", env: { ...process.env, PORT: String(apiPort) },
+      })
+    : undefined;
+  if (backend) {
+    const stopBackend = () => backend.kill();
+    process.once("exit", stopBackend);
+    process.once("SIGINT", () => { stopBackend(); process.exit(0); });
+    process.once("SIGTERM", () => { stopBackend(); process.exit(0); });
+    backend.on("error", (error) => console.error("Backend failed:", error.message));
+    // The browser may request the counter as soon as the dev server opens.
+    // Wait for the API listener before accepting browser requests.
+    let ready = false;
+    for (let attempt = 0; attempt < 100 && backend.exitCode === null; attempt++) {
+      ready = await new Promise<boolean>((done) => {
+        const probe = httpRequest({ hostname: "127.0.0.1", port: apiPort, path: "/health", timeout: 500 }, (res) => {
+          res.resume();
+          done(true);
+        });
+        probe.on("error", () => done(false));
+        probe.on("timeout", () => { probe.destroy(); done(false); });
+        probe.end();
+      });
+      if (ready) break;
+      await new Promise((done) => setTimeout(done, 100));
+    }
+    if (!ready) {
+      backend.kill();
+      throw new Error(`Backend did not start on port ${apiPort}. Check server.kuza or set API_PORT.`);
+    }
+  }
 
   const server = createServer((request, response) => {
     try {
@@ -635,6 +668,22 @@ async function startDevServer(file: string | undefined, portArg?: string): Promi
       } catch {
         response.writeHead(400, { "content-type": "text/plain; charset=utf-8" });
         response.end("Bad request");
+        return;
+      }
+
+      if (withServer && urlPath.startsWith("/api/")) {
+        const proxy = httpRequest({
+          hostname: "127.0.0.1", port: apiPort, path: request.url,
+          method: request.method, headers: request.headers,
+        }, (upstream) => {
+          response.writeHead(upstream.statusCode ?? 502, upstream.headers);
+          upstream.pipe(response);
+        });
+        proxy.on("error", () => {
+          if (!response.headersSent) response.writeHead(503, { "content-type": "application/json" });
+          response.end(JSON.stringify({ error: "Backend unavailable" }));
+        });
+        request.pipe(proxy);
         return;
       }
 
@@ -1551,7 +1600,7 @@ async function main(): Promise<void> {
     const portArg = rest.find((arg) => arg.startsWith("--port="))?.slice("--port=".length);
     const file = target ?? projectEntry();
     if (!file && !target) return fail(`Could not find main${FILE_EXT}. Run kuza new.`);
-    await startDevServer(file, portArg);
+    await startDevServer(file, portArg, rest.includes("--with-server"));
     return;
   }
 

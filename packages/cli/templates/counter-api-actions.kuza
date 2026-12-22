@@ -1,0 +1,21 @@
+func increment<> >> [
+  try >> [
+    :raw = httpPost >> <"/api/counter", { action: "increment" }>;
+    :data = jsonParse >> raw;
+    count = data.count;
+    status = "Connected to the API";
+  ] catch<error> >> [
+    status = "Could not update the API. Try again.";
+  ];
+];
+
+func reset<> >> [
+  try >> [
+    :raw = httpPost >> <"/api/counter", { action: "reset" }>;
+    :data = jsonParse >> raw;
+    count = data.count;
+    status = "Connected to the API";
+  ] catch<error> >> [
+    status = "Could not update the API. Try again.";
+  ];
+];

@@ -1,0 +1,2 @@
+:count = storeGet >> <"kuza-starter-count", 0>;
+:status = "Saved in this browser";

@@ -25,7 +25,14 @@ npm test         # if you add tests
 ```
 
 `npm start` is an alias for `npm run dev`.
-To open the separate Kuza product website bundled with the CLI, run `npx kuza welcome`.
+The starter counter uses localStorage by default. With backend enabled,
+`npm run dev` starts both servers and proxies `/api/` to the Node.js API.
+The example API keeps a shared counter in memory until the server restarts.
+Set `API_PORT` to change its default port 3000.
+
+The mobile option adds a manifest, service worker and install button.
+Use HTTPS or localhost for browser installation. The product website can also
+be opened locally with `npx kuza welcome`.
 
 ## 2. Change it
 

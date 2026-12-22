@@ -207,8 +207,8 @@ describe("shared project planner", () => {
     expect(templateNamesForModules(backend.modules)).not.toContain("index.html");
     expect(templateNamesForModules(mobile.modules)).toEqual(
       expect.arrayContaining([
-        "index-mobile.html",
-        "mobile.kuza",
+        "index.html",
+        "main.kuza",
         "public/manifest.webmanifest",
         "public/sw.js",
       ]),
@@ -236,8 +236,8 @@ describe("shared project planner", () => {
       check: "kuza check",
     });
     expect(planScripts(fullstack.modules, "fullstack")).toEqual({
-      dev: "kuza dev",
-      start: "kuza dev",
+      dev: "kuza dev --with-server",
+      start: "kuza dev --with-server",
       build: "kuza build",
       check: "kuza check",
       server: "kuza serve server.kuza",
@@ -296,8 +296,8 @@ describe("kuza new CLI: targets, previews and wizard", () => {
       present: ["index.html", "main.kuza", "server.kuza", "public/docs.html"],
       absent: ["public/manifest.webmanifest", "public/sw.js"],
       scripts: {
-        dev: "kuza dev",
-        start: "kuza dev",
+        dev: "kuza dev --with-server",
+        start: "kuza dev --with-server",
         build: "kuza build",
         check: "kuza check",
         server: "kuza serve server.kuza",
@@ -474,8 +474,10 @@ describe("mobile PWA foundation", () => {
     const index = readFileSync(join(app, "index.html"), "utf8");
     expect(index).toContain("viewport-fit=cover");
     expect(index).toContain('rel="manifest"');
-    expect(index).toContain("serviceWorker");
-    expect(index).toContain("/sw.js");
+    expect(index).toContain("/install.js");
+    const install = readFileSync(join(app, "public", "install.js"), "utf8");
+    expect(install).toContain("serviceWorker");
+    expect(install).toContain("/sw.js");
     expect(index).toContain("{main.kuza}");
 
     const manifest = readJson<{
@@ -499,6 +501,8 @@ describe("mobile PWA foundation", () => {
     expect(manifest.background_color).toBeTruthy();
     expect(manifest.icons).toEqual(
       expect.arrayContaining([
+        expect.objectContaining({ src: "/icon-192.png", sizes: "192x192", type: "image/png" }),
+        expect.objectContaining({ src: "/icon-512.png", sizes: "512x512", type: "image/png" }),
         expect.objectContaining({
           src: "/favicon.svg",
           sizes: "any",
@@ -509,7 +513,7 @@ describe("mobile PWA foundation", () => {
     );
 
     const sw = readFileSync(join(app, "public", "sw.js"), "utf8");
-    expect(sw).toContain("kuza-shell-v1");
+    expect(sw).toContain("kuza-starter-v2");
     expect(sw).toContain('addEventListener("install"');
     expect(sw).toContain('addEventListener("activate"');
     expect(sw).toContain('addEventListener("fetch"');
@@ -518,7 +522,8 @@ describe("mobile PWA foundation", () => {
 
     const main = readFileSync(join(app, "main.kuza"), "utf8");
     expect(main).toContain("view App<>");
-    expect(main).toContain("manifest");
+    expect(main).toContain("Install app");
+    expect(main).toContain("Build with Kuza.");
 
     const built = runCli(app, ["build"]);
     expect(built.status, built.stderr).toBe(0);
@@ -536,7 +541,7 @@ describe("mobile PWA foundation", () => {
     }
     const builtIndex = readFileSync(join(dist, "index.html"), "utf8");
     expect(builtIndex).toContain('rel="manifest"');
-    expect(builtIndex).toContain("serviceWorker");
+    expect(builtIndex).toContain("/install.js");
     expect(builtIndex).not.toContain("{main.kuza}");
     const builtManifest = readJson<{ display: string; start_url: string }>(
       join(dist, "manifest.webmanifest"),
@@ -583,7 +588,7 @@ describe("mobile PWA foundation", () => {
       const home = await fetch(`${base}/`);
       expect(home.status).toBe(200);
       expect(home.headers.get("content-type")).toContain("text/html");
-      expect(await home.text()).toContain("Kuza mobile app");
+      expect(await home.text()).toContain("Build with Kuza.");
 
       const manifestRes = await fetch(`${base}/manifest.webmanifest`);
       expect(manifestRes.status).toBe(200);
@@ -593,7 +598,7 @@ describe("mobile PWA foundation", () => {
       const workerRes = await fetch(`${base}/sw.js`);
       expect(workerRes.status).toBe(200);
       expect(workerRes.headers.get("content-type")).toContain("javascript");
-      expect(await workerRes.text()).toContain("kuza-shell-v1");
+      expect(await workerRes.text()).toContain("kuza-starter-v2");
 
       const iconRes = await fetch(`${base}/favicon.svg`);
       expect(iconRes.status).toBe(200);

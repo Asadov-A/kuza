@@ -1,0 +1,9 @@
+:count = 0;
+:status = "Connecting to the API";
+try >> [
+  :data = httpJson >> "/api/counter";
+  count = data.count;
+  status = "Connected to the API";
+] catch<error> >> [
+  status = "API unavailable. Start the server and reload.";
+];

@@ -330,18 +330,23 @@ export function templateNamesForModules(modules: InstallModule[]): string[] {
     if (module === "page") {
       names.add("index.html");
       names.add("main.kuza");
+      for (const name of ["counter-local-init.kuza", "counter-local-actions.kuza", "counter-api-init.kuza", "counter-api-actions.kuza"]) names.add(name);
       names.add("public/favicon.svg");
       names.add("public/styles.css");
     }
     if (module === "script") names.add("main-script.kuza");
     if (module === "server") names.add("server.kuza");
     if (module === "mobile") {
-      names.add("index-mobile.html");
-      names.add("mobile.kuza");
+      names.add("index.html");
+      names.add("main.kuza");
+      for (const name of ["counter-local-init.kuza", "counter-local-actions.kuza", "counter-api-init.kuza", "counter-api-actions.kuza"]) names.add(name);
       names.add("public/favicon.svg");
       names.add("public/styles.css");
       names.add("public/manifest.webmanifest");
       names.add("public/sw.js");
+      names.add("public/install.js");
+      names.add("public/icon-192.png");
+      names.add("public/icon-512.png");
     }
     if (module === "docs") names.add("START.md");
   }
@@ -391,12 +396,19 @@ export function planBaseFiles(modules: InstallModule[], ctx: BasePlanContext): B
   const moduleSet = new Set(modules);
   const files: PlanFile[] = [];
   const template = (name: string): string => ctx.templates[name] ?? "";
+  const starter = (): string => {
+    const kind = moduleSet.has("server") ? "api" : "local";
+    return template("main.kuza")
+      .replace("## COUNTER_INIT", template(`counter-${kind}-init.kuza`))
+      .replace("## COUNTER_ACTIONS", template(`counter-${kind}-actions.kuza`))
+      .replace("## INSTALL_ACTION", moduleSet.has("mobile") ? 'button >> <"Install app", installApp, "secondary-button install-button">;' : "");
+  };
 
   if (moduleSet.has("page")) {
     files.push({ path: "index.html", content: template("index.html") });
     files.push({ path: "public/favicon.svg", content: template("public/favicon.svg") });
     files.push({ path: "public/styles.css", content: template("public/styles.css") });
-    files.push({ path: "main.kuza", content: template("main.kuza") });
+    files.push({ path: "main.kuza", content: starter() });
   }
   if (moduleSet.has("script")) {
     files.push({ path: "main.kuza", content: template("main-script.kuza") });
@@ -405,12 +417,15 @@ export function planBaseFiles(modules: InstallModule[], ctx: BasePlanContext): B
     files.push({ path: "server.kuza", content: template("server.kuza") });
   }
   if (moduleSet.has("mobile")) {
-    files.push({ path: "index.html", content: template("index-mobile.html") });
-    files.push({ path: "main.kuza", content: template("mobile.kuza") });
+    files.push({ path: "index.html", content: template("index.html").replace("<!-- MOBILE_ASSETS -->", '<link rel="manifest" href="/manifest.webmanifest" />\n    <script defer src="/install.js"></script>') });
+    files.push({ path: "main.kuza", content: starter() });
     files.push({ path: "public/favicon.svg", content: template("public/favicon.svg") });
     files.push({ path: "public/styles.css", content: template("public/styles.css") });
     files.push({ path: "public/manifest.webmanifest", content: template("public/manifest.webmanifest") });
     files.push({ path: "public/sw.js", content: template("public/sw.js") });
+    files.push({ path: "public/install.js", content: template("public/install.js") });
+    files.push({ path: "public/icon-192.png", content: template("public/icon-192.png") });
+    files.push({ path: "public/icon-512.png", content: template("public/icon-512.png") });
   }
   if (moduleSet.has("docs")) {
     files.push({ path: "START.md", content: template("START.md") });
@@ -448,6 +463,8 @@ export function planScripts(modules: InstallModule[], target: ProjectTarget | nu
     scripts.check = "kuza check";
   }
   if (hasServer && hasBrowser) {
+    scripts.dev = "kuza dev --with-server";
+    scripts.start = "kuza dev --with-server";
     scripts.server = "kuza serve server.kuza";
   }
   return scripts;

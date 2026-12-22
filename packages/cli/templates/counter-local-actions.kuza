@@ -1,0 +1,9 @@
+func increment<> >> [
+  count = count + 1;
+  storeSet >> <"kuza-starter-count", count>;
+];
+
+func reset<> >> [
+  count = 0;
+  storeSet >> <"kuza-starter-count", count>;
+];

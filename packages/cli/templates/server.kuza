@@ -1,6 +1,28 @@
 ## server.kuza — the HTTP backend entry. Run it with `npm run dev` (kuza serve server.kuza).
 ## Routes receive `param`, `query`, `requestBody`, `requestHeader`; send JSON with `respond`.
 
+:counter = 0;
+
+func getCounter<> >> [
+  respond >> <{ count: counter }, 200>;
+];
+
+func updateCounter<> >> [
+  :body = requestBody;
+  :action = body.action;
+  ?action == "increment" >> [
+    counter = counter + 1;
+  ] || [
+    ?action == "reset" >> [
+      counter = 0;
+    ] || [
+      respond >> <{ error: "Unknown action" }, 400>;
+      return;
+    ];
+  ];
+  respond >> <{ count: counter }, 200>;
+];
+
 func health<> >> [
   respond >> <{ ok: true, service: "kuza-api" }, 200>;
 ];
@@ -16,6 +38,8 @@ func echo<> >> [
 ];
 
 route >> <"GET", "/health", health>;
+route >> <"GET", "/api/counter", getCounter>;
+route >> <"POST", "/api/counter", updateCounter>;
 route >> <"GET", "/api/hello/:name", hello>;
 route >> <"POST", "/api/echo", echo>;
 

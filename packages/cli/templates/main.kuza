@@ -1,6 +1,6 @@
 ## Edit this file. Run npm run dev to open your app.
 
-:count = 0;
+## COUNTER_INIT
 
 view App<> >> [
   page >> "My Kuza app";
@@ -12,23 +12,29 @@ view App<> >> [
     ];
   ];
   section<"welcome"> >> [
-    image >> <"/favicon.svg", "Kuza">;
-    heading >> <"Hello, Kuza!", "welcome-title">;
-    para >> <"Your first Kuza application is ready.", "welcome-text">;
-    para >> <"Count: {count}", "counter-value">;
-    row<"actions"> >> [
-      button >> <"Add one", increment, "primary-button">;
-      button >> <"Reset", reset, "secondary-button">;
+    column<"hero-copy"> >> [
+      para >> <"KUZA STARTER", "eyebrow">;
+      heading >> <"Build with Kuza.", "welcome-title">;
+      para >> <"Your workspace is ready. Edit main.kuza to make it yours.", "welcome-text">;
+      link >> <"Explore Kuza ↗", "https://kuza-khaki.vercel.app", "site-link">;
     ];
-    link >> <"Documentation", "/docs.html", "docs-link">;
+    box<"counter-panel"> >> [
+      image >> <"/favicon.svg", "">;
+      para >> <"INTERACTIVE EXAMPLE", "eyebrow">;
+      para >> <"Count: {count}", "counter-value">;
+      para >> <"{status}", "counter-status">;
+      row<"actions"> >> [
+        button >> <"Add one", increment, "primary-button">;
+        button >> <"Reset", reset, "secondary-button">;
+      ];
+    ];
+    ## INSTALL_ACTION
   ];
   render;
 ];
 
-func increment<> >> [
-  count = count + 1;
-];
+## COUNTER_ACTIONS
 
-func reset<> >> [
-  count = 0;
+func installApp<> >> [
+  ## The browser install prompt is handled by starter.js.
 ];

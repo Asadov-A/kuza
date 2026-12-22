@@ -8,14 +8,20 @@
   --accent: #fb923c;
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--text); font-family: system-ui, "Segoe UI", sans-serif; }
+body { min-height: 100vh; margin: 0; background: radial-gradient(ellipse at 74% 35%, #342318 0%, transparent 43%), var(--bg); color: var(--text); font-family: system-ui, "Segoe UI", sans-serif; }
 #kuza-app { display: block; max-width: none; margin: 0; padding: 0; background: transparent; }
 #kuza-app .kuza-header.app-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 16px max(24px, calc((100% - 1040px) / 2)); border-bottom: 1px solid var(--line); }
 #kuza-app .app-brand { margin: 0; color: var(--text); font-size: 24px; font-weight: 750; letter-spacing: -.06em; }
 #kuza-app .kuza-nav.app-nav { display: flex; gap: 18px; flex-wrap: wrap; width: auto; }
 #kuza-app .nav-link { color: var(--muted); font-size: 14px; text-decoration: none; }
 #kuza-app .nav-link:hover, #kuza-app .docs-link:hover { color: var(--text); }
-#kuza-app .kuza-section.welcome { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; width: min(640px, calc(100% - 40px)); margin: 12vh auto; }
+#kuza-app .kuza-section.welcome { display: grid; grid-template-columns: 1.15fr 1fr; align-items: center; gap: clamp(28px, 6vw, 88px); width: min(1040px, calc(100% - 48px)); margin: clamp(56px, 14vh, 160px) auto; }
+#kuza-app .kuza-column.hero-copy { gap: 18px; align-items: flex-start; }
+#kuza-app .kuza-box.counter-panel { min-width: 0; padding: clamp(24px, 4vw, 44px); gap: 16px; background: linear-gradient(145deg, #23272a, #171c20); border: 1px solid #3b3934; border-radius: 20px; box-shadow: 0 24px 80px #0005, 0 0 64px #fb923c12; }
+#kuza-app .eyebrow { margin: 0; color: var(--accent); font-size: 11px; font-weight: 700; letter-spacing: .16em; }
+#kuza-app .counter-status { margin: 0; color: var(--muted); font-size: 14px; }
+#kuza-app .site-link { color: var(--accent); text-decoration: none; font-weight: 600; }
+#kuza-app .install-note { color: var(--muted); font-size: 14px; }
 #kuza-app .welcome img { width: 42px; height: 42px; }
 #kuza-app .welcome-title { font-size: clamp(38px, 7vw, 64px); line-height: 1.1; letter-spacing: -.05em; margin: 0; }
 #kuza-app .welcome-text { color: var(--muted); margin: 0; }
@@ -26,3 +32,7 @@ body { margin: 0; background: var(--bg); color: var(--text); font-family: system
 #kuza-app .secondary-button { background: var(--surface); color: var(--text); }
 #kuza-app .docs-link { color: var(--accent); margin-top: 8px; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (max-width: 720px) {
+  #kuza-app .kuza-section.welcome { grid-template-columns: 1fr; margin: 40px auto; }
+  #kuza-app .kuza-row.actions { flex-wrap: wrap; }
+}
