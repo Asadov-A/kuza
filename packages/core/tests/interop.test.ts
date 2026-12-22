@@ -172,7 +172,7 @@ describe("interop: semver и диагностика зависимостей", (
     });
     const byName = Object.fromEntries(report.map((entry) => [entry.packageName, entry]));
     expect(byName.dayjs?.issues).toEqual([]);
-    expect(byName.zod?.issues.join(" ")).toContain("не установлен");
+    expect(byName.zod?.issues.join(" ")).toContain("is not installed");
     expect(byName.react?.peerOptional).toBe(true);
     expect(byName.react?.issues).toEqual([]);
   });

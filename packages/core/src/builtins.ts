@@ -67,9 +67,13 @@ export function findCommand(name: string): CommandDef | undefined {
  *   defineCommand({ name: "hello", args: "single", ... });
  */
 export function defineCommand(command: CommandDef): CommandDef {
+  const names = [command.name, ...command.aliases];
+  if (new Set(names).size !== names.length) {
+    throw new Error("Command name and aliases must be unique");
+  }
   for (const name of [command.name, ...command.aliases]) {
     if (BY_NAME.has(name)) {
-      throw new Error(`Команда или алиас "${name}" уже занят`);
+      throw new Error(`Command or alias "${name}" is already taken`);
     }
   }
   COMMANDS.push(command);
@@ -100,33 +104,34 @@ export function allCommandNames(): string[] {
 
 /** Расстояние Левенштейна — чтобы подсказывать похожие имена. */
 function distance(a: string, b: string): number {
-  const rows = a.length + 1;
-  const cols = b.length + 1;
-  const dp: number[][] = Array.from({ length: rows }, (_, i) =>
-    Array.from({ length: cols }, (_, j) => (i === 0 ? j : j === 0 ? i : 0)),
-  );
-  for (let i = 1; i < rows; i++) {
-    for (let j = 1; j < cols; j++) {
-      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-      dp[i]![j] = Math.min(dp[i - 1]![j]! + 1, dp[i]![j - 1]! + 1, dp[i - 1]![j - 1]! + cost);
+  let previous = Array.from({ length: b.length + 1 }, (_, index) => index);
+  let current = new Array<number>(b.length + 1);
+  for (let i = 1; i <= a.length; i++) {
+    current[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      current[j] = Math.min(previous[j]! + 1, current[j - 1]! + 1,
+        previous[j - 1]! + (a[i - 1] === b[j - 1] ? 0 : 1));
     }
+    [previous, current] = [current, previous];
   }
-  return dp[rows - 1]![cols - 1]!;
-}
-
-export function suggestCommand(name: string): string | undefined {
-  let best: { name: string; score: number } | undefined;
-  for (const candidate of allCommandNames()) {
-    if (candidate === "log" && name !== "log") continue;
-    const score = distance(name.toLowerCase(), candidate.toLowerCase());
-    if (!best || score < best.score) best = { name: candidate, score };
-  }
-  if (!best) return undefined;
-  const limit = Math.max(2, Math.floor(name.length / 2));
-  return best.score <= limit ? best.name : undefined;
+  return previous[b.length]!;
 }
 
 /** Найти команду или выдать понятную ошибку с подсказкой. */
+export function suggestCommand(name: string): string | undefined {
+  if (name.length > 128) return undefined;
+  const normalized = name.toLowerCase();
+  const limit = Math.max(2, Math.floor(name.length / 2));
+  let best: { name: string; score: number } | undefined;
+  for (const candidate of allCommandNames()) {
+    if (candidate === "log" && name !== "log") continue;
+    if (Math.abs(candidate.length - name.length) > limit) continue;
+    const score = distance(normalized, candidate.toLowerCase());
+    if (!best || score < best.score) best = { name: candidate, score };
+  }
+  return best && best.score <= limit ? best.name : undefined;
+}
+
 export function resolveCommand(
   name: string,
   line: number,
@@ -136,13 +141,13 @@ export function resolveCommand(
   if (command) return command;
   const suggestion = suggestCommand(name);
   throw new KuzaError(
-    `Неизвестная команда "${name}"`,
+    `Unknown command "${name}"`,
     line,
     column,
     "parser",
     suggestion
-      ? `Возможно, вы имели в виду "${suggestion}". Список команд: docs/commands.md`
-      : "Список всех команд: docs/commands.md",
+      ? `Did you mean "${suggestion}". See the list of commands: docs/commands.md`
+      : "List all commands: docs/commands.md",
   );
 }
 
@@ -160,22 +165,22 @@ export function validateArity(
   const spell = (n: number) => {
     const mod10 = n % 10;
     const mod100 = n % 100;
-    if (mod10 === 1 && mod100 !== 11) return `${n} аргумент`;
-    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${n} аргумента`;
-    return `${n} аргументов`;
+    if (mod10 === 1 && mod100 !== 11) return `${n} argument`;
+    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${n} arguments`;
+    return `${n} arguments`;
   };
   const expected =
     low === high
-      ? `ожидается ${spell(low)}`
+      ? `Expected ${spell(low)}`
       : high === 0
-        ? "аргументы не нужны"
-        : `ожидается от ${low} до ${high} аргументов`;
+        ? "No arguments are expected"
+        : `Expected from ${low} to ${high} arguments`;
   throw new KuzaError(
-    `Команда "${command.name}" получила ${spell(count)}, а ${expected}`,
+    `Command "${command.name}" got ${spell(count)}, but ${expected}`,
     line,
     column,
     "parser",
-    `Пример: ${command.example}`,
+    `Example: ${command.example}`,
   );
 }
 

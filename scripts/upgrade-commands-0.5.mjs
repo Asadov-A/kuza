@@ -243,4 +243,4 @@ for (const command of [
 }
 
 writeFileSync(path, JSON.stringify(data, null, 2) + "\n", "utf8");
-console.log(`commands.json обновлён: ${data.commands.length} команд, ${data.categories.length} категорий`);
+console.log(`commands.json updated: ${data.commands.length} commands, ${data.categories.length} categories`);

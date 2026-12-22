@@ -1,7 +1,7 @@
 import { formatPrice, normalizeCents } from "../../packages/contracts/src/pricing.js";
 
-// Симуляция мобильного клиента: тот же HTTP/JSON контракт, что у web.
-// Это НЕ тест на реальном устройстве/эмуляторе.
+// Simulation of a mobile client: the same HTTP/JSON contract as the web app.
+// This is NOT a test on a real device or emulator.
 const apiUrl = process.env.API_URL ?? "http://127.0.0.1:3000";
 const response = await fetch(`${apiUrl}/api/price/1900`, {
   headers: { "user-agent": "KuzaMobile/1.0", accept: "application/json" },

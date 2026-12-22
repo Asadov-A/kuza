@@ -739,4 +739,4 @@ export const ROADMAP_INTEGRATIONS: IntegrationDefinition[] = [
     "Нет примера/теста на Go-стороне.",
   ),
   ...EXTRA_ROADMAP,
-];
+].filter((entry) => entry.id !== "nextjs" && entry.id !== "nestjs");

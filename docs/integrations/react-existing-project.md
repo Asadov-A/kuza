@@ -1,28 +1,29 @@
-# React в существующем проекте
+# Using Kuza inside an existing React project
 
-**Сценарий:** у вас уже есть React-приложение (Vite, Next.js, CRA или своя
-сборка), и вы хотите использовать Kuza для части логики, не переписывая
-компоненты.
+**Scenario:** you already have a React application (Vite, Next.js, CRA or a
+custom build) and want to use Kuza for part of the logic without rewriting your
+components.
 
-**Статус:** проверено на React 19.3.1 (см. [react.md](react.md)); конкретная
-сборка вашего проекта (Vite/Next/Webpack) не тестировалась — проверьте импорт
-`.js`-модуля в своей конфигурации.
+**Status:** verified with React 19.3.1 (see [react.md](react.md)). Your
+project's specific bundler (Vite/Next/Webpack) is not tested by the integration
+suite; check that importing the generated `.js` module works in your setup.
 
-## 1. Добавьте Kuza в проект
+## 1. Add Kuza to the project
 
 ```bash
-kuza new . --mode minimal     # только package.json + kuza-lang, без landing
+npx kuza new . --mode minimal   # package.json + kuza-lang only, no starter files
 npm install
 ```
 
-`minimal` не создаёт страниц, docs или скриптов и не трогает ваши файлы. Если
-хотите сразу пример интеграции:
+`minimal` does not create pages, docs or scripts and does not touch existing
+files. If you also want the verified React example:
 
 ```bash
-kuza integrate react
+npx kuza integrate react
+npm install
 ```
 
-## 2. Напишите функцию Kuza
+## 2. Write a Kuza function
 
 `kuza/logic/pricing.kuza`:
 
@@ -38,20 +39,22 @@ func discount<price, percent> >> [
 ]
 ```
 
-Правила:
+Rules:
 
-- экспортируются только `func`, поэтому оформляйте логику функциями;
-- функции синхронные (без `wait`, `readFile`, `httpGet` внутри);
-- `return` обязателен, если нужен результат.
+- Only `func` declarations are exported, so keep logic in functions.
+- Functions can be synchronous or async; an async function returns a Promise.
+  Keep pure calculation functions synchronous when components call them during
+  render.
+- Use `return` when a result is needed.
 
-## 3. Соберите ES-модуль
+## 3. Build an ES module
 
 ```bash
 npx kuza build kuza/logic/pricing.kuza --lib
-# → kuza/logic/pricing.js  (export function formatPrice ...)
+# writes kuza/logic/pricing.js with `export function formatPrice ...`
 ```
 
-Добавьте это в скрипты, чтобы не забывать:
+Add a script so the module stays current:
 
 ```json
 {
@@ -61,7 +64,7 @@ npx kuza build kuza/logic/pricing.kuza --lib
 }
 ```
 
-## 4. Импортируйте в React
+## 4. Import it in React
 
 ```jsx
 import { formatPrice } from "./kuza/logic/pricing.js";
@@ -71,39 +74,41 @@ export function Price({ cents }) {
 }
 ```
 
-## 5. Проверьте
+## 5. Verify
 
-- Откройте компонент в браузере: значение совпадает с прежней реализацией.
-- Прогоните существующие тесты компонента.
-- Только после этого удаляйте старую JS-реализацию.
+- Open the component in the browser and compare the result with the previous
+  implementation.
+- Run your existing component tests.
+- Remove the old JS implementation only after both checks pass.
 
-## Что важно
+## Important notes
 
-- **Не смешивайте `view` и React.** `view` — это Kuza-страница, а не React
-  компонент. В React импортируйте функции.
-- **Сборка.** Vite/Webpack обычно понимают сгенерированный `.js`. Если ваш
-  проект требует `.mjs`, переименуйте импорт или настройте расширения.
-- **Типы.** `kuza types <file.kuza>` генерирует консервативные `.d.ts`
-  (функции, async-обёртки `Promise<...>`); для точных типов опишите их вручную
-  рядом с импортом. Также есть анализ реального `.d.ts` установленного пакета:
-  `kuza types --package <spec>`.
-- **Next.js.** Серверные и клиентские границы не проверялись. Начните с
-  клиентского компонента и чистых функций.
+- **Do not mix `view` and React.** A Kuza `view` is a Kuza page, not a React
+  component. Import functions into React.
+- **Bundler.** Vite/Webpack usually consume the generated `.js` module. If your
+  project expects `.mjs`, adjust the import or configure the extension.
+- **Types.** `npx kuza types kuza/logic/pricing.kuza --out dist/types` generates
+  conservative `.d.ts` declarations (`Promise<...>` for async functions). See
+  [docs/typescript.md](../typescript.md) for details. `npx kuza types --package
+  <name>` analyzes an installed package's declarations.
+- **Next.js.** Server/client boundaries have not been verified. Start with a
+  client component and pure functions.
 
-## Ограничения
+## Limitations
 
-- Проверена только связка React 19.3.1 + Node.js-импорт + `react-dom/server`.
-- React 18 и конкретные сборщики требуют отдельной проверки.
-- Асинхронные функции Kuza нельзя вызывать синхронно; используйте `.then` или
-  JS-обёртку.
+- Verified with React 19.3.1 + Node.js import + `react-dom/server` (SSR).
+- React 18 and specific bundlers require separate verification.
+- Async Kuza functions return Promises and cannot be called synchronously; use
+  `await`, `.then` or a wrapper.
 
-## Связанное
+## Related
 
 - [React + Kuza](react.md)
-- [Каталог интеграций](README.md)
+- [Shared data contracts](shared-data-contracts.md)
+- [Integration catalog](README.md)
 
-## Запускаемый пример
+## Runnable example
 
-React SSR-клиент против Kuza-бэкенда выполняется в
-`examples/monorepo-shared-contract/apps/web-react` и проверяется тестом
+The React SSR client against the Kuza backend lives in
+`examples/monorepo-shared-contract/apps/web-react` and is checked by
 `packages/cli/tests/ecosystem.test.ts`.

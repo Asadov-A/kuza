@@ -1,8 +1,8 @@
-## errors.kuza — ошибки и try/catch
+## errors.kuza — errors and try/catch
 
 func divide<a, b> >> [
   ?b == 0 >> [
-    throw >> "Деление на ноль!";
+    throw >> "Division by zero!";
   ]
   return a / b;
 ]
@@ -12,9 +12,9 @@ try >> [
   log >> "1 / 0 = " + divide<1, 0>;
 ]
 catch<e> >> [
-  err >> "Поймали ошибку: " + e.message;
+  err >> "Caught error: " + e.message;
 ]
 
-## Проверка условий
-assert >> <2 + 2 == 4, "математика сломалась">;
-log >> "Проверки прошли";
+## Condition checks
+assert >> <2 + 2 == 4, "math is broken">;
+log >> "Checks passed";

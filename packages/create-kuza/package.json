@@ -1,0 +1,20 @@
+{
+  "name": "create-kuza",
+  "version": "6.0.0",
+  "description": "Create a Kuza project or add Kuza to an existing project",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "create-kuza": "index.js"
+  },
+  "files": [
+    "index.js",
+    "README.md"
+  ],
+  "dependencies": {
+    "kuza-lang": "^6.0.0"
+  }
+}

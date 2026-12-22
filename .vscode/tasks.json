@@ -11,7 +11,7 @@
       "problemMatcher": []
     },
     {
-      "label": "Kuza: выполнить текущий файл",
+      "label": "Kuza: run current file",
       "type": "shell",
       "command": "node",
       "args": ["packages/cli/dist/index.js", "run", "${file}"],

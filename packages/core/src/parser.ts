@@ -126,18 +126,18 @@ class Parser {
     if (this.isPunct(value)) return this.advance();
     const token = this.peek();
     throw new KuzaError(
-      message ?? `Ожидался символ "${value}", а получено "${this.describe(token)}"`,
+      message ?? `Expected symbol "${value}", but got "${this.describe(token)}"`,
       token.line,
       token.column,
       "parser",
     );
   }
 
-  private expectIdent(message = "Ожидалось имя"): Token {
+  private expectIdent(message = "Expected an identifier"): Token {
     const token = this.peek();
     if (token.type === "ident") return this.advance();
     throw new KuzaError(
-      `${message}, а получено "${this.describe(token)}"`,
+      `${message}, but got "${this.describe(token)}"`,
       token.line,
       token.column,
       "parser",
@@ -145,8 +145,8 @@ class Parser {
   }
 
   private describe(token: Token): string {
-    if (token.type === "eof") return "конец файла";
-    if (token.type === "newline") return "перевод строки";
+    if (token.type === "eof") return "end of file";
+    if (token.type === "newline") return "newline";
     return token.value;
   }
 
@@ -181,10 +181,10 @@ class Parser {
         !findCommand(token.value);
       this.error(
         token,
-        `Ожидался конец строки или ";", а получено "${this.describe(token)}"`,
+        `Expected end of line or ";", but got "${this.describe(token)}"`,
         staleCompiler
-          ? `Возможно, используется старый компилятор: проверьте "kuza -v" и обновите "kuza upgrade". Новые команды вроде view/render требуют Kuza 0.5+. Каждый оператор заканчивается переводом строки или ";".`
-          : "Каждый оператор заканчивается переводом строки или точкой с запятой.",
+          ? `Maybe an old compiler is used: check "kuza -v" and update "kuza upgrade". Commands like view/render require Kuza 0.5+. Every operator ends with a newline or ";"`
+          : "Every operator ends with a newline or a semicolon.",
       );
     }
     this.skipSeparators();
@@ -197,7 +197,7 @@ class Parser {
     this.skipSeparators();
     while (!this.atEof()) {
       if (this.isPunct("]")) {
-        this.error(this.peek(), "Лишняя закрывающая скобка \"]\"");
+        this.error(this.peek(), "Extra closing bracket \"]\"");
       }
       body.push(this.parseStatement());
       this.skipSeparators();
@@ -259,8 +259,8 @@ class Parser {
         case "var":
           this.error(
             token,
-            `В Kuza переменная объявляется через ":", а не "${token.value}"`,
-            `Напиши ":имя = значение;", например ":count = 0;"`,
+            `In Kuza a variable is declared with ":", not "${token.value}"`,
+            `Write ":name = value;", for example ":count = 0;"`,
           );
           break;
       }
@@ -273,8 +273,8 @@ class Parser {
     if (token.type === "punct" && token.value === "[") {
       this.error(
         token,
-        "Блок без условия или цикла",
-        "Блоки [ ... ] пишутся после условия, цикла или функции.",
+        "Block without a condition or loop",
+        "Blocks [ ... ] come after a condition, loop or function.",
       );
     }
 
@@ -291,22 +291,22 @@ class Parser {
       const names: string[] = [];
       const closer = shape === "array" ? "]" : "}";
       while (!this.isPunct(closer)) {
-        names.push(this.expectIdent("Ожидалось имя переменной").value);
+        names.push(this.expectIdent("Expected a variable name").value);
         if (this.isPunct(",")) {
           this.advance();
           continue;
         }
         break;
       }
-      this.expectPunct(closer, "Не закрыт список имён при деструктуризации");
-      this.expectPunct("=", 'После списка имён нужен знак "="');
+      this.expectPunct(closer, "Unclosed list of names during destructuring");
+      this.expectPunct("=", 'After the list of names an "=" sign is required');
       const value = this.parseExpression();
       if (consumeTerminator) this.endStatement();
       return { kind: "DestructureDecl", shape, names, value, line: start.line, column: start.column };
     }
 
-    const nameToken = this.expectIdent('Ожидалось имя переменной после ":"');
-    this.expectPunct("=", `После имени "${nameToken.value}" нужен знак "="`);
+    const nameToken = this.expectIdent('Expected a variable name after ":"');
+    this.expectPunct("=", `After the name "${nameToken.value}" an "=" sign is required`);
     const value = this.parseExpression();
     if (consumeTerminator) this.endStatement();
     return {
@@ -325,7 +325,7 @@ class Parser {
 
     if (token.type === "punct" && ASSIGN_OPERATORS.includes(token.value)) {
       if (!isAssignable(expression)) {
-        this.error(token, 'Слева от "=" должна быть переменная, поле или элемент массива');
+        this.error(token, 'On the left of "=" there must be a variable, a field or an array element');
       }
       this.advance();
       const value = this.parseExpression();
@@ -342,7 +342,7 @@ class Parser {
 
     if (token.type === "punct" && (token.value === "++" || token.value === "--")) {
       if (!isAssignable(expression)) {
-        this.error(token, `Оператор "${token.value}" работает только с переменными`);
+        this.error(token, `Operator "${token.value}" works only with variables`);
       }
       this.advance();
       if (consumeTerminator) this.endStatement();
@@ -406,11 +406,11 @@ class Parser {
 
   private parseWhile(): AST.WhileStmt {
     const start = this.advance(); // while
-    this.expectPunct("<", 'После "while" нужно условие в <...>');
+    this.expectPunct("<", 'A while condition is required in <...>');
     this.angleDepth++;
     const condition = this.withCondition(() => this.parseExpression());
     this.angleDepth--;
-    this.expectPunct(">", 'Не закрыто условие while: не хватает ">"');
+    this.expectPunct(">", 'Unclosed while condition: missing ">"');
     if (this.isPunct(">>")) this.advance();
     const body = this.parseBlock();
     return { kind: "WhileStmt", condition, body, line: start.line, column: start.column };
@@ -418,14 +418,14 @@ class Parser {
 
   private parseFor(): AST.Statement {
     const start = this.advance(); // for
-    this.expectPunct("<", 'После "for" нужен заголовок в <...>');
+    this.expectPunct("<", 'A for header is required in <...>');
     this.angleDepth++;
 
     // Форма по диапазону: for<:i = 1..10> >> [ ... ]
     const range = this.tryParseForRange();
     if (range) {
       this.angleDepth--;
-      this.expectPunct(">", 'Не закрыт заголовок for: не хватает ">"');
+      this.expectPunct(">", 'Unclosed for header: missing ">"');
       if (this.isPunct(">>")) this.advance();
       const rangeBody = this.parseBlock();
       return {
@@ -441,17 +441,17 @@ class Parser {
 
     let init: AST.Statement | null = null;
     if (!this.isPunct(";")) init = this.parseHeaderStatement();
-    this.expectPunct(";", 'В заголовке for части разделяются ";"');
+    this.expectPunct(";", 'In the for header, parts are separated by ";"');
 
     let condition: AST.Expression | null = null;
     if (!this.isPunct(";")) condition = this.withCondition(() => this.parseExpression());
-    this.expectPunct(";", "В заголовке for нужны три части: init; условие; шаг");
+    this.expectPunct(";", "The for header needs three parts: init; condition; step");
 
     let step: AST.Statement | null = null;
     if (!this.isPunct(">")) step = this.parseHeaderStatement();
 
     this.angleDepth--;
-    this.expectPunct(">", 'Не закрыт заголовок for: не хватает ">"');
+    this.expectPunct(">", 'Unclosed for header: missing ">"');
     if (this.isPunct(">>")) this.advance();
     const body = this.parseBlock();
 
@@ -463,8 +463,8 @@ class Parser {
     if (token.type === "ident" && ["let", "const", "var"].includes(token.value)) {
       this.error(
         token,
-        'В Kuza счётчик объявляется через ":": for<:i = 0; i < 10; i++>',
-        `Замени "${token.value}" на ":"`,
+        'In Kuza a counter is declared with ":" : for<:i = 0; i < 10; i++>',
+        `Replace "${token.value}" with ":"`,
       );
     }
     if (this.isPunct(":")) return this.parseVarDecl(false);
@@ -474,13 +474,13 @@ class Parser {
   private parseForEach(): AST.ForEachStmt {
     const start = this.advance(); // foreach
     const isAwait = this.isIdent("await") ? (this.advance(), true) : false;
-    this.expectPunct("<", 'После "foreach" нужен заголовок в <...>');
+    this.expectPunct("<", 'A foreach header is required in <...>');
     this.angleDepth++;
-    const nameToken = this.expectIdent('Ожидалось имя элемента после "foreach<"');
-    this.expectPunct(":", "В foreach нужна форма foreach<элемент : массив>");
+    const nameToken = this.expectIdent('Expected an element name after "foreach<"');
+    this.expectPunct(":", "foreach requires the form foreach<element : array>");
     const iterable = this.parseExpression();
     this.angleDepth--;
-    this.expectPunct(">", 'Не закрыт заголовок foreach: не хватает ">"');
+    this.expectPunct(">", 'Unclosed foreach header: missing ">"');
     if (this.isPunct(">>")) this.advance();
     const body = this.parseBlock();
     return {
@@ -498,15 +498,15 @@ class Parser {
     const asyncToken = explicitAsync ? this.advance() : null; // async
     const start = this.advance(); // func / view
     const keyword = start.value;
-    const label = keyword === "view" ? "экрана" : "функции";
-    const nameToken = this.expectIdent(`Ожидалось имя ${label} после "${keyword}"`);
-    this.expectPunct("<", `После имени ${label} "${nameToken.value}" нужны параметры в <...>`);
+    const label = keyword === "view" ? "screen" : "function";
+    const nameToken = this.expectIdent(`Expected a name for ${label} after "${keyword}"`);
+    this.expectPunct("<", `After the name "${nameToken.value}" for ${label}, parameters in <...> are required`);
     this.angleDepth++;
 
     const params: AST.Param[] = [];
     if (!this.isPunct(">")) {
       for (;;) {
-        const paramName = this.expectIdent("Ожидалось имя параметра").value;
+        const paramName = this.expectIdent("Expected a parameter name").value;
         let defaultValue: AST.Expression | undefined;
         if (this.isPunct("=")) {
           this.advance();
@@ -522,7 +522,7 @@ class Parser {
       }
     }
     this.angleDepth--;
-    this.expectPunct(">", 'Не закрыт список параметров: не хватает ">"');
+    this.expectPunct(">", 'Unclosed parameter list: missing ">"');
     if (this.isPunct(">>")) this.advance();
     const body = this.parseBlock();
 
@@ -550,9 +550,9 @@ class Parser {
 
     if (this.isIdent("catch")) {
       this.advance();
-      this.expectPunct("<", 'После "catch" нужен параметр ошибки: catch<e>');
-      catchParam = this.expectIdent("Ожидалось имя переменной ошибки").value;
-      this.expectPunct(">", 'Не закрыт catch: не хватает ">"');
+      this.expectPunct("<", 'After "catch" a catch parameter is required: catch<e>');
+      catchParam = this.expectIdent("Expected an error variable name").value;
+      this.expectPunct(">", 'Unclosed catch: missing ">"');
       if (this.isPunct(">>")) this.advance();
       catchBody = this.parseBlock();
     } else {
@@ -586,11 +586,11 @@ class Parser {
   }
 
   private parseBlock(): AST.Statement[] {
-    this.expectPunct("[", 'Здесь нужен блок: открой его символом "["');
+    this.expectPunct("[", 'A block is required: open it with "["');
     const body: AST.Statement[] = [];
     this.skipSeparators();
     while (!this.isPunct("]")) {
-      if (this.atEof()) this.error(this.peek(), 'Не закрыт блок: не хватает "]"');
+      if (this.atEof()) this.error(this.peek(), 'Unclosed block: missing "]"');
       body.push(this.parseStatement());
       this.skipSeparators();
     }
@@ -629,8 +629,8 @@ class Parser {
     if (nameToken.type !== "ident") {
       this.error(
         nameToken,
-        'После "|>" нужна команда или имя функции',
-        "Например: items |> sort или items |> filter<(x) -> x > 3>",
+        'After "|>" a command or function name is required',
+        "For example: items |> sort or items |> filter<(x) -> x > 3>",
       );
     }
     this.advance();
@@ -771,7 +771,7 @@ class Parser {
     for (;;) {
       if (this.isPunct(".")) {
         const dot = this.advance();
-        const property = this.expectIdent("После точки ожидалось имя поля");
+        const property = this.expectIdent('After "." an identifier is expected');
         const afterDot = this.peek();
         if (afterDot.type === "punct" && afterDot.value === "<" && !afterDot.spaceBefore) {
           const args = this.parseAngleArgs();
@@ -797,7 +797,7 @@ class Parser {
       if (this.isPunct("[")) {
         const bracket = this.advance();
         const index = this.parseExpression();
-        this.expectPunct("]", 'Не закрыт доступ по индексу: не хватает "]"');
+        this.expectPunct("]", 'Unclosed index access: missing "]"');
         if (index.kind === "RangeExpr") {
           expression = {
             kind: "SliceExpr",
@@ -847,7 +847,7 @@ class Parser {
       if (this.isLambdaAhead()) return this.parseLambda();
       this.advance();
       const inner = this.parseExpression();
-      this.expectPunct(")", 'Не закрыта скобка: не хватает ")"');
+      this.expectPunct(")", 'Unclosed parenthesis: missing ")"');
       return inner;
     }
 
@@ -952,8 +952,8 @@ class Parser {
 
     this.error(
       token,
-      `Ожидалось значение, а получено "${this.describe(token)}"`,
-      "Значение — это число, строка, переменная, массив [..] или команда.",
+      `Expected a value, but got "${this.describe(token)}"`,
+      "A value is a number, string, variable, array [..] or command.",
     );
   }
 
@@ -1019,7 +1019,7 @@ class Parser {
     const args: AST.Expression[] = [];
 
     while (!this.isPunct(">")) {
-      if (this.atEof()) this.error(this.peek(), 'Не закрыт список аргументов: не хватает ">"');
+      if (this.atEof()) this.error(this.peek(), 'Unclosed argument list: missing ">"');
       args.push(this.parseExpression());
       if (this.isPunct(",")) {
         this.advance();
@@ -1030,7 +1030,7 @@ class Parser {
     }
 
     this.angleDepth--;
-    this.expectPunct(">", 'Не закрыт список аргументов: не хватает ">"');
+    this.expectPunct(">", 'Unclosed argument list: missing ">"');
     return args;
   }
 
@@ -1052,7 +1052,7 @@ class Parser {
     // Массив можно разбивать на строки: переносы внутри [ ] не мешают.
     this.skipSeparators();
     while (!this.isPunct("]")) {
-      if (this.atEof()) this.error(this.peek(), 'Не закрыт массив: не хватает "]"');
+      if (this.atEof()) this.error(this.peek(), 'Unclosed array: missing "]"');
       elements.push(this.parseExpression());
       this.skipSeparators();
       if (this.isPunct(",")) {
@@ -1062,7 +1062,7 @@ class Parser {
       }
       break;
     }
-    this.expectPunct("]", 'Не закрыт массив: не хватает "]"');
+    this.expectPunct("]", 'Unclosed array: missing "]"');
     return { kind: "ArrayLit", elements, line: start.line, column: start.column };
   }
 
@@ -1071,16 +1071,16 @@ class Parser {
     const properties: Array<{ key: string; value: AST.Expression }> = [];
     this.skipSeparators();
     while (!this.isPunct("}")) {
-      if (this.atEof()) this.error(this.peek(), 'Не закрыт объект: не хватает "}"');
+      if (this.atEof()) this.error(this.peek(), 'Unclosed object: missing "}"');
       const keyToken = this.peek();
       let key: string;
       if (keyToken.type === "ident" || keyToken.type === "string" || keyToken.type === "number") {
         key = keyToken.value;
         this.advance();
       } else {
-        this.error(keyToken, "Ожидалось имя поля объекта");
+        this.error(keyToken, "Expected an object field name");
       }
-      this.expectPunct(":", 'После имени поля нужен ":"');
+      this.expectPunct(":", 'After a field name a ":" is required');
       const value = this.parseExpression();
       properties.push({ key, value });
       this.skipSeparators();
@@ -1091,7 +1091,7 @@ class Parser {
       }
       break;
     }
-    this.expectPunct("}", 'Не закрыт объект: не хватает "}"');
+    this.expectPunct("}", 'Unclosed object: missing "}"');
     return { kind: "ObjectLit", properties, line: start.line, column: start.column };
   }
 
@@ -1100,12 +1100,12 @@ class Parser {
   /** table<id, name, age> — таблица с колонками. */
   private parseTableLiteral(): AST.TableLiteral {
     const start = this.advance(); // table
-    this.expectPunct("<", 'После "table" нужны колонки: table<id, name>');
+    this.expectPunct("<", 'After "table" columns are required: table<id, name>');
     this.angleDepth++;
     const columns: string[] = [];
     if (!this.isPunct(">")) {
       for (;;) {
-        columns.push(this.expectIdent("Ожидалось имя колонки").value);
+        columns.push(this.expectIdent("Expected a column name").value);
         if (this.isPunct(",")) {
           this.advance();
           if (this.isPunct(">")) break;
@@ -1115,7 +1115,7 @@ class Parser {
       }
     }
     this.angleDepth--;
-    this.expectPunct(">", 'Не закрыт список колонок: не хватает ">"');
+    this.expectPunct(">", 'Unclosed column list: missing ">"');
     return { kind: "TableLiteral", columns, line: start.line, column: start.column };
   }
 
@@ -1130,11 +1130,11 @@ class Parser {
     } else {
       const list: AST.SelectColumn[] = [];
       for (;;) {
-        const name = this.expectIdent("После select нужны колонки: select name, age from users").value;
+        const name = this.expectIdent('After "select" columns are required: select name, age from users').value;
         let alias: string | undefined;
         if (this.isIdent("as")) {
           this.advance();
-          alias = this.expectIdent('После "as" ожидалось имя колонки').value;
+          alias = this.expectIdent('After "as" a column name is expected').value;
         }
         list.push(alias ? { name, alias } : { name });
         if (this.isPunct(",")) {
@@ -1149,8 +1149,8 @@ class Parser {
     if (!this.isIdent("from")) {
       this.error(
         this.peek(),
-        'После списка колонок нужно "from"',
-        "Например: select name, age from users;",
+        'After the column list "from" is required',
+        "For example: select name, age from users;",
       );
     }
     this.advance();
@@ -1167,7 +1167,7 @@ class Parser {
     if (this.isIdent("order")) {
       this.advance();
       if (!this.isIdent("by")) {
-        this.error(this.peek(), 'После "order" нужно "by"', "Например: order by age desc");
+        this.error(this.peek(), 'After "order" "by" is required', "For example: order by age desc");
       }
       this.advance();
       orderBy = this.parseBinary(0);
@@ -1201,16 +1201,16 @@ class Parser {
   /** update таблица set колонка = значение, ... where условие; */
   private parseTableUpdate(): AST.TableUpdateStmt {
     const start = this.advance(); // update
-    const table = this.expectIdent('После "update" ожидалось имя таблицы').value;
+    const table = this.expectIdent('After "update" a table name is expected').value;
     if (!this.isIdent("set")) {
-      this.error(this.peek(), 'После имени таблицы нужно "set"', "Например: update users set age = 18 where id = 1;");
+      this.error(this.peek(), 'After a table name "set" is required', "For example: update users set age = 18 where id = 1;");
     }
     this.advance();
 
     const changes: Array<{ column: string; value: AST.Expression }> = [];
     for (;;) {
-      const column = this.expectIdent("Ожидалось имя колонки").value;
-      this.expectPunct("=", `После колонки "${column}" нужен "="`);
+      const column = this.expectIdent("Expected a column name").value;
+      this.expectPunct("=", `After the column "${column}" "=" is required`);
       changes.push({ column, value: this.parseExpression() });
       if (this.isPunct(",")) {
         this.advance();
@@ -1235,12 +1235,12 @@ class Parser {
     if (!this.isIdent("into")) {
       this.error(
         this.peek(),
-        'После "insert" нужно "into"',
-        'Например: insert into users values <1, "Аня", 30>;',
+        'After "insert" "into" is required',
+        'For example: insert into users values <1, "Ava", 30>;',
       );
     }
     this.advance();
-    const table = this.expectIdent('После "insert into" ожидалось имя таблицы').value;
+    const table = this.expectIdent('After "insert into" a table name is expected').value;
 
     // Слово "values" необязательно: insert into users <1, "Аня">;
     if (this.isIdent("values")) this.advance();
@@ -1249,8 +1249,8 @@ class Parser {
     if (values.length === 0) {
       this.error(
         this.peek(),
-        "В insert нужны значения",
-        'Например: insert into users values <1, "Аня">; или insert into users <{id: 1}>;',
+        "insert requires values",
+        'For example: insert into users values <1, "Ava">; or insert into users <{id: 1}>;',
       );
     }
 
@@ -1262,10 +1262,10 @@ class Parser {
   private parseTableDelete(): AST.TableDeleteStmt {
     const start = this.advance(); // delete
     if (!this.isIdent("from")) {
-      this.error(this.peek(), 'После "delete" нужно "from"', "Например: delete from users where age < 18;");
+      this.error(this.peek(), 'After "delete" "from" is required', "For example: delete from users where age < 18;");
     }
     this.advance();
-    const table = this.expectIdent("Ожидалось имя таблицы").value;
+    const table = this.expectIdent("Expected a table name").value;
 
     let where: AST.Expression | null = null;
     if (this.isIdent("where")) {
@@ -1303,15 +1303,15 @@ class Parser {
     const start = this.expectPunct("(");
     const params: string[] = [];
     while (!this.isPunct(")")) {
-      params.push(this.expectIdent("Ожидалось имя параметра лямбды").value);
+      params.push(this.expectIdent("Expected a lambda parameter name").value);
       if (this.isPunct(",")) {
         this.advance();
         continue;
       }
       break;
     }
-    this.expectPunct(")", 'Не закрыт список параметров лямбды: не хватает ")"');
-    this.expectPunct("->", 'После параметров лямбды нужна стрелка "->"');
+    this.expectPunct(")", 'Unclosed lambda parameter list: missing ")"');
+    this.expectPunct("->", 'After the lambda parameters, "->" is required');
     // Параметры лямбды затеняют команды с тем же именем:
     // (row) -> row.age работает, хотя row — это ещё и тег-контейнер.
     const shadowed = this.lambdaParams.length;
@@ -1360,11 +1360,11 @@ class Parser {
         }
         if (end === -1) {
           throw new KuzaError(
-            'Не закрыта подстановка в строке: не хватает "}"',
+            'Unclosed substitution in a string: missing "}"',
             token.line,
             token.column,
             "parser",
-            'Подстановка пишется так: "Привет, {name}!"',
+            'A substitution is written as: "Hello, {name}!"',
           );
         }
         if (buffer) {
@@ -1398,18 +1398,18 @@ class Parser {
       const expression = sub.parseExpression();
       if (!sub.atEof()) {
         throw new KuzaError(
-          `В подстановке "{${source}}" лишний текст`,
+          `Extra text in the substitution "{${source}}"`,
           token.line,
           token.column,
           "parser",
-          "Внутри { } должно быть одно выражение: {name}, {age + 1}, {user.name}",
+          "Inside { } there must be one expression: {name}, {age + 1}, {user.name}",
         );
       }
       return expression;
     } catch (error) {
       if (error instanceof KuzaError) {
         throw new KuzaError(
-          `Ошибка в подстановке "{${source}}": ${error.message}`,
+          `Error in the substitution "{${source}}": ${error.message}`,
           token.line,
           token.column,
           "parser",
@@ -1467,8 +1467,8 @@ class Parser {
     } else {
       this.error(
         token,
-        'После "use" нужно имя модуля или путь в кавычках',
-        'Например: use math; или use "./helpers.kuza";',
+        'After "use" a module name or a path in quotes is required',
+        'For example: use math; or use "./helpers.kuza";',
       );
     }
 
@@ -1481,7 +1481,7 @@ class Parser {
     let alias = local || external ? moduleAlias(fileStem(moduleName)) : moduleName;
     if (this.isIdent("as")) {
       this.advance();
-      alias = this.expectIdent('После "as" ожидалось имя').value;
+      alias = this.expectIdent('After "as" an identifier is expected').value;
     }
     this.endStatement();
 
@@ -1505,8 +1505,8 @@ class Parser {
       if (source === undefined) {
         this.error(
           start,
-          "Здесь нельзя подключить свой файл",
-          'Свой файл подключается при запуске через "kuza run": use "./helpers.kuza";',
+          "A local file cannot be imported here",
+          'A local file is imported when the program runs: use "./helpers.kuza";',
         );
       }
       // Повторный use того же файла (или циклический импорт) ничего не добавляет.
@@ -1542,9 +1542,9 @@ class Parser {
     if (!BUILTIN_MODULES.includes(moduleName)) {
       this.error(
         start,
-        `Неизвестный модуль "${moduleName}"`,
-        `Есть модули: ${BUILTIN_MODULES.join(", ")}. ` +
-          'Свой файл: use "./helpers.kuza"; пакет: use "lodash";',
+        `Unknown module "${moduleName}"`,
+        `Available modules: ${BUILTIN_MODULES.join(", ")}. ` +
+          'Local file: use "./helpers.kuza"; package: use "lodash";',
       );
     }
 

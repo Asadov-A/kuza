@@ -1,27 +1,25 @@
-# Vue-фронтенд + Kuza-бэкенд
+# Vue frontend with a Kuza backend
 
-**Сценарий:** Vue-приложение обращается к HTTP API, написанному на Kuza
-(`kuza serve`), по JSON-контракту.
+**Scenario:** a Vue application calls an HTTP API written in Kuza
+(`kuza serve`) using a JSON contract.
 
-**Статус:** Kuza-бэкенд (`route`/`respond`/`listen`) — существующая и
-проверенная часть Kuza. **Vue-адаптер не проверялся**: нет теста с настоящим
-Vue. Считайте это рецептом, а не гарантией совместимости. В каталоге Vue имеет
-статус `candidate`.
+**Status:** the Kuza backend (`route`/`respond`/`listen`) is verified. The Vue
+integration is also `verified` with Vue 3.5.48 (see [vue.md](vue.md)): it
+verifies Kuza logic modules and Vue's reactivity API. It does **not** provide a
+Vue single-file-component (`.vue`) template compiler; those still use Vue's own
+build tooling.
 
-## Что проверено, а что нет
+## What is verified
 
-| Часть | Статус |
+| Part | Status |
 | --- | --- |
-| Kuza `serve`, `route`, `respond`, `param`, `query` | проверено (стабилизация) |
-| JSON-контракт Kuza → клиент | проверено на уровне HTTP |
-| Vue-клиент (fetch, компоненты) | не проверялось адаптером |
-| Vue-сборка с импортом Kuza-функций | не проверялось |
+| Kuza `serve`, `route`, `respond`, `param`, `query` | Verified by CLI/server tests |
+| JSON contract Kuza -> client | Verified over HTTP |
+| Vue reactivity + Kuza logic module | Verified with `vue@3.5.48` (`kuza integrate vue`) |
+| Vue SSR client calling a Kuza API | Tested in the monorepo example (`web-vue`) |
+| Vue single-file components with an imported Kuza module | Requires a Vue build tool; not tested by this integration |
 
-Если нужна проверенная связка «Kuza-логика в JS-фронтенде», используйте
-[React-интеграцию](react.md) — там есть реальный тест. Vue использует тот же
-принцип `build --lib`, но теста пока нет.
-
-## 1. Kuza-бэкенд
+## 1. Kuza backend
 
 `server.kuza`:
 
@@ -45,26 +43,29 @@ route >> <"GET", "/api/plans/:id", planById>;
 listen >> 3000;
 ```
 
-Запуск:
+Create a backend project and run it:
 
 ```bash
-kuza serve server.kuza
+npx kuza new plans-api --target backend
+cd plans-api
+npm install
+npx kuza serve server.kuza
 ```
 
-Проверка:
+Check it:
 
 ```bash
 curl http://localhost:3000/api/plans
 curl http://localhost:3000/api/plans/pro
 ```
 
-CORS для отдельного фронтенда:
+CORS for a separate frontend origin:
 
 ```kuza
 cors >> "http://localhost:5173";
 ```
 
-## 2. Vue-клиент
+## 2. Vue client over HTTP
 
 `src/api/plans.js`:
 
@@ -98,16 +99,24 @@ onMounted(async () => {
 </script>
 
 <template>
-  <p v-if="error">Ошибка: {{ error }}</p>
+  <p v-if="error">Error: {{ error }}</p>
   <ul v-else>
-    <li v-for="plan in plans" :key="plan.id">{{ plan.id }} — {{ plan.price }}</li>
+    <li v-for="plan in plans" :key="plan.id">{{ plan.id }} - {{ plan.price }}</li>
   </ul>
 </template>
 ```
 
-## 3. Альтернатива: Kuza-функции внутри Vue
+## 3. Alternative: Kuza functions inside Vue
 
-Тот же контракт, что у React:
+The verified Vue integration uses the same `build --lib` idea as React:
+
+```bash
+npx kuza integrate vue      # adds kuza/integrations/vue/vue.kuza
+npm install
+npx kuza run kuza/integrations/vue/vue.kuza
+```
+
+For your own logic module:
 
 ```bash
 npx kuza build kuza/logic/pricing.kuza --lib
@@ -119,37 +128,44 @@ import { formatPrice } from "../../kuza/logic/pricing.js";
 export { formatPrice };
 ```
 
-Это **не проверено** для Vue-сборки. Начните с HTTP-варианта, он проще и не
-зависит от сборщика.
+Import the compiled functions in Vue components or composables. The verified
+scope is Kuza logic + Vue reactivity (`vue.reactive`, `vue.isReactive`); a `.vue`
+template compiler is not part of the adapter. If your Vue build pipeline needs
+help importing generated `.js` files, adjust its resolve settings or wrap the
+module as above.
 
-## Ограничения
+## Limitations
 
-- Vue-адаптер и Vue-сборка не тестировались.
-- Kuza-сервер синхронный: обработчики не могут использовать `wait`,
-  `readFile`, `httpGet` (см. `KUZA_LANGUAGE_DESIGN.md`).
-- Нет генерации TypeScript-типов для ответов API.
-- `cors` нужно настроить явно, если фронтенд на другом origin.
+- Vue single-file components still need Vue's build tool; Kuza does not compile
+  `.vue` templates.
+- Vue 2 is not covered; the verified version is 3.5.48.
+- Kuza async handlers are supported (`async func` + `await`), but a server is
+  still a Kuza program, not a Vue server runtime.
+- No automatic TypeScript type generation for API responses; see
+  [docs/typescript.md](../typescript.md).
+- Configure `cors` explicitly when the frontend runs on another origin.
 
-## Диагностика
+## Troubleshooting
 
-**CORS-ошибка в браузере** — добавьте `cors >> "<origin>";` в `server.kuza`.
+**CORS error in the browser** - add `cors >> "<origin>";` to `server.kuza`.
 
-**`Failed to fetch`** — сервер не запущен или другой порт. Проверьте
-`curl` и `VITE_API_BASE`.
+**`Failed to fetch`** - the server is not running or uses a different port.
+Check with `curl` and `VITE_API_BASE`.
 
-**404 на `/api/...`** — маршрут объявлен после `listen` или опечатка в пути;
-`route` должен быть до `listen`.
+**404 on `/api/...`** - the route is declared after `listen` or the path has a
+typo; `route` declarations must run before `listen`.
 
-**Пустой JSON** — обработчик не вызвал `respond`.
+**Empty JSON response** - the handler did not call `respond`.
 
-## Связанное
+## Related
 
-- [Kuza-фронтенд + Express-бэкенд](kuza-frontend-express-backend.md)
-- [Общие контракты данных](shared-data-contracts.md)
-- [Каталог интеграций](README.md)
+- [Vue + Kuza](vue.md)
+- [Kuza frontend + Express backend](kuza-frontend-express-backend.md)
+- [Shared data contracts](shared-data-contracts.md)
+- [Integration catalog](README.md)
 
-## Запускаемый пример
+## Runnable example
 
-Vue SSR-клиент против Kuza-бэкенда выполняется в
-`examples/monorepo-shared-contract/apps/web-vue` и проверяется тестом
+A Vue 3 SSR client against the Kuza backend lives in
+`examples/monorepo-shared-contract/apps/web-vue` and is checked by
 `packages/cli/tests/ecosystem.test.ts`.

@@ -4,7 +4,7 @@
     "body": [
       ":${1:name} = ${2:value};$0"
     ],
-    "description": "Объявить переменную. Внутри функции/цикла повторное \":name = ...\" для уже существующей переменной становится присваиванием."
+    "description": "Declare a variable. Inside a function or loop, using \":name = ...\" again for an existing variable becomes an assignment."
   },
   "func": {
     "prefix": "func",
@@ -13,7 +13,7 @@
       "\t$0",
       "]"
     ],
-    "description": "Объявить функцию с параметрами."
+    "description": "Declare a function with parameters."
   },
   "if": {
     "prefix": "if",
@@ -24,7 +24,7 @@
       "\t",
       "]"
     ],
-    "description": "Условие: \"?\" — это if, \"||\" — это else if / else."
+    "description": "Condition: \"?\" means if, \"||\" means else if / else."
   },
   "while": {
     "prefix": "while",
@@ -33,7 +33,7 @@
       "\t$0",
       "]"
     ],
-    "description": "Цикл, который повторяется, пока условие истинно."
+    "description": "A loop that repeats while a condition is true."
   },
   "for": {
     "prefix": "for",
@@ -42,7 +42,7 @@
       "\t$0",
       "]"
     ],
-    "description": "Цикл со счётчиком."
+    "description": "A counter-based loop."
   },
   "foreach": {
     "prefix": "foreach",
@@ -51,7 +51,7 @@
       "\t$0",
       "]"
     ],
-    "description": "Перебрать все элементы массива."
+    "description": "Iterate over every element of an array."
   },
   "try": {
     "prefix": "try",
@@ -62,36 +62,36 @@
       "\t",
       "]"
     ],
-    "description": "Поймать ошибку и обработать её."
+    "description": "Catch an error and handle it."
   },
   "table": {
     "prefix": "table",
     "body": [
       ":${1:users} = table<${2:id, name}>;",
-      "${1:users}.add<${3:1, \"Аня\"}>;$0"
+      "${1:users}.add<${3:1, \"Ava\"}>;$0"
     ],
-    "description": "Создать таблицу с колонками — основной способ хранить данные. Строки добавляются через insert into или users.add<...>, сохраняются через tableSave и читаются через tableLoad (JSON)."
+    "description": "Create a table with columns. Add a row with users.add<...>. This is in-memory data, not a SQL database."
   },
   "select": {
     "prefix": "select",
     "body": [
       "select ${1:*} from ${2:users} where ${3:age >= 18};$0"
     ],
-    "description": "Запрос к таблице: выбрать колонки, отфильтровать, отсортировать и ограничить. Колонки читаются как переменные."
+    "description": "Query a table: choose columns, filter, sort and limit. Columns are read as variables."
   },
   "update": {
     "prefix": "update",
     "body": [
       "update ${1:users} set ${2:age} = ${3:18} where ${4:id = 1};$0"
     ],
-    "description": "Изменить строки таблицы, подходящие под условие. В значении можно использовать колонки: age = age + 1."
+    "description": "Change table rows that match a condition. Values can reference columns: age = age + 1."
   },
   "delete": {
     "prefix": "delete",
     "body": [
       "delete from ${1:users} where ${2:age < 18};$0"
     ],
-    "description": "Удалить строки таблицы, подходящие под условие."
+    "description": "Delete table rows that match a condition."
   },
   "view": {
     "prefix": "view",
@@ -100,20 +100,20 @@
       "\t$0",
       "]"
     ],
-    "description": "реактивный экран Kuza: вызывается один раз и при каждом изменении своих переменных"
+    "description": "Reactive Kuza screen: called once and again whenever its variables change."
   },
   "insert": {
     "prefix": "insert",
     "body": [
-      "insert into ${1:users} values <${2:1, \"Аня\"}>;$0"
+      "insert into ${1:users} values <${2:1, \"Ava\"}>;$0"
     ],
-    "description": "Добавить строку в таблицу. Значения идут по порядку колонок table<...>; можно передать и объект: insert into users <{ id: 1, name: \"Аня\" }>."
+    "description": "Insert a row into a table. Values follow the column order from table<...>; an object is also accepted: insert into users <{ id: 1, name: \"Ava\" }>."
   },
   "use": {
     "prefix": "use",
     "body": [
       "use \"${1:lodash}\";$0"
     ],
-    "description": "Подключить модуль: встроенный (math, time, random, text, json), свой файл (путь в кавычках) или пакет из npm (имя в кавычках). Пакеты загружаются через import, поэтому в браузере нужен import map или сборщик."
+    "description": "Load a module: a built-in (math, time, random, text, json), a local file (quoted path) or an npm package (quoted name). Packages load through import, so browsers need an import map or a bundler."
   }
 }

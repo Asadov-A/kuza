@@ -1,0 +1,370 @@
+{
+  "nextjs": {
+    "summary": "Import compiled Kuza functions into Next.js server components.",
+    "limitations": ["Verified with a Next.js 16 production build. Client components and automatic compilation are not covered."]
+  },
+  "nestjs": {
+    "summary": "Call compiled Kuza functions from NestJS controllers and providers.",
+    "limitations": ["Verified with a NestJS 12 HTTP controller. Configure the host application and compile Kuza before starting it."]
+  },
+  "zod": {
+    "summary": "Runtime data validation with schemas: parse or safeParse data and get typed error issues instead of exceptions.",
+    "limitations": [
+      "Verified with Zod 4.6.7 (4.x only); Zod 3 has a different API and is not tested.",
+      "Async refinements and transforms return a Promise; move them to a JS host because Kuza has no await expression there.",
+      "Kuza does not evaluate TypeScript types; Zod's inferred types only help inside a TypeScript editor."
+    ]
+  },
+  "react": {
+    "summary": "Use Kuza logic in React components: export Kuza functions as an ES module with `kuza build --lib` and import them from JSX.",
+    "limitations": [
+      "Verified in an SSR/Node rendering scenario; hooks and browser-only APIs still belong to React components.",
+      "Components are written in JSX/TSX in this integration; Kuza provides the logic layer, not a JSX compiler.",
+      "React 19.x is tested; older major versions are not covered."
+    ]
+  },
+  "express": {
+    "summary": "Build Express 5 servers and call Kuza-compiled logic from route handlers via a standard ES module boundary.",
+    "limitations": [
+      "Kuza business logic is compiled with `kuza build --lib` and imported by the Express app; it is not a drop-in Express API inside .kuza.",
+      "Express 5.x is tested; Express 4 middleware differences are not verified.",
+      "Streaming and WebSocket handlers remain plain JavaScript."
+    ]
+  },
+  "dayjs": {
+    "summary": "Parse, format, add and subtract dates with the small Day.js library through the default-import interop.",
+    "limitations": [
+      "Plugins (utc, timezone, customParseFormat) are not loaded automatically; import and register them in a JS host.",
+      "Only core Day.js 1.11.23 behaviour is verified.",
+      "Locale data is not included automatically."
+    ]
+  },
+  "lodash": {
+    "summary": "Call Lodash utilities (chunk, uniq, merge, camelCase and more) on Kuza values through a plain namespace object.",
+    "limitations": [
+      "Verified with Lodash 4.18.1; ESM tree-shaking does not apply because the CommonJS build is loaded.",
+      "Chained `_(...).chain()` sequences are not supported; use separate calls.",
+      "TypeScript-friendly @types/lodash is only useful in TypeScript files, not inside .kuza."
+    ]
+  },
+  "semver": {
+    "summary": "Evaluate semantic version ranges and bump versions with the standard semver package.",
+    "limitations": [
+      "Verified with semver 7.8.6; older major versions are not tested.",
+      "Loose and includePrerelease options work as plain JS objects; not every overload is covered by tests.",
+      "Range parsing errors surface as ordinary thrown errors."
+    ]
+  },
+  "marked": {
+    "summary": "Convert Markdown to HTML with the Marked parser.",
+    "limitations": [
+      "Verified with marked 18.4.2; the API differs from marked 4.x.",
+      "Marked does not sanitize HTML; sanitize untrusted output before inserting it into a page.",
+      "Custom renderer and extension hooks stay in JavaScript."
+    ]
+  },
+  "ms": {
+    "summary": "Convert human-readable time spans such as \"2 days\" or \"2m\" to milliseconds and back.",
+    "limitations": [
+      "Verified with ms 2.1.3.",
+      "Very large values are rounded to the nearest integer, as in the upstream library.",
+      "String input parsing follows the upstream regex and accepts only its documented formats."
+    ]
+  },
+  "pluralize": {
+    "summary": "Pluralize and singularize English words with the pluralize package.",
+    "limitations": [
+      "Verified with pluralize 8.0.0; rules are English-specific.",
+      "Irregular words rely on the upstream rule set including uncountable nouns.",
+      "Custom rules use the upstream addRule API and are not persisted across processes."
+    ]
+  },
+  "qs": {
+    "summary": "Parse and stringify URL query strings, including nested keys and repeated values.",
+    "limitations": [
+      "Verified with qs 6.17.2.",
+      "Default parsing limits (depth, parameter count) apply from the upstream library.",
+      "Prototype-pollution protection follows the upstream defaults; do not disable it for untrusted input."
+    ]
+  },
+  "dotenv": {
+    "summary": "Parse .env files and configuration strings into plain objects.",
+    "limitations": [
+      "Verified with dotenv 18.0.10; the integration demonstrates parsing, not automatic process.env mutation.",
+      "Variable expansion is not part of dotenv itself and is not provided here.",
+      "Quote handling follows dotenv's parser rules."
+    ]
+  },
+  "yaml": {
+    "summary": "Parse and stringify YAML documents with the yaml package.",
+    "limitations": [
+      "Verified with yaml 2.9.1.",
+      "Custom tags and schemas are not exercised by tests.",
+      "Very large or untrusted documents should use the upstream library's limits."
+    ]
+  },
+  "uuid": {
+    "summary": "Generate RFC 4122 UUIDs and validate UUID strings.",
+    "limitations": [
+      "Verified with uuid 14.0.3.",
+      "Random generation relies on the runtime crypto implementation available in Node.js.",
+      "UUID v1/v6 timestamp-based modes are available upstream but only v4 was verified."
+    ]
+  },
+  "nanoid": {
+    "summary": "Generate compact URL-safe unique IDs with configurable length.",
+    "limitations": [
+      "Verified with nanoid 6.0.2.",
+      "Custom alphabets and custom random sources are not covered by tests.",
+      "IDs are not cryptographically audited by Kuza; they use the upstream generator."
+    ]
+  },
+  "cookie": {
+    "summary": "Parse Cookie request headers and serialize Set-Cookie values.",
+    "limitations": [
+      "Verified with cookie 2.0.2; the integration focuses on parsing and serialization helpers.",
+      "Signed and JSON cookies require the upstream options and are not separately verified.",
+      "Parsing malformed pairs is tolerant and follows upstream behaviour."
+    ]
+  },
+  "jsonwebtoken": {
+    "summary": "Sign and verify JSON Web Tokens for authentication flows.",
+    "limitations": [
+      "Verified with jsonwebtoken 9.0.3.",
+      "Keep secrets in environment variables; never hard-code them in .kuza files.",
+      "Async callbacks and key rotation are upstream features that should be used from a JS host when needed."
+    ]
+  },
+  "minimatch": {
+    "summary": "Match file paths against glob patterns using minimatch.",
+    "limitations": [
+      "Verified with minimatch 11.0.19.",
+      "Windows path separators should be normalized to forward slashes by the caller when matching cross-platform patterns.",
+      "Advanced options such as partial matching are not covered by tests."
+    ]
+  },
+  "picocolors": {
+    "summary": "Add ANSI colors to terminal output with the tiny picocolors library.",
+    "limitations": [
+      "Verified with picocolors 1.1.1.",
+      "Colors are emitted as ANSI escape codes only when the terminal supports them; output tests should set NO_COLOR or compare with isColorSupported.",
+      "Browser usage is not meaningful for terminal color output."
+    ]
+  },
+  "validator": {
+    "summary": "Validate and sanitize strings: emails, URLs, numbers and more with the validator package.",
+    "limitations": [
+      "Verified with validator 13.15.35.",
+      "Sanitizers change the input string; keep the original value if you need it for logging.",
+      "Locale-specific validators depend on the upstream bundled locale data."
+    ]
+  },
+  "slugify": {
+    "summary": "Turn titles and arbitrary strings into URL-safe slugs.",
+    "limitations": [
+      "Verified with slugify 1.6.9.",
+      "Non-Latin transliteration depends on the upstream charmap and may differ by language.",
+      "Custom replacements are options of the upstream function and are not separately verified."
+    ]
+  },
+  "ajv": {
+    "summary": "Validate JSON data against JSON Schema with AJV.",
+    "limitations": [
+      "Verified with ajv 8.20.0.",
+      "Each Ajv instance compiles schemas in memory; reuse an instance instead of recompiling per request.",
+      "Formats (email, uri and others) are only available when the extra ajv-formats package is installed and registered."
+    ]
+  },
+  "chalk": {
+    "summary": "Style terminal strings with Chalk (colors, bold, underline).",
+    "limitations": [
+      "Verified with chalk 6.0.1; it is ESM-only and requires Node.js 20+.",
+      "Color detection depends on the terminal; set NO_COLOR or FORCE_COLOR for deterministic tests.",
+      "Styles wrap strings in ANSI sequences, so length calculations must account for escape codes."
+    ]
+  },
+  "moment": {
+    "summary": "Legacy date-time library for parsing, formatting and date arithmetic.",
+    "limitations": [
+      "Verified with moment 2.31.0; Day.js is a lighter option for new projects.",
+      "Time zones and locales are not included unless loaded in a JS host.",
+      "Moment is maintained in maintenance mode upstream; prefer Day.js or date-fns for new code."
+    ]
+  },
+  "cors": {
+    "summary": "Create a CORS middleware function from the cors package for an Express-style server.",
+    "limitations": [
+      "Verified with cors 2.8.6; the integration constructs middleware, while route mounting belongs to the host server.",
+      "Kuza's built-in `cors >> origin` command is enough for simple servers; use this package for complex option objects.",
+      "Preflight handling depends on the host framework's OPTIONS routing."
+    ]
+  },
+  "helmet": {
+    "summary": "Apply security-related HTTP headers using Helmet middleware.",
+    "limitations": [
+      "Verified with helmet 9.0.0; middleware must be mounted on an Express-compatible server.",
+      "Content Security Policy configuration is application-specific and not provided by default.",
+      "Kuza's server runtime does not include Helmet automatically."
+    ]
+  },
+  "pino": {
+    "summary": "Structured JSON logging with Pino.",
+    "limitations": [
+      "Verified with pino 10.4.0.",
+      "Pretty transport in development requires pino-pretty, which is not included.",
+      "High-throughput asynchronous transports should be configured in a JS host."
+    ]
+  },
+  "supertest": {
+    "summary": "Test HTTP handlers by sending requests to an Express-style app in-process.",
+    "limitations": [
+      "Verified with supertest 7.3.2 and Express 5.",
+      "Tests are usually run from a JS test runner; the integration shows the Kuza-side setup.",
+      "It does not start an external server; use real HTTP tests for the Kuza server runtime."
+    ]
+  },
+  "undici": {
+    "summary": "Use Node.js's HTTP client primitives (Response, fetch, MIME parsing) from Undici.",
+    "limitations": [
+      "Verified with undici 8.14.1.",
+      "Kuza's built-in fetch helpers cover simple requests; Undici gives access to lower-level APIs.",
+      "Connection pooling must be configured explicitly for advanced use."
+    ]
+  },
+  "better-sqlite3": {
+    "summary": "Synchronous SQLite access: open a database, run SQL and read rows with better-sqlite3.",
+    "limitations": [
+      "Verified with better-sqlite3 13.2.0; it is a native addon and requires a supported Node.js/platform combination.",
+      "Synchronous queries block the event loop; keep long queries out of request handlers.",
+      "Use prepared statements with bound parameters for untrusted values."
+    ]
+  },
+  "zustand": {
+    "summary": "Create a small global state store with Zustand's vanilla API and read or update it from Kuza.",
+    "limitations": [
+      "Verified with zustand 5.1.0 using the vanilla store API; React hooks belong to React components.",
+      "Browser persistence middleware is not included by default.",
+      "State is per JS context; do not share mutable state across server requests."
+    ]
+  },
+  "ws": {
+    "summary": "Create WebSocket servers and clients with the ws library.",
+    "limitations": [
+      "Verified with ws 8.23.4; the test starts and immediately closes a local server.",
+      "Authentication, heartbeats and reconnection logic must be implemented by the application.",
+      "Kuza's HTTP server runtime does not automatically upgrade WebSocket connections."
+    ]
+  },
+  "glob": {
+    "summary": "Find files by glob pattern with the glob package.",
+    "limitations": [
+      "Verified with glob 15.0.9; Node.js only.",
+      "Large directory trees can be slow; pass ignore patterns and limits as needed.",
+      "Windows path results use the platform separator."
+    ]
+  },
+  "vue": {
+    "summary": "Use Kuza logic inside Vue apps through a compiled ES module and Vue's reactivity API.",
+    "limitations": [
+      "Verified with Vue 3.5.48; Vue 2 is not covered.",
+      "Single-file components (.vue) still need a Vue build tool; Kuza provides the logic module.",
+      "The integration verifies reactive state interoperability, not a template compiler."
+    ]
+  },
+  "json5": {
+    "summary": "Parse JSON5 (comments, trailing commas, unquoted keys) into plain JavaScript objects.",
+    "limitations": [
+      "Verified with json5 2.2.3.",
+      "JSON5 is a superset with extra syntax; do not use it as a strict JSON validator.",
+      "Circular references are not part of the data model."
+    ]
+  },
+  "axios": {
+    "summary": "Use Axios for HTTP requests and URL building with interceptors and instance configuration.",
+    "limitations": [
+      "Verified with axios 1.22.0; the built-in integration test focuses on URL/config helpers.",
+      "Browser adapters need a browser bundle; server requests run in Node.js.",
+      "Kuza's built-in fetch helpers are enough for simple calls and avoid the extra dependency."
+    ]
+  },
+  "date-fns": {
+    "summary": "Immutable date utility functions: parse ISO dates, format, add and compare.",
+    "limitations": [
+      "Verified with date-fns 4.4.0.",
+      "Tree-shaking only applies when importing individual functions from JS; `use \"date-fns\"` loads the namespace.",
+      "Time zone functions live in separate packages and are not included."
+    ]
+  },
+  "rxjs": {
+    "summary": "Compose asynchronous streams with Observables and operators from RxJS.",
+    "limitations": [
+      "Verified with rxjs 7.8.2.",
+      "Remember to unsubscribe long-lived subscriptions to avoid leaks.",
+      "Scheduler and testing utilities are upstream APIs not separately verified."
+    ]
+  },
+  "ramda": {
+    "summary": "Use Ramda's curried, data-first utilities for functional data transformations.",
+    "limitations": [
+      "Verified with ramda 0.32.0.",
+      "Some Ramda functions are curried by default; pass all arguments explicitly or wrap them in a JS host.",
+      "TypeScript definitions are separate and only apply to TypeScript files."
+    ]
+  },
+  "koa": {
+    "summary": "Create Koa servers and middleware chains with Koa's context and response API.",
+    "limitations": [
+      "Verified with Koa 3.3.1; Koa 2 middleware differences are not tested.",
+      "Streaming responses and error handling middleware should be added by the application.",
+      "Kuza's own server runtime is separate and does not wrap Koa."
+    ]
+  },
+  "hono": {
+    "summary": "Build web-standard HTTP handlers and apps with Hono's routing and request helpers.",
+    "limitations": [
+      "Verified with Hono 5.0.3.",
+      "Platform adapters (Node, Bun, Deno, edge) depend on the deployment target.",
+      "Middleware from Hono's ecosystem must be installed separately."
+    ]
+  },
+  "fastify": {
+    "summary": "Create Fastify servers, register routes and test them with the built-in inject API.",
+    "limitations": [
+      "Verified with Fastify 5.12.10.",
+      "Plugins and schema validation are upstream features that need separate verification.",
+      "Graceful shutdown is the application's responsibility."
+    ]
+  },
+  "cheerio": {
+    "summary": "Parse HTML and query it with jQuery-like selectors using Cheerio.",
+    "limitations": [
+      "Verified with Cheerio 1.2.0.",
+      "Cheerio is not a browser DOM; scripts are not executed.",
+      "Malformed HTML is repaired by the parser; verify selectors against real markup."
+    ]
+  },
+  "js-yaml": {
+    "summary": "Parse and dump YAML with js-yaml, including nested objects and lists.",
+    "limitations": [
+      "Verified with js-yaml 5.6.1.",
+      "Unsafe code execution constructs are disabled by default; use safe load schemas for untrusted YAML.",
+      "Custom schemas are an upstream feature not covered by tests."
+    ]
+  },
+  "debug": {
+    "summary": "Namespaced debug logging controlled by the DEBUG environment variable.",
+    "limitations": [
+      "Verified with debug 4.4.3.",
+      "Output is disabled unless the DEBUG environment variable matches the namespace.",
+      "Not intended as a structured production logger; use pino for that."
+    ]
+  },
+  "lru-cache": {
+    "summary": "In-memory least-recently-used cache with size limits and eviction.",
+    "limitations": [
+      "Verified with lru-cache 11.6.3.",
+      "The cache is per process and is not shared between workers or servers.",
+      "TTL and stale-while-revalidate options follow upstream semantics and are not separately verified."
+    ]
+  }
+}

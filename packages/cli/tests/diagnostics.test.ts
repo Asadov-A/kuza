@@ -208,7 +208,7 @@ describe("kuza adapters: Adapter SDK без изменения core", () => {
     name: "Demo Adapter",
     version: "1.0.0",
     package: { name: "demo-adapter", range: "^1.0.0", testedWith: "1.0.0" },
-    compatibility: { level: "official-adapter", kuza: "^0.5.0" },
+    compatibility: { level: "official-adapter", kuza: "^6.0.0" },
     files: [{ path: "kuza/demo.txt", content: "hello from adapter\n" }],
     docs: "docs/demo.md",
   };
@@ -334,8 +334,8 @@ describe("kuza adapters: Adapter SDK без изменения core", () => {
     );
     const result = runCli(dir, ["adapters", "--json"]);
     const data = JSON.parse(result.stdout) as { adapters: Array<{ conflicts: string[] }> };
-    expect(data.adapters[0]?.conflicts.join(" ")).toContain('файл "kuza/shared.txt"');
-    expect(data.adapters[1]?.conflicts.join(" ")).toContain('файл "kuza/shared.txt"');
+    expect(data.adapters[0]?.conflicts.join(" ")).toContain('file "kuza/shared.txt"');
+    expect(data.adapters[1]?.conflicts.join(" ")).toContain('file "kuza/shared.txt"');
     const apply = runCli(dir, ["adapters", "--apply", "writer-a"]);
     expect(apply.status).toBe(1);
   });

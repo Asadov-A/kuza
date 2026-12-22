@@ -586,13 +586,13 @@ export function analyzeDependencies(input: {
     if (installed !== undefined) {
       for (const requirement of requiredBy) {
         if (!satisfiesVersionRange(installed, requirement.range)) {
-          issues.push(`${name}@${installed} не удовлетворяет ${requirement.range} (${requirement.source})`);
+          issues.push(`${name}@${installed} does not satisfy ${requirement.range} (${requirement.source})`);
         }
       }
     } else if (requiredBy.some((entry) => entry.kind === "dependency")) {
-      issues.push(`${name} не установлен`);
+      issues.push(`${name} is not installed`);
     } else if (requiredBy.some((entry) => entry.kind === "peer") && !peerOptional) {
-      issues.push(`${name} — обязательный peer dependency, но не установлен`);
+      issues.push(`${name} is a required peer dependency but is not installed`);
     }
     rows.push({
       packageName: name,

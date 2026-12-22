@@ -357,20 +357,20 @@ export async function proposeCommand(
   description: string,
 ): Promise<ProposedCommand> {
   const prompt = [
-    "Придумай одну новую команду для language Kuza и верни ТОЛЬКО JSON-объект без пояснений и без markdown.",
-    "Схема объекта:",
-    '{"id":"shout","name":"shout","aliases":["крик"],"category":"output","args":"single",',
-    '"params":["text"],"description":"...","example":"shout >> \\"привет\\";","codegen":"console.log(String({0}).toUpperCase())","returns":"void"}',
+    "Create one new command for the Kuza language and return ONLY a JSON object with no explanation and no markdown.",
+    "Object schema:",
+    '{"id":"shout","name":"shout","aliases":["loud"],"category":"output","args":"single",',
+    '"params":["text"],"description":"...","example":"shout >> \\"Hello\\";","codegen":"console.log(String({0}).toUpperCase())","returns":"void"}',
     "",
-    "Правила:",
-    "- name — латиницей, одним словом, в стиле существующих команд;",
-    '- args: "none" | "single" | "list" (list — аргументы через запятую в <>);',
-    "- в codegen подставляй аргументы как {0}, {1} или {rest} (все через запятую);",
-    "- codegen должен быть валидным JavaScript;",
-    `- category — одна из: ${CATEGORIES.map((category) => category.id).join(", ")};`,
-    "- example и description — на русском.",
+    "Rules:",
+    "- name is lowercase Latin, one word, in the style of existing commands;",
+    '- args: "none" | "single" | "list" (list means comma-separated arguments in <>);',
+    "- in codegen, refer to arguments as {0}, {1} or {rest} (all arguments, comma-separated);",
+    "- codegen must be valid JavaScript;",
+    `- category is one of: ${CATEGORIES.map((category) => category.id).join(", ")};`,
+    "- example and description must be in English.",
     "",
-    `Что должна делать команда: ${description}`,
+    `What the command should do: ${description}`,
   ].join("\n");
 
   const answer = await askAi(config, [{ role: "user", content: prompt }], systemPrompt());
@@ -403,12 +403,12 @@ export function commandConflicts(command: ProposedCommand): string | null {
     taken.add(existing.name);
     for (const alias of existing.aliases) taken.add(alias);
   }
-  if (taken.has(command.name)) return `имя "${command.name}" уже занято`;
+  if (taken.has(command.name)) return `name "${command.name}" is already taken`;
   for (const alias of command.aliases) {
-    if (taken.has(alias)) return `алиас "${alias}" уже занят`;
+    if (taken.has(alias)) return `alias "${alias}" is already taken`;
   }
   if (!CATEGORIES.some((category) => category.id === command.category)) {
-    return `неизвестная категория "${command.category}"`;
+    return `unknown category "${command.category}"`;
   }
   return null;
 }

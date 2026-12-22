@@ -173,7 +173,7 @@ export const RUNTIME_SOURCE = String.raw`const __kz = {
   formatDate: (value) => (value === undefined || value === null ? new Date() : new Date(value)).toLocaleDateString(),
   toError: (value) => (value instanceof Error ? value : new Error(String(value))),
   assert: (condition, message) => {
-    if (!condition) throw new Error(message === undefined || message === null ? "Проверка не прошла" : String(message));
+    if (!condition) throw new Error(message === undefined || message === null ? "Check failed" : String(message));
   },
   clone: (value) => {
     if (value === null || typeof value !== "object") return value;
@@ -329,7 +329,7 @@ export const RUNTIME_SOURCE = String.raw`const __kz = {
     return answer;
   },
   async confirm(message) {
-    const text = message === undefined || message === null ? "Продолжить? (y/n)" : String(message);
+    const text = message === undefined || message === null ? "Continue? (y/n)" : String(message);
     if (typeof document !== "undefined" && typeof globalThis.confirm === "function") return globalThis.confirm(text);
     if (!__kz.isNode()) return false;
     if (!process.stdin || process.stdin.isTTY === false) return false;
@@ -337,10 +337,10 @@ export const RUNTIME_SOURCE = String.raw`const __kz = {
     const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
     const answer = (await rl.question(text + " ")).trim().toLowerCase();
     rl.close();
-    return answer === "y" || answer === "yes" || answer === "д" || answer === "да" || answer === "1";
+    return answer === "y" || answer === "yes" || answer === "1";
   },
   async fs() {
-    if (!__kz.isNode()) throw new Error("Файловые команды работают только в Node.js, а не в браузере");
+    if (!__kz.isNode()) throw new Error("File commands work only in Node.js, not in the browser");
     // getBuiltinModule работает и внутри new Function (его использует kuza run).
     if (typeof process.getBuiltinModule === "function") return process.getBuiltinModule("node:fs/promises");
     if (typeof __kzImport === "function") return __kzImport("node:fs/promises");
@@ -377,12 +377,12 @@ export const RUNTIME_SOURCE = String.raw`const __kz = {
   },
   async httpGet(url) {
     const response = await fetch(String(url));
-    if (!response.ok) throw new Error("HTTP " + response.status + " для " + url);
+    if (!response.ok) throw new Error("HTTP " + response.status + " for " + url);
     return response.text();
   },
   async httpJson(url) {
     const response = await fetch(String(url));
-    if (!response.ok) throw new Error("HTTP " + response.status + " для " + url);
+    if (!response.ok) throw new Error("HTTP " + response.status + " for " + url);
     return response.json();
   },
   async httpPost(url, body) {
@@ -391,13 +391,13 @@ export const RUNTIME_SOURCE = String.raw`const __kz = {
       headers: { "Content-Type": "application/json" },
       body: typeof body === "string" ? body : JSON.stringify(body),
     });
-    if (!response.ok) throw new Error("HTTP " + response.status + " для " + url);
+    if (!response.ok) throw new Error("HTTP " + response.status + " for " + url);
     return response.text();
   },
   dom(selector) {
-    if (typeof document === "undefined") throw new Error("DOM-команды работают только в браузере");
+    if (typeof document === "undefined") throw new Error("DOM commands work only in the browser");
     const el = document.querySelector(String(selector));
-    if (!el) throw new Error("Элемент не найден: " + selector);
+    if (!el) throw new Error("Element not found: " + selector);
     return el;
   },
   domGet: (selector) => __kz.dom(selector),
@@ -945,7 +945,7 @@ export const RUNTIME_SOURCE = String.raw`const __kz = {
   /** Нарисовать собранную страницу (только браузер). */
   siteRender: () => {
     if (typeof document === "undefined") {
-      console.log("[Kuza] Страница собрана — открой её в браузере: kuza build site.kuza --web");
+      console.log("[Kuza] Page built — open it in a browser: kuza build site.kuza --web");
       return;
     }
     if (__kz.siteTitle) document.title = __kz.siteTitle;
@@ -1119,7 +1119,7 @@ export const RUNTIME_SOURCE = String.raw`const __kz = {
   /** insert into users values <1, "Аня">; */
   tableInsert: (table, ...values) => {
     if (!Array.isArray(table) || typeof table.add !== "function") {
-      throw new Error("insert работает только с таблицей: :users = table<id, name>;");
+      throw new Error("insert works only with a table: :users = table<id, name>;");
     }
     return table.add(...values);
   },

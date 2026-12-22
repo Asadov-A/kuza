@@ -101,8 +101,8 @@ describe("TypeScript interop: генерация .d.ts", () => {
     expect(result.ok).toBe(true);
     expect(result.code).toContain("function f(x: any): any");
     const messages = (result.diagnostics ?? []).map((item) => item.message).join("\n");
-    expect(messages).toContain('тип параметра "x" не выведен');
-    expect(messages).toContain("возвращаемый тип не выведен");
+    expect(messages).toContain('type of parameter "x" is not inferred');
+    expect(messages).toContain("return type is not inferred");
   });
 });
 
@@ -253,6 +253,6 @@ describe("TypeScript interop: разбор и диагностика .d.ts", () 
     const missing = diagnoseTypesEntry({ name: "untyped" }, "untyped", { readPackage: () => null });
     expect(missing.typesAvailable).toBe(true); // производный кандидат index.d.ts
     expect(missing.uncertain).toBe(true);
-    expect(missing.attempts.join(" ")).toContain("@types/untyped: не установлен");
+    expect(missing.attempts.join(" ")).toContain("@types/untyped: not installed");
   });
 });

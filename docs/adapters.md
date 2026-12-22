@@ -1,44 +1,43 @@
-# Адаптеры Kuza (Adapter SDK)
+# Kuza Adapter SDK
 
-**Статус:** официальный механизм для сторонних интеграций, описанный в коде
-(`packages/core/src/adapter.ts`, `packages/cli/src/adapters.ts`).
-Не является интеграцией из каталога: адаптер объявляется явно.
+**Status:** official mechanism for third-party integrations, implemented in
+`packages/core/src/adapter.ts` and `packages/cli/src/adapters.ts`. An adapter is
+declared explicitly; it is not a catalogue integration.
 
-## Зачем
+## Why adapters exist
 
-`kuza integrate` устанавливает только проверенные интеграции (реальные тесты
-с настоящим пакетом). Если сторонний проект хочет подключить своё решение,
-он может:
+`kuza integrate` installs only verified catalogue integrations (real tests with
+the real package). A third-party project can still plug in its own solution by
+declaring an adapter:
 
-- объявить адаптер как обычный JSON/ESM-модуль;
-- описать метаданные: версию пакета, диапазон Kuza, уровень совместимости,
-  файлы, хуки `setup`;
-- применить адаптер командой `kuza adapters --apply <id>` (без перезаписи
-  существующих файлов без `--force`);
-- проверить совместимость через `checkAdapterCompatibility` / CLI.
+- declare an adapter as a plain JSON or ESM module;
+- describe metadata: package name/version, Kuza range, compatibility level,
+  files and `setup` hooks;
+- apply it with `kuza adapters --apply <id>` (never overwriting existing files
+  without `--force`);
+- validate compatibility with `checkAdapterCompatibility` or the CLI.
 
-Ядро Kuza не изменяется: адаптер — это отдельный модуль с собственной
-валидацией.
+The Kuza core is not modified: an adapter is a separate module with its own
+validation.
 
-## Статусы совместимости (честная лексика)
+## Compatibility levels
 
-`kuza-core` экспортирует `COMPATIBILITY_LEVELS`:
+`kuza-core` exports `COMPATIBILITY_LEVELS`:
 
-- `native` — интеграция встроена в Kuza (языковые возможности ядра).
-- `verified` — проверена тестом с реальной версией пакета (как в каталоге
-  интеграций: `verified`).
-- `official-adapter` — сторонний адаптер, проверенный через SDK, но не
-  интеграция каталога.
-- `partial` — совместима частично; не гарантируется полная функциональность.
-- `experimental` — экспериментальная; может меняться без предупреждения.
-- `planned` — цель в roadmap; ничего не проверено.
+- `native` - built into Kuza (core language capabilities).
+- `verified` - verified by a test against a real package version (same meaning
+  as `verified` in the integration catalogue).
+- `official-adapter` - third-party adapter validated through the SDK, but not a
+  catalogue integration.
+- `partial` - partially compatible; full functionality is not guaranteed.
+- `experimental` - experimental; may change without notice.
+- `planned` - roadmap target; nothing has been verified.
 
-Со старыми статусами каталога (`verified` / `candidate` / `planned`) они
-мапятся: `verified` → `verified`, `candidate` → `experimental`,
-`planned` → `planned`. `kuza integrate` по-прежнему принимает только
-`verified`.
+Catalogue statuses map as follows: `verified` -> `verified`,
+`candidate` -> `experimental`, `planned` -> `planned`. `kuza integrate` accepts
+only `verified` catalogue entries.
 
-## Объект адаптера
+## Adapter object
 
 ```ts
 import { defineAdapter, validateAdapter, checkAdapterCompatibility } from "kuza-core";
@@ -58,87 +57,94 @@ validateAdapter(adapter); // { valid: true, errors: [], warnings: [], adapter }
 checkAdapterCompatibility(adapter, { kuzaVersion: "0.5.8", nodeVersion: "22.1.0" });
 ```
 
-Правила валидации (`validateAdapter`):
+Validation rules (`validateAdapter`):
 
-- `apiVersion` должен быть `1`; `id` — `[a-z0-9][a-z0-9-]*`;
-  `version` — semver; `compatibility.level` — один из `COMPATIBILITY_LEVELS`;
-- `compatibility.kuza` — корректный semver range;
-- пути файлов не должны быть абсолютными, содержать `..` или идти вне проекта;
-- `files` — массив `{ path, content }` или функция от `AdapterContext`;
-- хуки: только `hooks.setup`.
+- `apiVersion` must be `1`; `id` must match `[a-z0-9][a-z0-9-]*`; `version`
+  must be valid semver; `compatibility.level` must be one of
+  `COMPATIBILITY_LEVELS`;
+- `compatibility.kuza` must be a valid semver range;
+- file paths must not be absolute, contain `..`, or escape the project;
+- `files` is an array of `{ path, content }` or a function receiving
+  `AdapterContext`;
+- hooks: only `hooks.setup`.
 
-## Обнаружение
+## Discovery
 
-Адаптеры ищутся явно (Kuza не сканирует произвольные каталоги `node_modules`):
+Adapters are discovered from explicit sources (Kuza does not scan arbitrary
+`node_modules` directories):
 
-1. `package.json` → `"kuza": { "adapters": ["path-or-dir"] }`;
-2. файлы `kuza.adapters.json`, `kuza.adapters.mjs`, `kuza.adapters.js`;
-3. каталоги `adapters/` и `kuza/adapters/` (файлы `*.adapter.json`,
+1. `package.json` -> `"kuza": { "adapters": ["path-or-dir"] }`;
+2. files `kuza.adapters.json`, `kuza.adapters.mjs`, `kuza.adapters.js`;
+3. directories `adapters/` and `kuza/adapters/` (files `*.adapter.json`,
    `*.adapter.mjs`, `*.adapter.js`);
-4. переменная окружения `KUZA_ADAPTERS` (пути через `;`/`:` на Windows или `,`).
+4. environment variable `KUZA_ADAPTERS` (paths separated by `;`/`:` on Windows
+   or `,`).
 
-Дополнительно, детерминированно и без сканирования всего `node_modules`:
+Additional deterministic discovery without scanning all of `node_modules`:
 
-- простые glob-шаблоны в объявленных путях (`adapters/*.adapter.json`);
-- явно названный npm-пакет (`"adapters": ["my-adapter-pkg"]`): читается только
-  его `package.json` → `kuza.adapters`/`kuza.adapter`, затем указанные файлы.
+- simple glob patterns in declared paths (`adapters/*.adapter.json`);
+- explicitly named npm packages (`"adapters": ["my-adapter-pkg"]`): only their
+  `package.json` -> `kuza.adapters`/`kuza.adapter` is read, then the declared
+  files.
 
-JSON-адаптер — объект. ESM-адаптер — `export default {...}` или
+A JSON adapter is an object. An ESM adapter uses `export default {...}` or
 `export const adapters = [...]` / `export const adapter = {...}`.
 
-## Жизненный цикл
+## Lifecycle
 
-Порядок фиксирован (`ADAPTER_LIFECYCLE` в `packages/cli/src/adapters.ts` и в
+The order is fixed (`ADAPTER_LIFECYCLE` in `packages/cli/src/adapters.ts` and in
 `kuza adapters --json`):
 
-1. **discover** — явные источники из конфигурации/окружения;
-2. **validate** — контракт Adapter SDK (`validateAdapter`);
-3. **compatibility** — версия Kuza, Node, рантайм-возможности;
-4. **dependencies** — пакет адаптера объявлен/установлен, версия в диапазоне;
-5. **conflicts** — дубликаты `id` и одинаковые файлы с разным содержимым;
-6. **apply-files** — запись файлов (без перезаписи без `--force`);
-7. **setup-hook** — `hooks.setup` только после успешной записи.
+1. **discover** - explicit configuration/environment sources;
+2. **validate** - Adapter SDK contract (`validateAdapter`);
+3. **compatibility** - Kuza version, Node version, runtime capabilities;
+4. **dependencies** - adapter package declared/installed and version in range;
+5. **conflicts** - duplicate ids and identical file paths with different
+   content;
+6. **apply-files** - write files (never overwrite without `--force`);
+7. **setup-hook** - run `hooks.setup` only after files are written successfully.
 
-Диагностика (`kuza adapters`) показывает все шаги сразу; `--apply` отказывается
-работать при конфликтах, а проблемы зависимостей печатает как предупреждения
-(файлы адаптера могут быть самодостаточными).
+`kuza adapters` diagnostics show all steps at once. `--apply` refuses to run
+when there are conflicts, while dependency problems are reported as warnings
+(adapter files may be self-contained).
 
 ## CLI
 
 ```bash
-kuza adapters                 # список найденных адаптеров
-kuza adapters --json          # то же для инструментов
+kuza adapters                 # list discovered adapters
+kuza adapters --json          # machine-readable output
 kuza adapters --apply acme-forms [--dry-run] [--force]
-kuza adapters --dir <папка>
+kuza adapters --dir <folder>
 ```
 
-- `--apply <id>` применяет адаптер: пишет `files` (без перезаписи без
-  `--force`) и вызывает `hooks.setup`.
-- `--dry-run` показывает план без записи файлов.
-- Несовместимый адаптер при `--apply` даёт exit code 1; `kuza adapters
-  --json` при этом завершается с кодом 0, потому что это диагностика.
+- `--apply <id>` applies an adapter: writes `files` (never overwriting without
+  `--force`) and calls `hooks.setup`.
+- `--dry-run` prints the plan without writing files.
+- An incompatible adapter makes `--apply` exit with code 1; `kuza adapters
+  --json` exits with code 0 because it is a diagnostic report.
 
 ## API (TypeScript)
 
-Из `kuza-core`:
+From `kuza-core`:
 
 - `defineAdapter`, `validateAdapter`, `checkAdapterCompatibility`,
   `createAdapterContext`;
-- типы `KuzaAdapter`, `AdapterContext`, `AdapterCompatibilityReport`,
+- types `KuzaAdapter`, `AdapterContext`, `AdapterCompatibilityReport`,
   `AdapterIssue`, `AdapterValidationResult`.
 
 `checkAdapterCompatibility(adapter, { kuzaVersion, nodeVersion, runtime })`
-проверяет диапазон Kuza, версию Node и перечисленные runtime-фичи. Браузерные
-адаптеры получают предупреждение (`compatibility.browser`), а не ошибку.
+checks the Kuza range, Node version and listed runtime features. Browser
+adapters receive a warning (`compatibility.browser`), not an error.
 
-## Что не делает Kuza
+## What Kuza does not do
 
-- Не сканирует `node_modules` на наличие адаптеров.
-- Не публикует адаптеры и не устанавливает сторонние пакеты как интеграции
-  каталога.
-- Не изменяет файлы адаптера без явного `--apply`/`--force`.
+- It does not scan `node_modules` for adapters.
+- It does not publish adapters or install third-party packages as catalogue
+  integrations.
+- It does not modify adapter files without an explicit `--apply`/`--force`.
 
-## Связанное
+## Related
 
-- Каталог интеграций: [docs/integrations/README.md](integrations/README.md)
-- Язык и рантайм: `kuza-core` API `use`, `mapAsync`, `forEachAsync` и т.д.
+- Integration catalogue: [docs/integrations/README.md](integrations/README.md)
+- Integration generators and adapter examples from the CLI: `kuza integrations`
+- CLI reference: `kuza docs` (`public/docs.html`) or [docs/commands.md](commands.md)

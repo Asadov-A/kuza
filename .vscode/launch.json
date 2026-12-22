@@ -2,7 +2,7 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Kuza: запустить расширение",
+      "name": "Kuza: run extension",
       "type": "extensionHost",
       "request": "launch",
       "args": [

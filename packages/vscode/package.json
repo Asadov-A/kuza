@@ -2,7 +2,7 @@
   "name": "kuza-vscode",
   "displayName": "Kuza",
   "description": "Kuza language support: syntax, completions, hovers and run",
-  "version": "0.5.8",
+  "version": "6.0.0",
   "publisher": "kuza",
   "license": "MIT",
   "icon": "icons/kuza-dark.png",
@@ -133,12 +133,12 @@
         "kuza.executable": {
           "type": "string",
           "default": "kuza",
-          "description": "Команда запуска Kuza в терминале (например, kuza или npx kuza)."
+          "description": "Run the Kuza command in a terminal (for example kuza or npx kuza)."
         },
         "kuza.port": {
           "type": "number",
           "default": 5173,
-          "description": "Порт для команды Kuza: Start dev server."
+          "description": "Port for the Kuza command: start the dev server."
         }
       }
     }

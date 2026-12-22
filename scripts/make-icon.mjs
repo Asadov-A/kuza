@@ -150,4 +150,4 @@ for (const [name, palette] of Object.entries(COLORS)) {
   console.log(`• ${file.pathname}`);
 }
 
-console.log("✅ Иконки готовы");
+console.log("✅ Icons ready");

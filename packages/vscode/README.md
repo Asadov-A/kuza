@@ -1,7 +1,7 @@
 # Kuza for VS Code
 
 The extension adds Kuza language support to VS Code: syntax highlighting,
-completions for all 132 commands, hover docs, compiler diagnostics, and
+completions for built-in commands, hover docs, compiler diagnostics, and
 Run / Dev / Build / New / AI commands.
 
 It understands the full 0.5.0 syntax: `view`, `render`, Tailwind classes in
@@ -17,7 +17,7 @@ It understands the full 0.5.0 syntax: `view`, `render`, Tailwind classes in
    `npm run package` in this folder).
 3. In VS Code open **Extensions** (Ctrl+Shift+X).
 4. `⋯` → **Install from VSIX…** → pick
-   `packages/vscode/kuza-vscode-0.5.0.vsix`.
+   the generated `packages/vscode/*.vsix` file.
 
 ### From Marketplace
 

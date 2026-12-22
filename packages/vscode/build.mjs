@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * Сборка расширения одним файлом.
+ * Build the extension as a single file.
  *
- * esbuild складывает наш код и kuza-core в dist/extension.js,
- * поэтому .vsix не тащит node_modules и работает сам по себе.
+ * esbuild bundles our code and kuza-core into dist/extension.js,
+ * so the .vsix does not ship node_modules and works on its own.
  */
 
 import { build, context } from "esbuild";
@@ -32,8 +32,8 @@ mkdirSync(join(here, "dist"), { recursive: true });
 if (watch) {
   const watcher = await context(options);
   await watcher.watch();
-  console.log("esbuild: слежу за изменениями (Ctrl+C — выход)");
+  console.log("esbuild: watching for changes (Ctrl+C to exit)");
 } else {
   await build(options);
-  console.log("esbuild: dist/extension.js готов");
+  console.log("esbuild: dist/extension.js ready");
 }

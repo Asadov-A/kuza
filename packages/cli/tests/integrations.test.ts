@@ -211,7 +211,7 @@ describe("kuza integrations и отказ для непроверенных", ()
     expect(report.integrations[0]).toMatchObject({ id: "zod", status: "verified" });
     const pkg = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
     expect(pkg.dependencies.zod).toBe("^4.0.0");
-    expect(pkg.dependencies["kuza-lang"]).toMatch(/^\^0\.5\./);
+    expect(pkg.dependencies["kuza-lang"]).toMatch(/^\^6\./);
 
     const schemaPath = join(dir, "kuza", "integrations", "zod", "schema.kuza");
     writeFileSync(schemaPath, "// my edits\n", "utf8");

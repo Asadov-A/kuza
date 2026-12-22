@@ -8,9 +8,7 @@ main.kuza — the whole application
 public/styles.css — optional starter design, safe to delete
 public/favicon.svg — the site icon
 public/docs.html — all commands and instructions, opens in your browser
-AGENTS.md — project rules the AI agent follows
 START.md — this short instruction
-.env.example — copy to .env to connect AI
 ```
 
 > Kuza files use `.kuza`. `index.qza` / `main.qza` are not used — the language is
@@ -73,7 +71,7 @@ pages with `link<"About", "/about", "text-orange-400">;`.
 ## 4. CLI
 
 ```bash
-npx kuza new my-site          # create a project in ./my-site
+npm create kuza@latest -- my-site # create a project in ./my-site
 npx kuza start                # same as kuza dev
 npx kuza build                # build into dist/
 npx kuza check                # check syntax
@@ -121,6 +119,9 @@ It detects React/Vue/Python/.NET/workspaces, preserves existing files and skips
 a monorepo root unless you pass `--allow-root`.
 
 ## 6. AI assistant and agent
+
+The default starter does not include AI configuration files. To add them,
+run `npx kuza new . --mode custom --with agent,env` in your project.
 
 `kuza ai` is the single entry point. It reads `.kuza`, `.html`, `.js`, `.ts`,
 `.json` and `.md` files from the current folder, can open URLs from your prompt,

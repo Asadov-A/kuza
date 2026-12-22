@@ -1,0 +1,44 @@
+## main.kuza — a mobile-first Kuza app. Installable as a PWA.
+## npm run dev   → open on a phone or use the browser device toolbar
+## npm run build → dist/ (manifest, service worker and icons are copied from public/)
+
+:count = 0;
+
+view App<> >> [
+  body<"min-h-screen bg-[#0b0c0f] text-[#f2f3f5] px-5 py-8"> >> [
+    header<"mb-8"> >> [
+      para >> <"KUZA MOBILE", "text-xs tracking-[0.2em] text-orange-400 font-semibold">;
+      heading >> <"Installable from the browser", "text-3xl font-bold mt-2">;
+      para >> <"One .kuza file. Web App Manifest and a service worker make it work offline and install to the home screen.", "text-sm text-neutral-400 mt-3 leading-6">;
+    ];
+
+    card<"rounded-2xl border border-white/10 bg-white/[0.03] p-5"> >> [
+      para >> <"Taps", "text-xs uppercase tracking-widest text-neutral-500">;
+      para >> <"{count}", "text-5xl font-bold text-orange-400 mt-2">;
+      row<"gap-3 mt-5"> >> [
+        button >> <"Add one", bump, "flex-1 rounded-xl bg-orange-500 text-black font-semibold py-3">;
+        button >> <"Reset", reset, "flex-1 rounded-xl border border-white/15 py-3">;
+      ];
+    ];
+
+    grid<"grid-cols-1 gap-3 mt-6"> >> [
+      card<"rounded-xl border border-white/10 p-4"> >> [
+        para >> <"Offline shell", "font-semibold">;
+        para >> <"public/sw.js caches the app after the first load.", "text-sm text-neutral-400 mt-1">;
+      ];
+      card<"rounded-xl border border-white/10 p-4"> >> [
+        para >> <"Native shells", "font-semibold">;
+        para >> <"Use kuza android init and kuza android build to package this app for Android.", "text-sm text-neutral-400 mt-1">;
+      ];
+    ];
+  ];
+  render;
+];
+
+func bump<> >> [
+  count = count + 1;
+];
+
+func reset<> >> [
+  count = 0;
+];

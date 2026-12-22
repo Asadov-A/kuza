@@ -162,7 +162,7 @@ function checkAdapterDependencies(adapter: KuzaAdapter, root: string): AdapterIs
     if (!adapter.package.optional) {
       issues.push({
         path: "package.name",
-        message: `пакет ${name} не объявлен и не установлен (npm install ${name})`,
+        message: `package ${name} is not declared and not installed (npm install ${name})`,
         severity: "error",
       });
     }
@@ -171,7 +171,7 @@ function checkAdapterDependencies(adapter: KuzaAdapter, root: string): AdapterIs
   if (!installed) {
     issues.push({
       path: "package.name",
-      message: `${name} объявлен (${declared}), но не установлен в node_modules`,
+      message: `${name} is declared (${declared}) but is not installed in node_modules`,
       severity: "error",
     });
     return issues;
@@ -180,14 +180,14 @@ function checkAdapterDependencies(adapter: KuzaAdapter, root: string): AdapterIs
   if (range && !satisfiesVersionRange(installed, range)) {
     issues.push({
       path: "package.range",
-      message: `${name}@${installed} вне диапазона адаптера ${range}`,
+      message: `${name}@${installed} is outside the adapter range ${range}`,
       severity: "warning",
     });
   }
   if (adapter.package.testedWith && installed !== adapter.package.testedWith) {
     issues.push({
       path: "package.testedWith",
-      message: `${name}@${installed} отличается от проверенной ${adapter.package.testedWith}`,
+      message: `${name}@${installed} differs from the tested version ${adapter.package.testedWith}`,
       severity: "warning",
     });
   }
@@ -305,7 +305,7 @@ export async function discoverAdapters(projectDir = process.cwd(), env = process
             errors: [
               {
                 path: "$",
-                message: `не удалось разобрать JSON: ${error instanceof Error ? error.message : String(error)}`,
+                message: `failed to parse JSON: ${error instanceof Error ? error.message : String(error)}`,
                 severity: "error",
               },
             ],
@@ -327,7 +327,7 @@ export async function discoverAdapters(projectDir = process.cwd(), env = process
             errors: [
               {
                 path: "$",
-                message: `не удалось загрузить модуль адаптера: ${error instanceof Error ? error.message : String(error)}`,
+                message: `failed to load adapter module: ${error instanceof Error ? error.message : String(error)}`,
                 severity: "error",
               },
             ],
@@ -349,7 +349,7 @@ export async function discoverAdapters(projectDir = process.cwd(), env = process
     entry.dependencyIssues = checkAdapterDependencies(entry.adapter, root);
     const existing = byId.get(entry.adapter.id);
     if (existing) {
-      entry.conflicts.push(`id "${entry.adapter.id}" уже объявлен в ${existing.source}`);
+      entry.conflicts.push(`id "${entry.adapter.id}" is already declared in ${existing.source}`);
     } else {
       byId.set(entry.adapter.id, entry);
     }
@@ -365,7 +365,7 @@ export async function discoverAdapters(projectDir = process.cwd(), env = process
     for (const owner of owners) {
       for (const other of owners) {
         if (other === owner || other.content === owner.content) continue;
-        const message = `файл "${path}" конфликтует с адаптером "${other.entry.adapter!.id}" (${other.entry.source})`;
+        const message = `file "${path}" conflicts with adapter "${other.entry.adapter!.id}" (${other.entry.source})`;
         if (!owner.entry.conflicts.includes(message)) owner.entry.conflicts.push(message);
       }
     }
@@ -405,7 +405,7 @@ export async function applyAdapter(
     dryRun: !!options.dryRun,
   };
   if (!validation.valid || !validation.adapter) {
-    result.message = "Адаптер не прошёл валидацию.";
+    result.message = "Adapter failed validation.";
     return result;
   }
   const compatibility = checkAdapterCompatibility(validation.adapter);
@@ -415,7 +415,7 @@ export async function applyAdapter(
         .filter((issue) => issue.severity === "error")
         .map((issue) => `${issue.path}: ${issue.message}`),
     );
-    result.message = "Адаптер несовместим с текущим окружением.";
+    result.message = "Adapter is incompatible with the current environment.";
     return result;
   }
 
@@ -429,7 +429,7 @@ export async function applyAdapter(
   for (const file of files) {
     const target = safeAdapterPath(root, file.path);
     if (!target) {
-      result.errors.push(`Небезопасный путь файла адаптера: ${file.path}`);
+      result.errors.push(`Unsafe adapter file path: ${file.path}`);
       continue;
     }
     if (existsSync(target)) {
@@ -455,9 +455,9 @@ export async function applyAdapter(
   result.ok = result.errors.length === 0;
   result.message = result.ok
     ? options.dryRun
-      ? "Проверка применения адаптера (dry run)."
-      : "Адаптер применён."
-    : "Не удалось применить адаптер.";
+      ? "Adapter apply check (dry run)."
+      : "Adapter applied."
+    : "Failed to apply adapter.";
   return result;
 }
 

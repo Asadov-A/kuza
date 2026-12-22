@@ -21,10 +21,10 @@ export const EXT = "kuza";
 export const FILE_EXT = `.${EXT}`;
 
 /** Версия языка и всех пакетов. */
-export const VERSION = "0.5.8";
+export const VERSION = "6.0.0";
 
 /** Короткий девиз для баннера и README. */
-export const TAGLINE = "маленький язык, который компилируется в JavaScript";
+export const TAGLINE = "A small language that compiles to JavaScript";
 
 /** Цвета бренда (используются в CLI и playground). */
 export const COLORS = {

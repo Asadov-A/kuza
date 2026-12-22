@@ -49,7 +49,10 @@ export function integrationFiles(integration: IntegrationDefinition, context: In
 }
 
 /** Компактная запись для `kuza integrations --json` и документации. */
+import { englishIntegration } from "./locale.js";
+
 export function integrationSummary(integration: IntegrationDefinition) {
+  const text = englishIntegration(integration);
   return {
     id: integration.id,
     name: integration.name,
@@ -57,11 +60,11 @@ export function integrationSummary(integration: IntegrationDefinition) {
     category: integration.category,
     status: integration.status,
     priority: integration.priority,
-    summary: integration.summary,
+    summary: text.summary,
     testedWith: integration.testedWith,
     versionRange: integration.versionRange,
     docs: integration.docs,
-    gap: integration.gap,
-    limitations: integration.limitations,
+    gap: text.gap,
+    limitations: text.limitations,
   };
 }

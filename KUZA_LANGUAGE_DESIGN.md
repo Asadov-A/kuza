@@ -1,109 +1,106 @@
-# Kuza — язык программирования: устройство и направление развития
+# Kuza language design
 
-Документ фиксирует принципы языка, его текущую семантику и правила, по которым
-Kuza развивается дальше. Он опирается на исходный код (`packages/core/src/*`,
-`packages/cli/src/*`, `commands.json`) и описывает только то, что действительно
-реализовано; всё, что является предложением, явно помечено как **направление**
-или **не реализовано**.
+This document records Kuza's design principles, current semantics and rules for
+future evolution. It follows the source (`packages/core/src/*`,
+`packages/cli/src/*`, `commands.json`) and describes implemented behavior;
+anything that is only a proposal is explicitly marked **direction** or **not
+implemented**.
 
-Статус: Kuza 0.5.x, после стабилизационных исправлений Phase 0.
+Status: Kuza 0.5.x, after Phase 0 stabilization and Phase 1 async/await work.
 
-## 1. Философия
+## 1. Philosophy
 
-Kuza — небольшой язык, который компилируется в читаемый JavaScript и работает
-без собственной виртуальной машины: в Node.js, в браузере и как встраиваемый
-модуль для React/Vue/Svelte/другого JS-хоста.
+Kuza is a small language that compiles to readable JavaScript and runs without
+its own virtual machine: in Node.js, in the browser and as an embeddable module
+for React, Vue, Node.js or another JavaScript host.
 
-Принципы:
+Principles:
 
-1. **Один язык для сценария, страницы и сервера.** Одинаковые переменные,
-   функции, коллекции, таблицы и команды используются в `kuza run`, в браузерной
-   странице (`view`/`render`) и в HTTP-обработчиках (`kuza serve`).
-2. **Читаемость важнее краткости.** Синтаксис строится вокруг слов и очевидных
-   разделителей: `:` — объявление, `>>` — вызов команды, `<...>` — аргументы,
-   `[ ... ]` — блок, `? ... >> [ ] || [ ]` — условие.
-3. **Команды — это словарь языка.** Встроенные операции (`log`, `table`,
-   `readFile`, `route`, `respond`, …) живут в едином реестре `commands.json`, а не
-   размазаны по парсеру. Язык и его стандартная библиотека расширяются через
-   один и тот же механизм.
-4. **Честная компиляция.** Лексер → парсер → AST → генератор JS. Никаких
-   регулярных замен по тексту программы. Ошибки имеют строку, столбец, источник
-   (`lexer`, `parser`, `codegen`, `runtime`) и по возможности подсказку.
-5. **Обратная совместимость.** Существующий код, CLI-команды, имена пакетов
-   (`kuza-core`, `kuza-lang`, `kuza-vscode`) и публичный API должны продолжать
-   работать. Новые возможности добавляются аддитивно; изменение смысла
-   существующей конструкции — отдельное решение с миграцией.
-6. **Безопасность по умолчанию.** Инструменты, которые читают файлы или ходят в
-   сеть (dev-сервер, ИИ-агент), ограничивают область доступа и не раскрывают
-   внутренние детали ошибок наружу.
+1. **One language for scripts, pages and servers.** The same variables,
+   functions, collections, tables and commands work in `kuza run`, in a browser
+   page (`view`/`render`) and in HTTP handlers (`kuza serve`).
+2. **Readability over brevity.** The syntax is built around words and visible
+   separators: `:` for declarations, `>>` for command calls, `<...>` for
+   arguments, `[ ... ]` for blocks, `? ... >> [ ... ] || [ ... ]` for branches
+   and SQL-like words for table queries.
+3. **Predictable JavaScript output.** Reading generated code should let a
+   developer understand what Kuza does. There is no hidden runtime VM and no
+   mandatory framework.
+4. **Explicit, honest integrations.** Packages are used as they are; an
+   integration is an adapter, configuration and example on top of the real
+   package. Catalogue status (`verified`, `candidate`, `planned`) reflects real
+   tests, not aspiration.
+5. **Works without AI.** The compiler, CLI, dev server, docs and integrations
+   never require network access or an API key. AI assistance is optional and
+   read-only diagnostics work without configuration.
+6. **Reversible project changes.** Installing the CLI never scaffolds files.
+   Project creation is explicit (`kuza new`), existing files are kept unless
+   `--force` is passed, and `kuza remove` removes only the dependency.
 
-## 2. Модель исполнения
+## 2. Execution model
 
+```text
+.kuza source
+  -> lexer.ts       tokens with positions
+  -> parser.ts      AST (ast.ts); local `use` modules are expanded here
+  -> codegen.ts     JavaScript + embedded runtime (runtime.ts)
+  -> run()/CLI      execution in Node.js or a browser
 ```
-исходник .kuza
-  → lexer.ts      токены с позициями
-  → parser.ts     AST (ast.ts); локальные use раскрываются здесь
-  → codegen.ts    JavaScript + встроенный рантайм (runtime.ts)
-  → run()/CLI     выполнение в Node.js или браузере
-```
 
-- Компилятор возвращает `{ ok, code, errors }` и не бросает исключений
-  (`compile` в `kuza-core`).
-- В режиме `runtime` программа оборачивается в `__kz.__main = async () => { ... }`,
-  поэтому на верхнем уровне доступны асинхронные команды (`wait`, `prompt`,
-  `readFile`, `httpGet`, …).
-- В режиме `module` объявленные функции экспортируются (`export function`), а
-  рантайм `__kz` вставляется в файл. Это точка интеграции с внешним JS.
-- В режиме `body` генерируется только тело блока (используется для превью).
-- Рантайм — обычный JavaScript-объект `__kz`, встраиваемый в каждый
-  скомпилированный файл. Скомпилированная программа не требует установленного
-  `kuza-core`.
-- `run()` передаёт функцию динамического импорта параметром, а не через
-  `globalThis`, поэтому параллельные запуски не влияют друг на друга.
+- `compile()` returns `{ ok, code, errors }` and does not throw for user
+  programs (`compileOrThrow` is the throwing convenience wrapper).
+- In `runtime` mode the program is wrapped in an async entry point, so
+  top-level async commands (`wait`, `prompt`, `readFile`, `httpGet`, ...) work.
+- In `module` mode top-level `func`/`async func` declarations are exported as
+  ES module functions and the runtime `__kz` is embedded. This is the
+  integration boundary for React, Vue, Express and other JS hosts.
+- In `body` mode only the block body is generated (used by previews/tests).
+- The runtime is an ordinary JavaScript object embedded into each compiled
+  file. Compiled output does not require `kuza-core` at runtime.
+- `run()` passes the dynamic import function as an argument rather than
+  mutating `globalThis`, so parallel runs remain isolated.
 
-## 3. Синтаксис: текущее ядро
+## 3. Current syntax
 
-### Переменные и присваивание
+### Variables and assignment
 
 ```kuza
-:name = "Аня";           ## объявление
+:name = "Ava";             ## declaration
 :count = 0;
 
 func increase<> >> [
-  count = count + 1;     ## присваивание существующей переменной
+  count = count + 1;       ## assignment to an existing variable
 ];
 ```
 
-`:` объявляет переменную. Внутри блока (`func`, `if`, цикл) повторное
-`:name = ...` для уже видимой переменной компилируется в присваивание, а не в
-новое объявление. Это сделано намеренно, чтобы счётчики в циклах и обработчиках
-работали естественно.
-
-Поддерживается деструктуризация:
+`:` declares a variable. Inside a block (`func`, branch, loop), a repeated
+`:name = ...` for an already visible variable compiles to assignment rather
+than a new declaration; this keeps counters in loops and handlers natural.
+Destructuring is supported:
 
 ```kuza
 :[a, b] = pair;
 :{name, age} = user;
 ```
 
-### Команды и вызовы
+### Commands and calls
 
 ```kuza
-log >> "Привет";
+log >> "Hello";
 :items = filter >> <numbers, (x) -> x > 0>;
 respond >> <{ ok: true }, 200>;
-heading >> <"Заголовок", "text-2xl">;
+heading >> <"Title", "text-2xl">;
 ```
 
-- `команда >> аргумент;` — вызов с одним аргументом.
-- `команда >> <a, b, c>;` — вызов с несколькими аргументами.
-- `команда >> [ ... ];` — команда-блок (`view`, `card`, `body`, …).
-- `команда;` — вызов без аргументов (`render;`, `listen >> 3000;`).
-- Команда без аргументов (`id`, `uuid`, `now`, `today`) не должна перекрывать
-  локальную переменную или параметр с тем же именем: если имя объявлено в
-  области видимости, это идентификатор, а не команда.
+- `command >> argument;` calls a command with one argument.
+- `command >> <a, b, c>;` calls it with several arguments.
+- `command >> [ ... ];` is a block command (`view`, `card`, `body`, ...).
+- `command;` calls a command with no arguments (`render;`).
+- A zero-argument command (`id`, `uuid`, `now`, `today`) never shadows a
+  local variable or parameter with the same name: if the name is in scope it
+  is an identifier, not a command.
 
-### Функции
+### Functions
 
 ```kuza
 func factorial<n> >> [
@@ -114,23 +111,26 @@ func factorial<n> >> [
 ];
 ```
 
-- Параметры перечисляются в `<...>`, поддерживаются значения по умолчанию
-  (`func greet<name = "мир"> >> [ ... ]`).
-- `view Name<> >> [ ... ]` — функция-экран; она объявляется как обычная функция и
-  дополнительно регистрируется как экран (`__kz.__view`).
-- Лямбды: `(x) -> x * 2`, `(a, b) -> a + b`; используются в `map`, `filter`,
-  `reduce`, `onEvent` и других командах.
-- `return` возвращает значение; без `return` функция возвращает `undefined`.
+- Parameters are listed in `<...>` and may have defaults
+  (`func greet<name = "world"> >> [ ... ]`).
+- `view Name<> >> [ ... ]` is a screen function: declared like a function and
+  additionally registered as a screen (`__kz.__view`).
+- `async func` / `async view` declare async functions explicitly. A `func` or
+  `view` that uses async commands or `await` becomes async automatically, so
+  existing synchronous programs keep their behavior.
+- Lambdas: `(x) -> x * 2`, `(a, b) -> a + b`; they are used in `map`, `filter`,
+  `reduce`, event handlers and other commands, and become async when needed.
+- `return` returns a value; a function without `return` returns `undefined`.
 
-### Условия и циклы
+### Conditions and loops
 
 ```kuza
 ?age >= 18 >> [
-  log >> "взрослый";
+  log >> "adult";
 ] || ?age >= 14 >> [
-  log >> "подросток";
+  log >> "teenager";
 ] || [
-  log >> "ребёнок";
+  log >> "child";
 ]
 
 while<count > 0> >> [
@@ -145,22 +145,26 @@ foreach<item : items> >> [
   log >> item;
 ]
 
+foreach await<item : asyncIterable> >> [
+  log >> item;
+]
+
 for<:i = 1..10> >> [
   log >> i;
 ]
 ```
 
-Комментарии: `##` и `//` до конца строки. Строки: `"..."` и `'...'` с
-интерполяцией `{выражение}` (например, `"Привет, {name}!"`); шаблоны в
-обратных кавычках поддерживаются лексером.
+Comments are `##` and `//` to end of line. Strings are written with `"..."` or
+`'...'` and support `{expression}` interpolation; backtick templates are also
+supported by the lexer.
 
-### Коллекции, диапазоны, конвейер
+### Collections, ranges and pipelines
 
 ```kuza
 :numbers = [5, 12, 3, 20, 8];
-:user = { name: "Аня", age: 17 };
-:slice = numbers[1..3];          ## срез, включительно
-:range = 1..5;                   ## массив чисел
+:user = { name: "Ava", age: 17 };
+:slice = numbers[1..3];          ## inclusive slice
+:range = 1..5;                   ## array of numbers
 
 :result = numbers
   |> filter<(x) -> x > 6>
@@ -168,76 +172,75 @@ for<:i = 1..10> >> [
   |> map<(x) -> x * 2>;
 ```
 
-`|>` подставляет левое значение первым аргументом команды. `[from..to]` в
-индексации — срез, `from..to` в выражении — массив диапазона.
+`|>` passes the left value as the first argument of the command. `[from..to]`
+in an index is an inclusive slice; `from..to` in an expression produces a
+range array.
 
-### Таблицы и SQL-подобные запросы
+### Tables and SQL-like queries
 
 ```kuza
 :users = table<id, name, age, city>;
-users.add<1, "Аня", 17, "Москва">;
-insert into users values <2, "Боря", 22, "Казань">;
-insert into users <{ id: 3, name: "Вера", age: 30, city: "Москва" }>;
+users.add<1, "Ava", 17, "Paris">;
+insert into users values <2, "Ben", 22, "Berlin">;
+insert into users <{ id: 3, name: "Cara", age: 30, city: "Paris" }>;
 
 :adults = select name, age from users where age >= 18 order by age desc;
-update users set city = "Сочи" where id = 2;
+update users set city = "Rome" where id = 2;
 delete from users where age < 18;
 ```
 
-Таблица — массив строк с метаданными колонок (`columns`) и методами
-(`add`, `where`, `orderBy`, …). `select`/`update`/`delete` компилируются в
-вызовы рантайма; имена колонок в `where`/значениях разрешаются как поля текущей
-строки.
+A table is an in-memory array of rows with column metadata and methods (`add`,
+`where`, `orderBy`, ...). `select`/`update`/`delete` compile to runtime calls;
+column names in `where` and values are resolved as fields of the current row.
+Tables are not a SQL database: use `tableSave`/`tableLoad` for JSON persistence
+or a verified integration such as `better-sqlite3` for SQLite.
 
-### Ошибки
+### Errors
 
 ```kuza
 try >> [
-  throw >> "что-то сломалось";
+  throw >> "something broke";
 ] catch<e> >> [
   err >> e.message;
 ];
 
-assert >> <2 + 2 == 4, "математика сломалась">;
+assert >> <2 + 2 == 4, "math is broken">;
 ```
 
-### Модули
+### Modules
 
 ```kuza
-use math;                    ## встроенный модуль: math, time, random, text, json
+use math;                    ## built-in: math, time, random, text, json
 use math as m;
-use "./helpers.kuza";        ## локальный файл, путь относительно текущего файла
+use "./helpers.kuza";        ## local file, relative to the current file
 use "./lib/format.kuza";
-use "lodash";                ## внешний пакет через динамический import()
-use npm:lodash as _;
+use "lodash";                ## external package via dynamic import()
 ```
 
-- Встроенные модули (`math`, `time`, `random`, `text`, `json`) доступны как
-  `__kz.modules[name]` без сетевых и файловых операций.
-- Локальный модуль разрешается на этапе парсинга: файл читается, парсится и его
-  операторы включаются в программу. Разрешение рекурсивное; `resolveModule`
-  получает `(specifier, from?)` и может вернуть строку или
-  `{ source, filename? }`. Повторное подключение одного и того же файла и циклы
-  защищены (`seenLocalModules`).
-- Внешний пакет загружается через `import()` в рантайме (`__kz.use`), с
-  поддержкой CommonJS `default`. В браузере для этого нужен import map или
-  сборщик.
+- Built-in modules are available as `__kz.modules[name]` without file or
+  network access.
+- A local module is resolved during parsing: the file is read, parsed and its
+  statements are included in the program. Resolution is recursive;
+  `resolveModule` receives `(specifier, from?)` and may return a string or
+  `{ source, filename? }`. Repeated imports and cycles are protected by
+  `seenLocalModules`.
+- External packages load through `import()` at runtime (`__kz.use`) with
+  CommonJS `default` support. In a browser this needs an import map or a
+  bundler.
 
-**Направление:** локальные модули сейчас — это включение кода в общую область
-видимости. В будущем желательно добавить изолированные области модулей и явный
-экспорт, но только так, чтобы существующие `use "./file.kuza"` продолжали
-работать без изменений.
+**Direction (not implemented):** isolated local-module scopes with explicit
+exports, while keeping current `use "./file.kuza"` programs working.
 
-### Сайт и реактивные экраны
+### Websites and reactive screens
 
 ```kuza
 :count = 0;
 
 view App<> >> [
-  page >> "Мой сайт";
+  page >> "My site";
   body<"p-8"> >> [
-    heading >> <"Счётчик: {count}", "text-3xl font-bold">;
-    button >> <"Добавить", increase, "rounded bg-orange-500 px-4 py-2">;
+    heading >> <"Count: {count}", "text-3xl font-bold">;
+    button >> <"Add one", increase, "rounded bg-orange-500 px-4 py-2">;
   ];
   render;
 ];
@@ -247,12 +250,13 @@ func increase<> >> [
 ];
 ```
 
-`view` вызывается при старте и перерисовывается при изменении переменных,
-которые читает экран (генератор отслеживает их через `stateSet`). Команды
-`page`, `body`, `heading`, `para`, `button`, `field`, `card`, `list`, `link`,
-`image`, `render` и другие строят DOM без обязательного фреймворка.
+`view` runs at startup and redraws whenever variables it reads change; the
+generator tracks those reads through `stateSet`. Commands `page`, `body`,
+`heading`, `para`, `button`, `field`, `card`, `list`, `link`, `image`,
+`render` and others build the DOM without a required framework. Async views are
+supported; a render error is caught and logged instead of crashing the process.
 
-### Сервер
+### Server
 
 ```kuza
 func home<> >> [
@@ -265,289 +269,311 @@ func greet<> >> [
   respond >> <{ name: name, q: q }, 200>;
 ];
 
-func save<> >> [
-  :payload = requestBody;
-  respond >> <{ saved: true }, 201>;
+async func loadUser<> >> [
+  :body = requestBody;
+  :saved = await readFile<"last-user.json">;
+  respond >> <{ saved: saved.length > 0, received: body }, 201>;
 ];
 
 route >> <"GET", "/", home>;
 route >> <"GET", "/hello/:name", greet>;
-route >> <"POST", "/save", save>;
+route >> <"POST", "/save", loadUser>;
 listen >> 3000;
 ```
 
-Запуск: `kuza serve server.kuza`. Контекст запроса хранится в
-`AsyncLocalStorage`, поэтому параллельные запросы не перепутывают `param`,
-`query`, `requestBody` и `respond`. Тело запроса ограничено 1 МиБ (иначе 413),
-внутренние ошибки обработчика отдают клиенту общий 500 и пишутся в серверный
-лог. CORS включается командой `cors >> "https://example.com";`.
+Run with `kuza serve server.kuza`. Request context is stored in
+`AsyncLocalStorage`, so concurrent requests never mix `param`, `query`,
+`requestBody` and `respond`. Async handlers are supported and their Promises
+are awaited by the server runtime. Request bodies are limited to 1 MiB
+(otherwise 413); internal handler errors return a generic 500 to the client and
+are logged on the server. CORS is enabled with `cors >> "https://example.com";`.
 
-## 4. Система типов
+## 4. Type system
 
-### Сейчас
+### Today
 
-Типизация динамическая, как в JavaScript. Значения: числа, строки, булевы,
-`null`/`undefined`, массивы, объекты, функции, таблицы и DOM-узлы. Команды
+Typing is dynamic, like JavaScript. Values include numbers, strings, booleans,
+`null`/`undefined`, arrays, objects, functions, tables and DOM nodes. Commands
 `typeof`, `int`, `float`, `str`, `bool`, `isNum`, `isStr`, `isArr`, `isObj`
-позволяют проверять и преобразовывать значения вручную. Аннотаций типов в
-синтаксисе нет; ошибки типов проявляются во время выполнения как исключения
-рантайма.
+check and convert values manually. There are no type annotations in `.kuza`
+syntax; type errors surface at runtime as exceptions.
 
-Колонки таблиц (`table<id, name, age>`) — это метаданные данных, а не
-статическая типизация: они используются для `insert`, `select`, сериализации и
-отображения, но не проверяют типы значений.
+Table columns (`table<id, name, age>`) are data metadata, not static typing:
+they drive `insert`, `select`, serialization and display, but do not enforce
+value types.
 
-### Направление
+TypeScript interoperability is real and separate from the language syntax:
+`kuza types` generates conservative `.d.ts` declarations from `.kuza`
+functions, and `kuza types --package <name>` analyzes installed package
+declarations. Inference falls back to `any` with a diagnostic where it cannot
+prove a type. See `docs/typescript.md`.
 
-Цель — **необязательная постепенная типизация**, которая помогает человеку и ИИ
-находить ошибки до запуска, не ломая динамические программы:
+### Direction (not implemented)
 
-- программы без аннотаций должны компилироваться и работать как сейчас;
-- аннотации — подсказки компилятору, а не обязательный контракт;
-- проверка не должна требовать TypeScript-рантайма: типы стираются при
-  генерации JS;
-- диагностика типов должна иметь те же позиции и подсказки, что и остальные
-  ошибки.
+Optional gradual typing that helps humans and tools catch errors before
+running without breaking dynamic programs:
 
-Возможные точки расширения (проект, не реализовано): аннотации параметров и
-возврата функции, вывод типов для `:`-переменных, специальная диагностика для
-заведомо неверных операций (`len` от числа и т.п.), описание типов результатов
-команд в `commands.json` (`returns` уже существует, но пока не используется
-компилятором для проверки). Синтаксис аннотаций должен быть согласован с уже
-занятыми `<...>`, `:` и `>>`, чтобы не создавать неоднозначностей.
+- programs without annotations keep compiling and running as today;
+- annotations are compiler hints, not mandatory contracts;
+- checking does not require a TypeScript runtime: types erase during JS
+  generation;
+- type diagnostics use the same positions and hints as other errors.
 
-## 5. Области видимости и функции
+Possible extension points: parameter/return annotations, inference for `:`
+variables, diagnostics for clearly invalid operations, and using command
+`returns` metadata in `commands.json` for checks. Annotation syntax must fit
+the existing `<...>`, `:` and `>>` tokens without ambiguity.
 
-- Каждая функция, блок `?`, цикл, `catch` и тело `view` создают лексическую
-  область. Генератор ведёт стек областей и решает, объявить `let` или
-  присвоить существующее имя.
-- Параметры функции попадают в её область. Лямбда-параметры подставляются как
-  идентификаторы в теле лямбды и не перекрываются одноимёнными командами.
-- Функции — обычные замыкания JS: лямбда и вложенная функция видят внешние
-  переменные. Встроенные команды без аргументов (`id`/`uuid`, `now`, `today`)
-  уступают локальным переменным и параметрам.
-- Рекурсия поддерживается; функции можно экспортировать в режиме `module`.
+## 5. Scopes and functions
 
-## 6. Асинхронность: текущее состояние и ограничение `func`
+- Every function, `?` block, loop, `catch` and `view` body creates a lexical
+  scope. The generator tracks a scope stack and decides whether to emit `let`
+  or assign to an existing name.
+- Function parameters enter the function scope. Lambda parameters are bound as
+  identifiers in the lambda body and are not shadowed by same-named
+  zero-argument commands.
+- Functions are ordinary JavaScript closures: lambdas and nested functions see
+  outer variables. Zero-argument built-in commands (`id`/`uuid`, `now`,
+  `today`) defer to local variables and parameters.
+- Recursion is supported; functions are exported in `module` mode.
 
-### Что работает
+## 6. Asynchrony (implemented)
 
-На верхнем уровне программы (и в любом блоке, кроме тела пользовательской
-функции) асинхронные команды работают: `wait`, `prompt`, `confirm`, `readFile`,
-`writeFile`, `appendFile`, `exists`, `listDir`, `removeFile`, `httpGet`,
-`httpJson`, `httpPost`, `tableSave`, `tableLoad` генерируют `await ...`.
-Главная функция программы асинхронная, поэтому это корректно.
+### Language rules
 
-### Известное ограничение
+- Async commands (`wait`, `prompt`, `readFile`, `writeFile`, `httpGet`,
+  `httpJson`, `httpPost`, `tableSave`, `tableLoad`, ...) generate `await`.
+- `async func` and `async view` are explicit markers. A `func`, `view` or
+  lambda that contains an async command or `await` automatically becomes async,
+  and its callers are not rewritten: callers use `await` when they need the
+  value.
+- `await` is an expression operator: `:data = await load<id>;` awaits a
+  Promise-returning function or expression. Top-level statements may use async
+  commands directly.
+- `foreach await<item : source> >> [ ... ]` compiles to `for await` and works
+  with real async iterators.
+- Awaiting only affects the containing function: a synchronous outer function
+  that merely returns a call to an async inner function stays synchronous.
 
-Пользовательские `func` и `view` сейчас всегда генерируются как обычные
-синхронные `function`. Если внутри такого `func` использовать асинхронную
-команду, генератор всё равно вставит `await`, и получившийся JavaScript будет
-синтаксически некорректным (`await` вне async-функции). `compile()`/`kuza check`
-на этом этапе не видят проблемы, потому что не разбирают сгенерированный JS как
-исполняемый модуль; ошибка проявляется при запуске или загрузке файла.
+### Promise and cancellation helpers
 
-Практическое следствие: **сейчас нельзя использовать `wait`, `prompt`,
-`readFile`, `httpGet`, `tableSave` и другие асинхронные встроенные команды внутри
-`func`/`view`**. В частности, HTTP-обработчики для `kuza serve` должны быть
-синхронными (без `wait`/файловых/сетевых команд). На верхнем уровне скрипта эти
-команды доступны.
+The `async` command category includes:
 
-### Направление
+- combinators: `all`, `allSettled`, `race`, `any`, `timeout`, `retry`;
+- ordered bounded-concurrency helpers: `mapAsync`, `filterAsync`,
+  `forEachAsync`, `collectAsync`;
+- cancellation and interop: `abortController`, `abortError`, `isAbortError`,
+  `promisify`, `callSafely`.
 
-Нужна явная и предсказуемая модель асинхронности:
+`timeout` rejects slow Promises (with an optional message), `retry` repeats an
+operation up to an attempts limit, and `abortController` exposes the standard
+`AbortController` signal shape for cooperative cancellation. These are
+cooperative helpers: user code must pass `signal` to APIs that accept it.
 
-1. **Явный `async func`** (или аналогичный маркер): такая функция генерируется
-   как `async function`; внутри неё разрешены асинхронные команды; её вызов
-   возвращает промис и в выражении требует `await`/асинхронного контекста.
-   Обычные `func` остаются синхронными и обратно совместимыми.
-2. **Диагностика на этапе компиляции**: если синхронная `func`/`view` содержит
-   асинхронную команду, `compile()` должен вернуть понятную ошибку с позицией и
-   подсказкой («добавьте `async` к функции» или «перенесите вызов на верхний
-   уровень»), а не генерировать невалидный JS.
-3. **Вызовы асинхронных функций**: либо явный `await` (например,
-   `:data = await fetchUser<id>;`), либо автоматический `await` в асинхронном
-   контексте с диагностикой при использовании результата в синхронном.
-4. **Обработчики сервера и событий**: после появления `async func` разрешить их
-   в `route`, `button`/`onEvent`; рантайм уже умеет обрабатывать промис-результат
-   обработчика (ошибки логируются, клиенту отдаётся 500).
-5. **Совместимость**: существующие синхронные `func` и верхнеуровневый код не
-   должны изменить поведение; `commands.json` должен помечать асинхронные
-   команды, чтобы кодогенератор и `kuza check` могли проверять вызовы.
+Tests in `packages/core/tests/async.test.ts` cover explicit and automatic
+async functions, async views, `foreach await`, combinators, bounded
+concurrency, cancellation helpers, async iterators and server async behavior.
 
-До реализации этого направления единственный безопасный способ использовать
-асинхронные операции в обработчике — не использовать их внутри `func`; для
-серверных сценариев подходят синхронные команды и работа с уже полученными
-данными.
+### Limits
 
-## 7. Расширяемость: команды и `kuza.config.js`
+- `await` requires the containing function to be async; the generator makes a
+  function async automatically when it detects an async command or `await`.
+  There is currently no separate static diagnostic for awaiting in an
+  unsupported position beyond parse/compile errors.
+- `promisify` wraps Node-style `(error, value)` callbacks; arbitrary callback
+  shapes are not auto-converted.
+- Cancellation is cooperative; helpers create and recognize `AbortError`, they
+  do not forcibly cancel pending JavaScript Promises.
+- Browser targets still need bundler/import-map support for `use "pkg"` as
+  described above.
 
-`commands.json` — единственный источник истины о командах. Каждая запись
-содержит `id`, `name`, `aliases`, `category`, `args` (`none` / `single` /
-`list` / `block`), `params`, `min`/`max`, `description`, `example`, `codegen`,
-`returns`. Скрипт `npm run generate` порождает:
+## 7. Extensibility: commands and `kuza.config.js`
 
-- `packages/core/src/commands.generated.ts` для компилятора;
+`commands.json` is the single source of truth for commands. Each entry has
+`id`, `name`, `aliases`, `category`, `args` (`none` / `single` / `list` /
+`block`), `params`, `min`/`max`, `description`, `example`, `codegen` and
+`returns`. `npm run generate` produces:
+
+- `packages/core/src/commands.generated.ts` for the compiler;
 - `docs/commands.md`;
-- подсветку, сниппеты и `language-configuration` для VS Code.
+- VS Code highlighting, snippets and `language-configuration`.
 
-Плагины проекта (`kuza.config.js`) могут:
+There are currently **202 commands in 18 categories**, **14 structures** and
+**20 keywords**. Generated official documentation is English-only through
+`packages/cli/templates/docs-en.json`; raw Russian metadata in
+`commands.json` is translated by that overlay at generation time.
 
-- регистрировать команды через `defineCommand` (имя и алиасы не должны быть
-  заняты);
-- добавлять хуки `onCompile`, `onBuild`, `onRun`.
+Project plugins (`kuza.config.js`) can:
 
-Правила: пользовательские команды не должны переопределять встроенные имена без
-явного решения о совместимости; генератор кода должен оставаться детерминированным;
-хуки компиляции применяются один раз для `kuza run`/`kuza serve`, а для
-`compileCheck` учитываются при проверке.
+- register commands through `defineCommand` (names and aliases must be free);
+- add hooks `onCompile`, `onBuild`, `onRun`.
 
-## 8. Уникальные возможности Kuza
+Rules: user commands must not override built-ins without an explicit
+compatibility decision; code generation must stay deterministic; compile hooks
+are applied once for `kuza run`/`kuza serve` and are respected by
+`compileCheck`.
 
-1. **Команды как синтаксис.** `>>`, `<...>`, `? ... >> [ ] || [ ]` делают
-   короткие программы декларативными и легко читаемыми без скобок и точек с
-   запятой в привычном JS-виде.
-2. **Таблицы и SQL-подобный язык внутри общего языка.** `table`, `insert`,
-   `select`, `update`, `delete` работают с обычными массивами строк, а
-   `tableSave`/`tableLoad` дают JSON-персистентность без внешней БД.
-3. **Реактивные экраны без фреймворка.** `view` + команды сайта + автоматическая
-   перерисовка при изменении прочитанных переменных; Tailwind-классы передаются
-   прямо в команды.
-4. **Один файл — три среды.** Скрипт (`kuza run`), сайт (`kuza build`,
-   `dist/index.html`) и сервер (`kuza serve`) используют один компилятор и один
-   рантайм; режим `module` позволяет встроить функции Kuza в React/Vue/Node.
-5. **Интеграция с хостом.** `emit`, `onEvent`, `hostCall`, `hostValue` дают
-   мост между Kuza и внешним приложением через `globalThis`/CustomEvent.
-6. **CLI с ИИ-агентом.** `/ai` — единая точка «ответ или правка проекта»,
-   `/agent` — явный режим разработчика; агент читает карту проекта, помнит
-   контекст в `.kuza/agent/`, проверяет изменения через `kuza check` и умеет
-   запускать тесты/сборку в рамках разрешённых действий.
+## 8. What makes Kuza distinctive
 
-## 9. Обратная совместимость и версии
+1. **Commands as syntax.** `>>`, `<...>`, `? ... >> [ ] || [ ]` make short
+   programs declarative and readable.
+2. **Tables and SQL-like queries inside one language.** `table`, `insert`,
+   `select`, `update`, `delete` work on ordinary arrays of rows, while
+   `tableSave`/`tableLoad` add JSON persistence without an external database.
+3. **Reactive screens without a framework.** `view` plus site commands redraw
+   automatically when read variables change; Tailwind classes pass directly
+   to commands. The mobile target extends this to an installable PWA shell
+   with a Web App Manifest and service worker.
+4. **One file, three environments.** Script (`kuza run`), website
+   (`kuza build`, `dist/index.html`) and server (`kuza serve`) share one
+   compiler and runtime; `module` mode embeds functions in React/Vue/Node.
+5. **Host integration.** `emit`, `onEvent`, `hostCall`, `hostValue` bridge Kuza
+   and an outer app through `globalThis`/CustomEvent, and `--lib` builds ES
+   modules for JS hosts.
+6. **CLI with an optional AI agent.** `kuza ai` is one entry point that answers
+   questions or switches to editing mode; `kuza agent` is the explicit
+   developer agent with modes, project map/memory, a `kuza check` QA loop and
+   `--doctor` diagnostics. The language and CLI work without a key.
 
-- Пакеты: `kuza-core` (компилятор и рантайм), `kuza-lang` (CLI и тесты CLI),
-  `kuza-vscode` (расширение). Публичные точки входа `kuza-core` — `compile`,
-  `run`, `parse`, `generate`, `defineCommand`, реестр команд; их сигнатуры
-  расширяются только необязательными параметрами.
-- Версии ведутся по semver. Исправления без изменения синтаксиса и поведения
-  (например, стабилизация Phase 0) могут выходить как patch/minor внутри 0.5.x;
-  изменения семантики требуют явного решения и записи в README.
-- Публикация в npm и VS Code Marketplace — ручная операция владельца (2FA);
-  автоматическая публикация из агента/CI не должна выполняться.
-- Локальные сайты и документация остаются доступны через `localhost`
-  (`kuza start`, локальные docs-страницы), установка — `npm install kuza-lang`.
-- Установка в проект остаётся обратимой и неразрушительной: режимы `minimal`,
-  `standard`, `full`, `integration`, `custom`, `script`; существующие файлы не
-  перезаписываются без `--force`; существующий Kuza-проект сохраняется; корень
-  monorepo требует явного `--allow-root`; `kuza remove` убирает только
-  зависимость `kuza-lang`.
+## 9. Backward compatibility and versions
 
-## 10. Качество и инварианты
+- Packages: `kuza-core` (compiler and runtime), `kuza-lang` (CLI),
+  `kuza-vscode` (editor extension). Public entry points of `kuza-core` are
+  `compile`, `run`, `parse`, `generate`, `defineCommand` and the command
+  registry; signatures grow only through optional parameters.
+- Versions follow semver. Fixes that do not change syntax or behavior may ship
+  as patch/minor within 0.5.x; semantic changes require an explicit decision
+  and a README note.
+- Publishing to npm and the VS Code Marketplace is a manual owner operation;
+  agents and CI must not publish automatically.
+- Local sites and docs remain available via `localhost` (`kuza start`,
+  `public/docs.html`, `npm run site:serve`). Installing the CLI is separate
+  from project creation: `npm install kuza-lang` never scaffolds files, and
+  `kuza new` creates a project explicitly.
+- Project changes stay reversible: modes `minimal`, `standard`, `full`,
+  `integration`, `custom`, `script`; existing files are preserved unless
+  `--force`; existing Kuza projects are not overwritten; a monorepo root
+  requires `--allow-root`; `kuza remove` removes only the `kuza-lang`
+  dependency.
 
-Обязательные проверки перед релизом:
+## 10. Quality and invariants
+
+Required checks before release:
 
 ```bash
 npm run build
 npm test
 ```
 
-- `npm test` запускает тесты `kuza-core` и `kuza-lang`; сборка должна идти
-  перед тестами, потому что тесты импортируют `dist`.
-- Новые возможности и исправления сопровождаются регрессионными тестами. Для
-  Phase 0 это `packages/core/tests/stabilization.test.ts` (вложенные и
-  циклические модули, изоляция `run()`, контекст сервера, затенение команд) и
-  `packages/cli/tests/stabilization.test.ts` (границы dev-сервера, экранирование,
-  очистка `dist`, `check`, асинхронный `compileCheck`, SSRF-защита `fetch`,
-  `serve` и 413/500).
-- Инварианты безопасности: dev-сервер отдаёт только `public/` и отклоняет
-  обход путей/симлинки/некорректные URL; сгенерированная HTML-страница
-  экранирует `</script`; CLI-агент не делает запросы к локальным/приватным
-  адресам и не следует редиректам без повторной проверки; сервер не раскрывает
-  детали внутренних ошибок клиенту.
-- Инварианты изоляции: `run()` не мутирует глобальный импорт и не смешивает
-  вывод параллельных запусков; серверный контекст запроса привязан к запросу
-  через `AsyncLocalStorage`.
+- `npm test` runs `kuza-core` and `kuza-lang` tests; build first because tests
+  import compiled `dist` output.
+- New features and fixes ship with regression tests. Phase 0 coverage lives in
+  `packages/core/tests/stabilization.test.ts` and
+  `packages/cli/tests/stabilization.test.ts` (nested/cyclic modules, isolated
+  `run()`, request-scoped server context, dev-server boundaries, path
+  traversal/symlink checks, HTML escaping, clean `dist`, `check`,
+  async `compileCheck`, SSRF guard and 413/500 handling).
+- Installer/planner tests cover targets, modes, modules, `--dry-run`,
+  `--json`, interactive/non-interactive `kuza new`, side-effect-free
+  postinstall, mobile PWA output and English-only documentation/site output.
+- Security invariants: the dev server serves only `public/` and rejects path
+  traversal, symlinks and malformed URLs; generated HTML escapes `</script`;
+  the CLI agent does not request local/private addresses and re-validates
+  redirects; the server does not reveal internal error details to clients.
+- Isolation invariants: `run()` does not mutate global imports and does not
+  mix output from parallel runs; server request context is bound per request
+  through `AsyncLocalStorage`.
 
-## 11. Дорожная карта
+## 11. Roadmap
 
-**Phase 0 — стабилизация (выполнено в текущих изменениях).** Безопасность
-dev-сервера, экранирование, очистка `dist`, фильтрация `check`, вложенные
-модули, изоляция `run()`, серверный контекст и лимиты, SSRF-защита агента,
-согласованность документации и регрессионные тесты.
+**Phase 0 - stabilization (done).** Dev-server security, HTML escaping,
+`dist` cleanup, `check` filtering, nested modules, isolated `run()`, server
+context and limits, agent SSRF protection, documentation consistency and
+regression tests.
 
-**Phase 1 — предсказуемая асинхронность и диагностика.**
-- Ввести `async func` (или согласованный маркер) и правило явного/неявного
-  `await` для вызовов.
-- Запретить асинхронные команды в синхронных `func`/`view` на этапе компиляции с
-  понятной диагностикой.
-- Пометить асинхронные команды в `commands.json`; добавить тесты на `compile`,
-  `kuza check` и `kuza serve` с асинхронными обработчиками.
-- Критерий готовности: `kuza check` не пропускает код, который даёт невалидный
-  JS; существующие синхронные программы не меняют поведение.
+**Phase 1 - predictable asynchrony (done).** `async func`/`async view`,
+explicit `await` expressions, automatic async inference for functions/views
+using async commands, `foreach await`, promise combinators, retry/timeout,
+bounded concurrency helpers, cancellation helpers and async tests. Async
+handlers are supported by `kuza serve`.
 
-**Phase 2 — модули и типы (проект).**
-- Изолированные области локальных модулей и явный экспорт без ломки текущего
-  включения.
-- Необязательные аннотации типов и базовая проверка вывода для функций и команд.
-- Расширение `kuza check` до семантических предупреждений (неиспользуемые
-  переменные, неизвестные поля таблиц и т.п.) с сохранением обратной
-  совместимости.
+**Project planner, integrations and mobile foundation (done in 0.5.x).**
+Shared target/mode/module planner used by the CLI, wizard, docs and browser
+installer; side-effect-free postinstall; 45 verified integrations (68
+candidate, 74 planned; 187 total); English documentation pipeline; installable
+PWA mobile target with manifest and service worker. Native mobile packaging
+remains future work (Capacitor is `candidate`; React Native/Expo and Flutter
+are `planned`).
 
-**Phase 3 — экосистема (проект).**
-- Стандартизировать формат плагинов и публикацию команд.
-- Развить интеграционные команды (`emit`/`onEvent`/`hostCall`/`hostValue`) и
-  серверные возможности (middleware, валидация, статические файлы) в рамках
-  существующего синтаксиса команд.
-- Поддерживать документацию и локальный сайт в согласованном состоянии с
-  `commands.json`.
+**Phase 2 - modules and types (future).**
+- Isolated local-module scopes and explicit exports without breaking current
+  textual inclusion.
+- Optional type annotations and basic inference/checks for functions and
+  commands.
+- Semantic warnings in `kuza check` (unused variables, unknown table fields,
+  etc.) while keeping backward compatibility.
 
-## 12. Интеграции и установка
+**Phase 3 - ecosystem (future).**
+- Standardize the plugin format and command publishing.
+- Extend integration commands and server capabilities (middleware, validation,
+  static files) within the existing command syntax.
+- Keep docs, local docs, landing page and `commands.json` synchronized
+  automatically where practical.
 
-### Статусы интеграций
+## 12. Integrations and installation
 
-Интеграция описывается единым контрактом (`packages/cli/src/integrations`):
+### Integration statuses
 
-- `verified` — реализовано, есть пример, сгенерированные файлы, зависимости,
-  ограничения и тест с настоящим пакетом. Только такие записи устанавливает
-  `kuza integrate`.
-- `candidate` — технический подход понятен, но адаптер/тест ещё не написаны.
-- `planned` — направление роадмапа; совместимость не обещается.
+An integration is described by one contract
+(`packages/cli/src/integrations`):
 
-Статус меняется только вместе с реальным тестом; «пакет установился» не
-считается доказательством совместимости. Проверенные сейчас: `zod` (4.6.7),
-`dayjs` (1.11.23), `react` (19.3.1), `express` (5.3.0).
+- `verified` - implemented with example files, dependencies, documented
+  limits and a test against the real package. Only `verified` entries can be
+  installed by `kuza integrate`.
+- `candidate` - the approach is understood, but no real adapter/tests exist
+  yet.
+- `planned` - roadmap direction; compatibility is not promised.
 
-### Способы интеграции
+Status changes only with a real test; "the package installed" is not proof of
+compatibility. Current counts: **45 verified / 68 candidate / 74 planned (187
+total)**, with generated English guides in `docs/integrations/`.
 
-1. **Прямой ESM-импорт** (`use "pkg"`): синхронные API вызываются нативно.
-   Рантайм разворачивает CommonJS/default-экспорт, если `default` покрывает все
-   именованные экспорты (`dayjs`, React, Express); при отдельных именованных
-   экспортах (`zod`, `node:path`) отдаётся namespace.
-2. **Компиляция в ES-модуль** (`kuza build file.kuza --lib`): экспортируются
-   объявления `func`; их импортирует React/Vue/Node/Express.
-3. **HTTP + JSON** (`kuza serve`): единственный проверенный способ межъязыковой
-   интеграции (мобильные приложения, Python/.NET/Java/Go, внешние сервисы).
-   Нативные биндинги не обещаются.
+### Integration paths
 
-Сторонние библиотеки не переписываются: интеграция — это адаптер, конфигурация
-и пример поверх оригинального пакета, чтобы обновления библиотеки оставались
-совместимыми.
+1. **Direct ESM import** (`use "pkg"`): synchronous APIs are called natively;
+   async APIs are awaited inside async functions/views. The runtime unwraps a
+   CommonJS/default export when `default` covers the named API (`dayjs`,
+   React, Express) and otherwise exposes the namespace (`zod`, `node:path`).
+2. **Compile to an ES module** (`kuza build file.kuza --lib`): top-level
+   `func`/`async func` declarations are exported and imported by
+   React/Vue/Node/Express. TypeScript declarations can be generated with
+   `kuza types`.
+3. **HTTP + JSON** (`kuza serve`): the verified cross-language boundary for
+   mobile clients and Python/.NET/Java/Go services. Kubernetes-style native
+   bindings are not promised.
 
-### Ограничение асинхронности и интеграции
+Third-party libraries are not rewritten: an integration is an adapter,
+configuration and example over the original package so upstream updates stay
+compatible. Third-party adapters use the Adapter SDK (`docs/adapters.md`).
 
-Асинхронные API (`axios`, SDK, ORM, файловые/сетевые команды внутри `func`)
-пока не имеют чистого выражения `await` в Kuza. Поэтому такие интеграции либо
-остаются `candidate`/`planned`, либо используют `.then`/JS-хост. Это
-согласуется с Phase 1 (предсказуемая асинхронность): после появления
-`async func` и явного `await` часть каталога можно перевести в `verified`.
+### Async APIs in integrations
 
-### Умная установка
+With `async func`/`async view`, `await`, and automatic async inference, async
+packages (`axios` is verified; others remain candidates until real tests) can
+be called inside Kuza. Sweet spots that still need verification are server
+frameworks and database drivers whose APIs are callback/stream-heavy; they
+remain `candidate`/`planned` until tested.
 
-`detect.ts` определяет проект по реальным признакам (манифесты, зависимости,
-исходники, workspace-файлы), а не по `.git`/README. `scaffold.ts` применяет
-режим (`minimal`/`standard`/`full`/`integration`/`custom`/`script`), не
-перезаписывает существующие файлы без `--force`, сохраняет существующий
-Kuza-проект и отказывается писать в корень monorepo без `--allow-root`.
-Postinstall использует тот же движок и отключается через
-`KUZA_NO_POSTINSTALL=1`. Это часть контракта обратной совместимости: установка
-остаётся предсказуемой, воспроизводимой и безопасной.
+### Smart installation
+
+`detect.ts` detects projects from real signals (manifests, dependencies,
+sources, workspace files), not from `.git` or `README`. `project-plan.ts` is a
+pure shared planner for targets (`frontend`, `backend`, `mobile`, `fullstack`,
+`custom`), install modes and modules; the CLI, interactive wizard, generated
+docs and browser installer all use it. `scaffold.ts` applies the plan, never
+overwrites existing files without `--force`, preserves existing Kuza projects
+and refuses a monorepo root without `--allow-root`.
+
+`postinstall.mjs` is side-effect-free: it prints guidance only, stays quiet
+for global installs and is disabled with `KUZA_NO_POSTINSTALL=1`. Project
+creation is always explicit through `kuza new`.

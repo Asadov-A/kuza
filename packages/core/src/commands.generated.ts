@@ -1,5 +1,5 @@
-// ⚠️ ЭТОТ ФАЙЛ СГЕНЕРИРОВАН ИЗ commands.json — не редактируй его вручную.
-// Чтобы изменить команды: правь commands.json и запусти "npm run generate".
+// This file is generated from commands.json. Do not edit it by hand.
+// To update it, edit commands.json and run "npm run generate".
 
 export interface CommandsDataShape {
   categories: Array<{ id: string; title: string; titleEn: string }>;
@@ -31,194 +31,194 @@ export const COMMANDS_DATA: CommandsDataShape = {
   "categories": [
     {
       "id": "output",
-      "title": "Вывод",
+      "title": "Output",
       "titleEn": "Output"
     },
     {
       "id": "types",
-      "title": "Типы и переменные",
+      "title": "Types",
       "titleEn": "Types"
     },
     {
       "id": "math",
-      "title": "Математика",
+      "title": "Math",
       "titleEn": "Math"
     },
     {
       "id": "strings",
-      "title": "Строки",
+      "title": "Strings",
       "titleEn": "Strings"
     },
     {
       "id": "arrays",
-      "title": "Массивы",
+      "title": "Arrays",
       "titleEn": "Arrays"
     },
     {
       "id": "objects",
-      "title": "Объекты и JSON",
+      "title": "Objects",
       "titleEn": "Objects"
     },
     {
       "id": "time",
-      "title": "Время и ожидание",
+      "title": "Time",
       "titleEn": "Time"
     },
     {
       "id": "input",
-      "title": "Ввод",
+      "title": "Input",
       "titleEn": "Input"
     },
     {
       "id": "files",
-      "title": "Файлы (Node.js)",
+      "title": "Files",
       "titleEn": "Files"
     },
     {
       "id": "http",
-      "title": "HTTP-запросы",
+      "title": "HTTP",
       "titleEn": "HTTP"
     },
     {
       "id": "dom",
-      "title": "DOM (браузер)",
+      "title": "DOM",
       "titleEn": "DOM"
     },
     {
       "id": "utils",
-      "title": "Утилиты",
+      "title": "Utils",
       "titleEn": "Utils"
     },
     {
       "id": "tables",
-      "title": "Таблицы",
+      "title": "Tables",
       "titleEn": "Tables"
     },
     {
       "id": "site",
-      "title": "Сайт (браузер)",
+      "title": "Site",
       "titleEn": "Site"
     },
     {
       "id": "storage",
-      "title": "Хранилище",
+      "title": "Storage",
       "titleEn": "Storage"
     },
     {
       "id": "server",
-      "title": "Сервер",
+      "title": "Server",
       "titleEn": "Server"
     },
     {
       "id": "integration",
-      "title": "Интеграции",
+      "title": "Integration",
       "titleEn": "Integration"
     },
     {
       "id": "async",
-      "title": "Асинхронность",
+      "title": "Async",
       "titleEn": "Async"
     }
   ],
   "keywords": [
     {
       "name": "func",
-      "description": "Объявить функцию",
+      "description": "Declare a function",
       "example": "func add<a, b> >> [ return a + b; ]"
     },
     {
       "name": "while",
-      "description": "Цикл «пока условие верно»",
+      "description": "Loop while a condition is true",
       "example": "while<n > 0> >> [ :n = n - 1; ]"
     },
     {
       "name": "for",
-      "description": "Цикл со счётчиком",
+      "description": "Counter-based loop",
       "example": "for<i = 0; i < 5; i++> >> [ log >> i; ]"
     },
     {
       "name": "foreach",
-      "description": "Перебор массива",
+      "description": "Iterate over an array",
       "example": "foreach<item : items> >> [ log >> item; ]"
     },
     {
       "name": "try",
-      "description": "Попробовать выполнить блок",
-      "example": "try >> [ throw >> \"ой\"; ] catch<e> >> [ log >> e.message; ]"
+      "description": "Try running a block",
+      "example": "try >> [ throw >> \"oops\"; ] catch<e> >> [ log >> e.message; ]"
     },
     {
       "name": "catch",
-      "description": "Поймать ошибку из try",
+      "description": "Catch an error from try",
       "example": "catch<e> >> [ log >> e.message; ]"
     },
     {
       "name": "return",
-      "description": "Вернуть значение из функции",
+      "description": "Return a value from a function",
       "example": "return a + b;"
     },
     {
       "name": "break",
-      "description": "Выйти из цикла",
+      "description": "Exit a loop",
       "example": "break;"
     },
     {
       "name": "continue",
-      "description": "Перейти к следующей итерации",
+      "description": "Skip to the next iteration",
       "example": "continue;"
     },
     {
       "name": "throw",
-      "description": "Выбросить ошибку",
-      "example": "throw >> \"что-то сломалось\";"
+      "description": "Throw an error",
+      "example": "throw >> \"something broke\";"
     },
     {
       "name": "and",
-      "description": "Логическое И",
+      "description": "Logical AND",
       "example": "?a > 0 and b > 0 >> [ ]"
     },
     {
       "name": "or",
-      "description": "Логическое ИЛИ",
+      "description": "Logical OR",
       "example": "?a > 0 or b > 0 >> [ ]"
     },
     {
       "name": "not",
-      "description": "Логическое НЕ",
+      "description": "Logical NOT",
       "example": "?not ready >> [ ]"
     },
     {
       "name": "true",
-      "description": "Логическая истина",
+      "description": "Boolean true",
       "example": ":flag = true;"
     },
     {
       "name": "false",
-      "description": "Логическая ложь",
+      "description": "Boolean false",
       "example": ":flag = false;"
     },
     {
       "name": "null",
-      "description": "Пустое значение",
+      "description": "A null value",
       "example": ":x = null;"
     },
     {
       "name": "select",
-      "description": "Запрос к таблице: колонки, where, order by, limit",
+      "description": "Query a table: columns, where, order by, limit",
       "example": ":adults = select name, age from users where age >= 18 order by age desc;"
     },
     {
       "name": "update",
-      "description": "Изменить строки таблицы",
+      "description": "Modify rows in a table",
       "example": "update users set age = 18 where id = 1;"
     },
     {
       "name": "delete",
-      "description": "Удалить строки таблицы",
+      "description": "Delete rows from a table",
       "example": "delete from users where age < 18;"
     },
     {
       "name": "view",
-      "description": "экран: функция, которая рисует страницу и обновляется при изменении переменных",
+      "description": "Screen: a function that draws the page and re-runs when its variables change",
       "example": "view App<> >> [ heading >> \"Hello\"; render; ];"
     }
   ],
@@ -226,98 +226,98 @@ export const COMMANDS_DATA: CommandsDataShape = {
     {
       "name": "var",
       "syntax": ":name = value;",
-      "description": "Объявить переменную. Внутри функции/цикла повторное \":name = ...\" для уже существующей переменной становится присваиванием.",
+      "description": "Declare a variable. Inside a function or loop, using \":name = ...\" again for an existing variable becomes an assignment.",
       "example": ":age = 17;\n:name = \"Alex\";",
       "snippet": ":${1:name} = ${2:value};$0"
     },
     {
       "name": "func",
       "syntax": "func name<a, b> >> [ ... ]",
-      "description": "Объявить функцию с параметрами.",
-      "example": "func greet<name> >> [\n  log >> `Привет, ${name}!`;\n]",
+      "description": "Declare a function with parameters.",
+      "example": "func greet<name> >> [\n  log >> `Hello, ${name}!`;\n]",
       "snippet": "func ${1:name}<${2:params}> >> [\n\t$0\n]"
     },
     {
       "name": "if",
       "syntax": "?cond >> [ ... ] || ?cond2 >> [ ... ] || [ ... ]",
-      "description": "Условие: \"?\" — это if, \"||\" — это else if / else.",
-      "example": "?age >= 18 >> [\n  log >> \"взрослый\";\n] || [\n  log >> \"ребёнок\";\n]",
+      "description": "Condition: \"?\" means if, \"||\" means else if / else.",
+      "example": "?age >= 18 >> [\n  log >> \"adult\";\n] || [\n  log >> \"child\";\n]",
       "snippet": "?${1:condition} >> [\n\t$0\n] || [\n\t\n]"
     },
     {
       "name": "while",
       "syntax": "while<cond> >> [ ... ]",
-      "description": "Цикл, который повторяется, пока условие истинно.",
+      "description": "A loop that repeats while a condition is true.",
       "example": ":n = 3;\nwhile<n > 0> >> [\n  log >> n;\n  :n = n - 1;\n]",
       "snippet": "while<${1:condition}> >> [\n\t$0\n]"
     },
     {
       "name": "for",
       "syntax": "for<init; cond; step> >> [ ... ]",
-      "description": "Цикл со счётчиком.",
+      "description": "A counter-based loop.",
       "example": "for<i = 0; i < 5; i++> >> [\n  log >> i;\n]",
       "snippet": "for<${1:i} = 0; ${1:i} < ${2:10}; ${1:i}++> >> [\n\t$0\n]"
     },
     {
       "name": "foreach",
       "syntax": "foreach<item : array> >> [ ... ]",
-      "description": "Перебрать все элементы массива.",
+      "description": "Iterate over every element of an array.",
       "example": "foreach<n : [1, 2, 3]> >> [\n  log >> n;\n]",
       "snippet": "foreach<${1:item} : ${2:array}> >> [\n\t$0\n]"
     },
     {
       "name": "try",
       "syntax": "try >> [ ... ] catch<e> >> [ ... ]",
-      "description": "Поймать ошибку и обработать её.",
-      "example": "try >> [\n  throw >> \"ой\";\n]\ncatch<e> >> [\n  err >> e.message;\n]",
+      "description": "Catch an error and handle it.",
+      "example": "try >> [\n  throw >> \"oops\";\n]\ncatch<e> >> [\n  err >> e.message;\n]",
       "snippet": "try >> [\n\t$0\n] catch<${1:e}> >> [\n\t\n]"
     },
     {
       "name": "table",
       "syntax": ":users = table<id, name, age>;",
-      "description": "Создать таблицу с колонками — основной способ хранить данные. Строки добавляются через insert into или users.add<...>, сохраняются через tableSave и читаются через tableLoad (JSON).",
-      "example": ":users = table<id, name, age>;\nusers.add<1, \"Аня\", 17>;\nusers.add<2, \"Боря\", 22>;",
-      "snippet": ":${1:users} = table<${2:id, name}>;\n${1:users}.add<${3:1, \"Аня\"}>;$0"
+      "description": "Create a table with columns. Add a row with users.add<...>. This is in-memory data, not a SQL database.",
+      "example": ":users = table<id, name, age>;\nusers.add<1, \"Anya\", 17>;\nusers.add<2, \"Boris\", 22>;",
+      "snippet": ":${1:users} = table<${2:id, name}>;\n${1:users}.add<${3:1, \"Ava\"}>;$0"
     },
     {
       "name": "select",
-      "syntax": "select колонки from таблица where условие order by колонка desc limit N",
-      "description": "Запрос к таблице: выбрать колонки, отфильтровать, отсортировать и ограничить. Колонки читаются как переменные.",
+      "syntax": "select columns from table where condition order by column desc limit N",
+      "description": "Query a table: choose columns, filter, sort and limit. Columns are read as variables.",
       "example": "select name, age from users where age >= 18 order by age desc;\nselect * from users limit 10;",
       "snippet": "select ${1:*} from ${2:users} where ${3:age >= 18};$0"
     },
     {
       "name": "update",
-      "syntax": "update таблица set колонка = значение where условие;",
-      "description": "Изменить строки таблицы, подходящие под условие. В значении можно использовать колонки: age = age + 1.",
+      "syntax": "update table set column = value where condition;",
+      "description": "Change table rows that match a condition. Values can reference columns: age = age + 1.",
       "example": "update users set age = 18 where id = 1;",
       "snippet": "update ${1:users} set ${2:age} = ${3:18} where ${4:id = 1};$0"
     },
     {
       "name": "delete",
-      "syntax": "delete from таблица where условие;",
-      "description": "Удалить строки таблицы, подходящие под условие.",
+      "syntax": "delete from table where condition;",
+      "description": "Delete table rows that match a condition.",
       "example": "delete from users where age < 18;",
       "snippet": "delete from ${1:users} where ${2:age < 18};$0"
     },
     {
       "name": "view",
       "syntax": "view Name<> >> [ ... ]",
-      "description": "реактивный экран Kuza: вызывается один раз и при каждом изменении своих переменных",
+      "description": "Reactive Kuza screen: called once and again whenever its variables change.",
       "example": ":count = 0;\nview App<> >> [ heading >> \"Count: {count}\"; render; ];",
       "snippet": "view ${1:App}<> >> [\n\t$0\n]"
     },
     {
       "name": "insert",
-      "syntax": "insert into users values <1, \"Аня\", 30>;",
-      "description": "Добавить строку в таблицу. Значения идут по порядку колонок table<...>; можно передать и объект: insert into users <{ id: 1, name: \"Аня\" }>.",
-      "example": ":users = table<id, name>;\ninsert into users values <1, \"Аня\">;\ninsert into users values <2, \"Боря\">;\nlog >> select name from users where id = 2;",
-      "snippet": "insert into ${1:users} values <${2:1, \"Аня\"}>;$0"
+      "syntax": "insert into users values <1, \"Ava\", 30>;",
+      "description": "Insert a row into a table. Values follow the column order from table<...>; an object is also accepted: insert into users <{ id: 1, name: \"Ava\" }>.",
+      "example": ":users = table<id, name>;\ninsert into users values <1, \"Ava\">;\ninsert into users values <2, \"Ben\">;\nlog >> select name from users where id = 2;",
+      "snippet": "insert into ${1:users} values <${2:1, \"Ava\"}>;$0"
     },
     {
       "name": "use",
       "syntax": "use \"lodash\";\nuse math;\nuse \"./helpers.kuza\";",
-      "description": "Подключить модуль: встроенный (math, time, random, text, json), свой файл (путь в кавычках) или пакет из npm (имя в кавычках). Пакеты загружаются через import, поэтому в браузере нужен import map или сборщик.",
+      "description": "Load a module: a built-in (math, time, random, text, json), a local file (quoted path) or an npm package (quoted name). Packages load through import, so browsers need an import map or a bundler.",
       "example": "use \"lodash\";\nlog >> lodash.chunk<[1, 2, 3], 2>;",
       "snippet": "use \"${1:lodash}\";$0"
     }
@@ -335,8 +335,8 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "value"
       ],
-      "description": "Вывести значение в консоль",
-      "example": "log >> \"Привет, мир!\";",
+      "description": "Print a value to the console",
+      "example": "log >> \"Hello, world!\";",
       "codegen": "console.log({0})",
       "returns": "void"
     },
@@ -351,8 +351,8 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "value"
       ],
-      "description": "Вывести предупреждение (жёлтым)",
-      "example": "warn >> \"Осторожно!\";",
+      "description": "Print a warning in yellow",
+      "example": "warn >> \"Careful!\";",
       "codegen": "console.warn({0})",
       "returns": "void"
     },
@@ -367,8 +367,8 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "value"
       ],
-      "description": "Вывести ошибку (красным)",
-      "example": "err >> \"Что-то пошло не так\";",
+      "description": "Print an error in red",
+      "example": "err >> \"Something went wrong\";",
       "codegen": "console.error({0})",
       "returns": "void"
     },
@@ -383,8 +383,8 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "message"
       ],
-      "description": "Показать всплывающее окно (в браузере) или строку в консоли (в Node)",
-      "example": "alert >> \"Готово!\";",
+      "description": "Show a popup in the browser, or a line in the console in Node.js",
+      "example": "alert >> \"Done!\";",
       "codegen": "__kz.alert({0})",
       "returns": "void"
     },
@@ -397,7 +397,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "category": "output",
       "args": "none",
       "params": [],
-      "description": "Очистить консоль",
+      "description": "Clear the console",
       "example": "clear;",
       "codegen": "console.clear()",
       "returns": "void"
@@ -411,7 +411,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "value"
       ],
-      "description": "Вывести массив или объект таблицей",
+      "description": "Print an array or object as a table",
       "example": "table >> users;",
       "codegen": "console.table({0})",
       "returns": "void"
@@ -427,7 +427,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "value"
       ],
-      "description": "Тип значения: number, string, object, boolean...",
+      "description": "The type of a value: number, string, object, boolean...",
       "example": ":t = typeof >> 42;",
       "codegen": "typeof ({0})",
       "returns": "string"
@@ -441,7 +441,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "constructorCall"
       ],
-      "description": "Создать экземпляр класса из npm-пакета: new >> Database<\":memory:\">;",
+      "description": "Create an instance of a class from an npm package: new >> Database<\":memory:\">;",
       "example": ":db = new >> Date<0>;",
       "codegen": "new {0}",
       "returns": "any"
@@ -457,7 +457,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "value"
       ],
-      "description": "Превратить в целое число",
+      "description": "Convert a value to an integer",
       "example": ":n = int >> \"42\";",
       "codegen": "parseInt({0}, 10)",
       "returns": "number"
@@ -473,7 +473,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "value"
       ],
-      "description": "Превратить в число с дробной частью",
+      "description": "Convert a value to a floating-point number",
       "example": ":x = float >> \"3.14\";",
       "codegen": "parseFloat({0})",
       "returns": "number"
@@ -489,7 +489,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "value"
       ],
-      "description": "Превратить в строку",
+      "description": "Convert a value to a string",
       "example": ":s = str >> 42;",
       "codegen": "String({0})",
       "returns": "string"
@@ -505,7 +505,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "value"
       ],
-      "description": "Превратить в true/false",
+      "description": "Convert a value to true or false",
       "example": ":ok = bool >> 1;",
       "codegen": "Boolean({0})",
       "returns": "boolean"
@@ -521,8 +521,8 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "value"
       ],
-      "description": "Проверить, что это число",
-      "example": "?isNum >> x >> [ log >> \"число\"; ]",
+      "description": "Check whether a value is a number",
+      "example": "?isNum >> x >> [ log >> \"number\"; ]",
       "codegen": "__kz.isNum({0})",
       "returns": "boolean"
     },
@@ -537,8 +537,8 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "value"
       ],
-      "description": "Проверить, что это строка",
-      "example": "?isStr >> x >> [ log >> \"строка\"; ]",
+      "description": "Check whether a value is a string",
+      "example": "?isStr >> x >> [ log >> \"string\"; ]",
       "codegen": "__kz.isStr({0})",
       "returns": "boolean"
     },
@@ -553,8 +553,8 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "value"
       ],
-      "description": "Проверить, что это массив",
-      "example": "?isArr >> items >> [ log >> \"массив\"; ]",
+      "description": "Check whether a value is an array",
+      "example": "?isArr >> items >> [ log >> \"array\"; ]",
       "codegen": "__kz.isArr({0})",
       "returns": "boolean"
     },
@@ -569,8 +569,8 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "value"
       ],
-      "description": "Проверить, что это объект",
-      "example": "?isObj >> user >> [ log >> \"объект\"; ]",
+      "description": "Check whether a value is an object",
+      "example": "?isObj >> user >> [ log >> \"object\"; ]",
       "codegen": "__kz.isObj({0})",
       "returns": "boolean"
     },
@@ -583,7 +583,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "value"
       ],
-      "description": "Модуль числа (без знака)",
+      "description": "Absolute value (without the sign)",
       "example": ":n = abs >> -5;",
       "codegen": "Math.abs({0})",
       "returns": "number"
@@ -600,7 +600,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "a",
         "b"
       ],
-      "description": "Самое большое из чисел",
+      "description": "The largest of the given numbers",
       "example": ":m = max >> <42, 17>;",
       "codegen": "Math.max({rest})",
       "returns": "number"
@@ -617,7 +617,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "a",
         "b"
       ],
-      "description": "Самое маленькое из чисел",
+      "description": "The smallest of the given numbers",
       "example": ":m = min >> <42, 17>;",
       "codegen": "Math.min({rest})",
       "returns": "number"
@@ -631,7 +631,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "value"
       ],
-      "description": "Округлить до ближайшего целого",
+      "description": "Round to the nearest integer",
       "example": ":n = round >> 3.6;",
       "codegen": "Math.round({0})",
       "returns": "number"
@@ -645,7 +645,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "value"
       ],
-      "description": "Округлить вниз",
+      "description": "Round down",
       "example": ":n = floor >> 3.9;",
       "codegen": "Math.floor({0})",
       "returns": "number"
@@ -659,7 +659,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "value"
       ],
-      "description": "Округлить вверх",
+      "description": "Round up",
       "example": ":n = ceil >> 3.1;",
       "codegen": "Math.ceil({0})",
       "returns": "number"
@@ -673,7 +673,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "value"
       ],
-      "description": "Квадратный корень",
+      "description": "Square root",
       "example": ":n = sqrt >> 16;",
       "codegen": "Math.sqrt({0})",
       "returns": "number"
@@ -688,7 +688,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "base",
         "exponent"
       ],
-      "description": "Возвести число в степень",
+      "description": "Raise a number to a power",
       "example": ":n = pow >> <2, 10>;",
       "codegen": "(({0}) ** ({1}))",
       "returns": "number"
@@ -704,7 +704,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "max"
       ],
-      "description": "Случайное целое от 0 до max-1",
+      "description": "Random integer from 0 to max-1",
       "example": ":n = rand >> 100;",
       "codegen": "Math.floor(Math.random() * ({0}))",
       "returns": "number"
@@ -721,7 +721,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "from",
         "to"
       ],
-      "description": "Случайное целое от from до to включительно",
+      "description": "Random integer from from to to, inclusive",
       "example": ":n = randRange >> <1, 6>;",
       "codegen": "__kz.randRange({rest})",
       "returns": "number"
@@ -737,8 +737,8 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "array"
       ],
-      "description": "Случайный элемент массива",
-      "example": ":who = randPick >> [\"Аня\", \"Боря\", \"Вера\"];",
+      "description": "Random element from an array",
+      "example": ":who = randPick >> [\"Anya\", \"Boris\", \"Vera\"];",
       "codegen": "__kz.randPick({0})",
       "returns": "any"
     },
@@ -751,7 +751,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "array"
       ],
-      "description": "Сумма чисел массива",
+      "description": "Sum of the numbers in an array",
       "example": ":total = sum >> [1, 2, 3];",
       "codegen": "__kz.sum({0})",
       "returns": "number"
@@ -768,7 +768,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "array"
       ],
-      "description": "Среднее арифметическое массива",
+      "description": "Arithmetic mean of an array",
       "example": ":m = avg >> [1, 2, 3, 4];",
       "codegen": "__kz.avg({0})",
       "returns": "number"
@@ -784,7 +784,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "low",
         "high"
       ],
-      "description": "Ограничить число диапазоном",
+      "description": "Constrain a number to a range",
       "example": ":n = clamp >> <150, 0, 100>;",
       "codegen": "__kz.clamp({rest})",
       "returns": "number"
@@ -798,7 +798,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "value"
       ],
-      "description": "Знак числа: -1, 0 или 1",
+      "description": "Sign of a number: -1, 0 or 1",
       "example": ":s = sign >> -5;",
       "codegen": "Math.sign({0})",
       "returns": "number"
@@ -815,8 +815,8 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "text"
       ],
-      "description": "Перевести строку в ВЕРХНИЙ регистр",
-      "example": ":s = upper >> \"привет\";",
+      "description": "Convert a string to UPPERCASE",
+      "example": ":s = upper >> \"hello\";",
       "codegen": "String({0}).toUpperCase()",
       "returns": "string"
     },
@@ -832,8 +832,8 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "text"
       ],
-      "description": "Перевести строку в нижний регистр",
-      "example": ":s = lower >> \"ПРИВЕТ\";",
+      "description": "Convert a string to lowercase",
+      "example": ":s = lower >> \"HELLO\";",
       "codegen": "String({0}).toLowerCase()",
       "returns": "string"
     },
@@ -846,7 +846,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "text"
       ],
-      "description": "Убрать пробелы по краям",
+      "description": "Remove whitespace from both ends of a string",
       "example": ":s = trim >> \"  hi  \";",
       "codegen": "String({0}).trim()",
       "returns": "string"
@@ -863,8 +863,8 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "value"
       ],
-      "description": "Длина строки, массива или число ключей объекта",
-      "example": ":n = len >> \"привет\";",
+      "description": "Length of a string or array, or the number of keys in an object",
+      "example": ":n = len >> \"hello\";",
       "codegen": "__kz.len({0})",
       "returns": "number"
     },
@@ -878,7 +878,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "text",
         "separator"
       ],
-      "description": "Разбить строку на массив по разделителю",
+      "description": "Split a string into an array using a separator",
       "example": ":parts = split >> <\"a,b,c\", \",\">;",
       "codegen": "String({0}).split({1})",
       "returns": "array"
@@ -893,7 +893,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "array",
         "separator"
       ],
-      "description": "Склеить массив в строку через разделитель",
+      "description": "Join an array into a string using a separator",
       "example": ":s = join >> <[\"a\", \"b\"], \" | \">;",
       "codegen": "__kz.join({0}, {1})",
       "returns": "string"
@@ -911,7 +911,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "search",
         "replacement"
       ],
-      "description": "Заменить все вхождения подстроки",
+      "description": "Replace every occurrence of a substring",
       "example": ":s = replace >> <\"a-b-c\", \"-\", \"+\">;",
       "codegen": "__kz.replaceAll({0}, {1}, {2})",
       "returns": "string"
@@ -929,8 +929,8 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "value",
         "item"
       ],
-      "description": "Проверить, есть ли подстрока или элемент",
-      "example": "?contains >> <greeting, \"привет\"> >> [ log >> \"есть\"; ]",
+      "description": "Check whether a substring or element is present",
+      "example": "?contains >> <greeting, \"hello\"> >> [ log >> \"found\"; ]",
       "codegen": "__kz.contains({0}, {1})",
       "returns": "boolean"
     },
@@ -946,7 +946,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "text",
         "prefix"
       ],
-      "description": "Начинается ли строка с подстроки",
+      "description": "Check whether a string starts with a substring",
       "example": "?startsWith >> <url, \"https\"> >> [ log >> \"https\"; ]",
       "codegen": "String({0}).startsWith({1})",
       "returns": "boolean"
@@ -961,8 +961,8 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "text",
         "suffix"
       ],
-      "description": "Заканчивается ли строка подстрокой",
-      "example": "?endsWith >> <file, \".kuza\"> >> [ log >> \"наш файл\"; ]",
+      "description": "Check whether a string ends with a substring",
+      "example": "?endsWith >> <file, \".kuza\"> >> [ log >> \"our file\"; ]",
       "codegen": "String({0}).endsWith({1})",
       "returns": "boolean"
     },
@@ -978,7 +978,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "value",
         "item"
       ],
-      "description": "Позиция подстроки или элемента, -1 если нет",
+      "description": "Position of a substring or element, or -1 if not found",
       "example": ":i = indexOf >> <items, 42>;",
       "codegen": "__kz.indexOf({0}, {1})",
       "returns": "number"
@@ -998,8 +998,8 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "start",
         "end"
       ],
-      "description": "Взять часть строки или массива",
-      "example": ":s = slice >> <\"Kuza язык\", 0, 4>;",
+      "description": "Take part of a string or array",
+      "example": ":s = slice >> <\"Kuza language\", 0, 4>;",
       "codegen": "__kz.slice({rest})",
       "returns": "any"
     },
@@ -1013,7 +1013,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "text",
         "times"
       ],
-      "description": "Повторить строку несколько раз",
+      "description": "Repeat a string several times",
       "example": ":line = repeat >> <\"-\", 20>;",
       "codegen": "String({0}).repeat({1})",
       "returns": "string"
@@ -1030,7 +1030,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "text",
         "index"
       ],
-      "description": "Символ по номеру позиции",
+      "description": "Character at a given position",
       "example": ":c = charAt >> <\"Kuza\", 0>;",
       "codegen": "String({0}).charAt({1})",
       "returns": "string"
@@ -1050,7 +1050,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "length",
         "fill"
       ],
-      "description": "Дополнить строку слева до нужной длины",
+      "description": "Pad a string on the left to a given length",
       "example": ":s = padLeft >> <\"7\", 3, \"0\">;",
       "codegen": "__kz.padLeft({rest})",
       "returns": "string"
@@ -1070,7 +1070,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "length",
         "fill"
       ],
-      "description": "Дополнить строку справа до нужной длины",
+      "description": "Pad a string on the right to a given length",
       "example": ":s = padRight >> <\"7\", 3, \".\">;",
       "codegen": "__kz.padRight({rest})",
       "returns": "string"
@@ -1084,8 +1084,8 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "text"
       ],
-      "description": "Разбить строку на слова по пробелам",
-      "example": ":w = words >> \"я учу kuza\";",
+      "description": "Split a string into words on whitespace",
+      "example": ":w = words >> \"I am learning kuza\";",
       "codegen": "__kz.words({0})",
       "returns": "array"
     },
@@ -1098,7 +1098,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "text"
       ],
-      "description": "Сделать первую букву заглавной",
+      "description": "Capitalize the first letter",
       "example": ":s = capitalize >> \"kuza\";",
       "codegen": "__kz.capitalize({0})",
       "returns": "string"
@@ -1115,7 +1115,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "array",
         "value"
       ],
-      "description": "Добавить элемент в конец массива",
+      "description": "Append an element to the end of an array",
       "example": "push >> <items, 42>;",
       "codegen": "({0}).push({1})",
       "returns": "number"
@@ -1129,7 +1129,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "array"
       ],
-      "description": "Забрать последний элемент массива",
+      "description": "Remove and return the last element of an array",
       "example": ":last = pop >> items;",
       "codegen": "({0}).pop()",
       "returns": "any"
@@ -1143,7 +1143,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "array"
       ],
-      "description": "Забрать первый элемент массива",
+      "description": "Remove and return the first element of an array",
       "example": ":first = shift >> items;",
       "codegen": "({0}).shift()",
       "returns": "any"
@@ -1158,7 +1158,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "array",
         "value"
       ],
-      "description": "Добавить элемент в начало массива",
+      "description": "Prepend an element to the beginning of an array",
       "example": "unshift >> <items, 0>;",
       "codegen": "({0}).unshift({1})",
       "returns": "number"
@@ -1177,7 +1177,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "array",
         "check"
       ],
-      "description": "Оставить элементы, для которых проверка вернула true",
+      "description": "Keep elements for which the check returns true",
       "example": ":adults = filter >> <users, (u) -> u.age >= 18>;",
       "codegen": "{0}.filter({1})",
       "returns": "array"
@@ -1196,7 +1196,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "array",
         "change"
       ],
-      "description": "Превратить каждый элемент массива через функцию",
+      "description": "Transform every element of an array with a function",
       "example": ":squares = map >> <items, (x) -> x * x>;",
       "codegen": "{0}.map({1})",
       "returns": "array"
@@ -1215,7 +1215,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "array",
         "check"
       ],
-      "description": "Найти первый элемент, подходящий под проверку",
+      "description": "Find the first element that passes the check",
       "example": ":adult = find >> <users, (u) -> u.age >= 18>;",
       "codegen": "{0}.find({1})"
     },
@@ -1233,7 +1233,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "array",
         "action"
       ],
-      "description": "Выполнить действие для каждого элемента",
+      "description": "Run an action for every element",
       "example": "each >> <items, (x) -> log >> x>;",
       "codegen": "{0}.forEach({1})"
     },
@@ -1251,7 +1251,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "array",
         "key"
       ],
-      "description": "Отсортировать массив (возвращает копию)",
+      "description": "Sort an array (returns a copy)",
       "example": ":sorted = sort >> [3, 1, 2];",
       "codegen": "__kz.sort({rest})",
       "returns": "array"
@@ -1267,7 +1267,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "array"
       ],
-      "description": "Перевернуть массив или строку (возвращает копию)",
+      "description": "Reverse an array or string (returns a copy)",
       "example": ":r = reverse >> [1, 2, 3];",
       "codegen": "__kz.reverse({0})",
       "returns": "any"
@@ -1283,7 +1283,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "array"
       ],
-      "description": "Убрать повторяющиеся элементы",
+      "description": "Remove duplicate elements",
       "example": ":u = unique >> [1, 1, 2, 3, 3];",
       "codegen": "__kz.unique({0})",
       "returns": "array"
@@ -1298,7 +1298,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "array",
         "index"
       ],
-      "description": "Удалить элемент по позиции (возвращает копию)",
+      "description": "Remove an element at a position (returns a copy)",
       "example": ":r = removeAt >> <items, 0>;",
       "codegen": "__kz.removeAt({rest})",
       "returns": "array"
@@ -1313,7 +1313,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "array",
         "value"
       ],
-      "description": "Сколько раз значение встречается в массиве",
+      "description": "How many times a value appears in an array",
       "example": ":n = count >> <[1, 2, 1], 1>;",
       "codegen": "__kz.count({rest})",
       "returns": "number"
@@ -1329,7 +1329,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "array"
       ],
-      "description": "Склеить вложенные массивы на один уровень",
+      "description": "Flatten nested arrays by one level",
       "example": ":f = flatten >> [[1, 2], [3]];",
       "codegen": "__kz.flatten({0})",
       "returns": "array"
@@ -1343,7 +1343,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "object"
       ],
-      "description": "Список ключей объекта",
+      "description": "List of an object's keys",
       "example": ":k = keys >> user;",
       "codegen": "Object.keys({0})",
       "returns": "array"
@@ -1357,7 +1357,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "object"
       ],
-      "description": "Список значений объекта",
+      "description": "List of an object's values",
       "example": ":v = values >> user;",
       "codegen": "Object.values({0})",
       "returns": "array"
@@ -1374,7 +1374,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "object",
         "key"
       ],
-      "description": "Есть ли такой ключ в объекте",
+      "description": "Check whether an object has a key",
       "example": "?hasKey >> <user, \"name\"> >> [ log >> user.name; ]",
       "codegen": "__kz.hasKey({rest})",
       "returns": "boolean"
@@ -1391,7 +1391,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "a",
         "b"
       ],
-      "description": "Склеить два объекта в новый",
+      "description": "Merge two objects into a new one",
       "example": ":all = merge >> <base, extra>;",
       "codegen": "Object.assign({}, {0}, {1})",
       "returns": "object"
@@ -1407,8 +1407,8 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "text"
       ],
-      "description": "Строка JSON → объект",
-      "example": ":user = jsonParse >> \"{\\\"name\\\":\\\"Аня\\\"}\";",
+      "description": "JSON string → object",
+      "example": ":user = jsonParse >> \"{\\\"name\\\":\\\"Anya\\\"}\";",
       "codegen": "JSON.parse({0})",
       "returns": "any"
     },
@@ -1423,7 +1423,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "value"
       ],
-      "description": "Объект → красивая строка JSON",
+      "description": "Object → pretty-printed JSON string",
       "example": ":text = jsonStringify >> user;",
       "codegen": "JSON.stringify({0}, null, 2)",
       "returns": "string"
@@ -1437,7 +1437,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "category": "time",
       "args": "none",
       "params": [],
-      "description": "Текущее время в миллисекундах",
+      "description": "Current time in milliseconds",
       "example": ":t = now;",
       "codegen": "Date.now()",
       "returns": "number"
@@ -1449,7 +1449,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "category": "time",
       "args": "none",
       "params": [],
-      "description": "Сегодняшняя дата в формате 2026-11-21",
+      "description": "Today's date in 2026-11-21 format",
       "example": "log >> today;",
       "codegen": "new Date().toISOString().slice(0, 10)",
       "returns": "string"
@@ -1467,7 +1467,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "value"
       ],
-      "description": "Дата в местном формате",
+      "description": "The date in local format",
       "example": ":d = date;",
       "codegen": "__kz.formatDate({rest})",
       "returns": "string"
@@ -1479,7 +1479,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "category": "time",
       "args": "none",
       "params": [],
-      "description": "Текущий год",
+      "description": "Current year",
       "example": "log >> year;",
       "codegen": "new Date().getFullYear()",
       "returns": "number"
@@ -1491,7 +1491,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "category": "time",
       "args": "none",
       "params": [],
-      "description": "Текущий месяц (1-12)",
+      "description": "Current month (1-12)",
       "example": "log >> month;",
       "codegen": "(new Date().getMonth() + 1)",
       "returns": "number"
@@ -1503,7 +1503,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "category": "time",
       "args": "none",
       "params": [],
-      "description": "Текущий день месяца",
+      "description": "Current day of the month",
       "example": "log >> day;",
       "codegen": "new Date().getDate()",
       "returns": "number"
@@ -1519,7 +1519,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "ms"
       ],
-      "description": "Подождать указанное число миллисекунд",
+      "description": "Wait for the given number of milliseconds",
       "example": "wait >> 1000;",
       "codegen": "await __kz.sleep({0})",
       "returns": "void"
@@ -1536,8 +1536,8 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "message"
       ],
-      "description": "Спросить у пользователя текст",
-      "example": ":name = prompt >> \"Как тебя зовут?\";",
+      "description": "Ask the user for text",
+      "example": ":name = prompt >> \"What is your name?\";",
       "codegen": "await __kz.prompt({0})",
       "returns": "string"
     },
@@ -1552,8 +1552,8 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "message"
       ],
-      "description": "Спросить да/нет",
-      "example": ":ok = confirm >> \"Продолжить?\";",
+      "description": "Ask a yes/no question",
+      "example": ":ok = confirm >> \"Continue?\";",
       "codegen": "await __kz.confirm({0})",
       "returns": "boolean"
     },
@@ -1568,7 +1568,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "path"
       ],
-      "description": "Прочитать текстовый файл (только Node.js)",
+      "description": "Read a text file (Node.js only)",
       "example": ":text = readFile >> \"data.txt\";",
       "codegen": "await __kz.readFile({0})",
       "returns": "string"
@@ -1585,8 +1585,8 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "path",
         "text"
       ],
-      "description": "Записать текст в файл, перезаписав его (только Node.js)",
-      "example": "writeFile >> <\"out.txt\", \"привет\">;",
+      "description": "Write text to a file, overwriting it (Node.js only)",
+      "example": "writeFile >> <\"out.txt\", \"hello\">;",
       "codegen": "await __kz.writeFile({rest})",
       "returns": "void"
     },
@@ -1602,8 +1602,8 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "path",
         "text"
       ],
-      "description": "Дописать текст в конец файла (только Node.js)",
-      "example": "appendFile >> <\"log.txt\", \"ещё строка\">;",
+      "description": "Append text to the end of a file (Node.js only)",
+      "example": "appendFile >> <\"log.txt\", \"another line\">;",
       "codegen": "await __kz.appendFile({rest})",
       "returns": "void"
     },
@@ -1618,7 +1618,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "path"
       ],
-      "description": "Существует ли файл или папка (только Node.js)",
+      "description": "Check whether a file or folder exists (Node.js only)",
       "example": "?exists >> \"data.txt\" >> [ log >> readFile >> \"data.txt\"; ]",
       "codegen": "await __kz.exists({0})",
       "returns": "boolean"
@@ -1634,7 +1634,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "path"
       ],
-      "description": "Список файлов в папке (только Node.js)",
+      "description": "List files in a folder (Node.js only)",
       "example": "log >> listDir >> \".\";",
       "codegen": "await __kz.listDir({0})",
       "returns": "array"
@@ -1650,7 +1650,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "path"
       ],
-      "description": "Удалить файл (только Node.js, осторожно!)",
+      "description": "Delete a file (Node.js only, use with care!)",
       "example": "removeFile >> \"temp.txt\";",
       "codegen": "await __kz.removeFile({0})",
       "returns": "void"
@@ -1666,7 +1666,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "url"
       ],
-      "description": "GET-запрос, вернуть текст ответа",
+      "description": "Make a GET request and return the response text",
       "example": ":html = httpGet >> \"https://example.com\";",
       "codegen": "await __kz.httpGet({0})",
       "returns": "string"
@@ -1682,7 +1682,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "url"
       ],
-      "description": "GET-запрос, вернуть разобранный JSON",
+      "description": "Make a GET request and return the parsed JSON",
       "example": ":data = httpJson >> \"https://api.github.com\";",
       "codegen": "await __kz.httpJson({0})",
       "returns": "any"
@@ -1699,7 +1699,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "url",
         "body"
       ],
-      "description": "POST-запрос с телом, вернуть текст ответа",
+      "description": "Make a POST request with a body and return the response text",
       "example": ":res = httpPost >> <url, jsonStringify >> payload>;",
       "codegen": "await __kz.httpPost({rest})",
       "returns": "string"
@@ -1713,7 +1713,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "selector"
       ],
-      "description": "Найти элемент по CSS-селектору (браузер)",
+      "description": "Find an element by CSS selector (browser)",
       "example": ":title = domGet >> \"h1\";",
       "codegen": "__kz.domGet({0})",
       "returns": "element"
@@ -1730,8 +1730,8 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "selector",
         "text"
       ],
-      "description": "Поставить текст элемента (браузер)",
-      "example": "domText >> <\"h1\", \"Привет!\">;",
+      "description": "Set an element's text (browser)",
+      "example": "domText >> <\"h1\", \"Hello!\">;",
       "codegen": "__kz.domText({rest})",
       "returns": "void"
     },
@@ -1747,8 +1747,8 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "selector",
         "html"
       ],
-      "description": "Поставить HTML внутрь элемента (браузер)",
-      "example": "domHtml >> <\"#app\", \"<b>Привет</b>\">;",
+      "description": "Set the HTML inside an element (browser)",
+      "example": "domHtml >> <\"#app\", \"<b>Hello</b>\">;",
       "codegen": "__kz.domHtml({rest})",
       "returns": "void"
     },
@@ -1765,7 +1765,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "property",
         "value"
       ],
-      "description": "Изменить CSS-свойство элемента (браузер)",
+      "description": "Change a CSS property of an element (browser)",
       "example": "domStyle >> <\"h1\", \"color\", \"tomato\">;",
       "codegen": "__kz.domStyle({rest})",
       "returns": "void"
@@ -1783,7 +1783,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "event",
         "handler"
       ],
-      "description": "Подписаться на событие элемента (браузер)",
+      "description": "Subscribe to an element's event (browser)",
       "example": "domOn >> <\"#btn\", \"click\", onClick>;",
       "codegen": "__kz.domOn({rest})",
       "returns": "void"
@@ -1800,8 +1800,8 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "selector",
         "html"
       ],
-      "description": "Добавить HTML в конец элемента (браузер)",
-      "example": "domAdd >> <\"#list\", \"<li>новый</li>\">;",
+      "description": "Append HTML to the end of an element (browser)",
+      "example": "domAdd >> <\"#list\", \"<li>new</li>\">;",
       "codegen": "__kz.domAdd({rest})",
       "returns": "void"
     },
@@ -1817,7 +1817,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "selector",
         "value"
       ],
-      "description": "Прочитать или записать value поля ввода (браузер)",
+      "description": "Read or write an input field's value (browser)",
       "example": ":text = domValue >> <\"#name\", null>;",
       "codegen": "__kz.domValue({rest})",
       "returns": "any"
@@ -1833,8 +1833,8 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "message"
       ],
-      "description": "Создать объект ошибки",
-      "example": ":e = error >> \"сообщение\";",
+      "description": "Create an error object",
+      "example": ":e = error >> \"message\";",
       "codegen": "new Error({0})",
       "returns": "error"
     },
@@ -1852,8 +1852,8 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "condition",
         "message"
       ],
-      "description": "Упасть с ошибкой, если условие ложно",
-      "example": "assert >> <age >= 18, \"нужно 18+\">;",
+      "description": "Throw an error if a condition is false",
+      "example": "assert >> <age >= 18, \"must be 18+\">;",
       "codegen": "__kz.assert({rest})",
       "returns": "void"
     },
@@ -1866,7 +1866,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "category": "utils",
       "args": "none",
       "params": [],
-      "description": "Случайный уникальный идентификатор",
+      "description": "A random unique identifier",
       "example": ":id = uuid;",
       "codegen": "__kz.uuid()",
       "returns": "string"
@@ -1883,7 +1883,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "value"
       ],
-      "description": "Глубокая копия массива или объекта",
+      "description": "Deep-copy an array or object",
       "example": ":copy = clone >> items;",
       "codegen": "__kz.clone({0})",
       "returns": "any"
@@ -1899,7 +1899,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "name"
       ],
-      "description": "Прочитать переменную окружения (Node.js)",
+      "description": "Read an environment variable (Node.js)",
       "example": ":key = env >> \"KUZA_API_KEY\";",
       "codegen": "__kz.env({0})",
       "returns": "string"
@@ -1913,7 +1913,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "category": "utils",
       "args": "none",
       "params": [],
-      "description": "Аргументы командной строки",
+      "description": "Command-line arguments",
       "example": "log >> args;",
       "codegen": "__kz.argv()",
       "returns": "array"
@@ -1930,7 +1930,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "rows"
       ],
-      "description": "Превратить массив объектов в таблицу",
+      "description": "Turn an array of objects into a table",
       "example": ":users = tableFrom >> data;",
       "codegen": "__kz.tableFrom({0})",
       "returns": "array"
@@ -1947,7 +1947,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "table",
         "path"
       ],
-      "description": "Сохранить таблицу в JSON-файл (только Node.js)",
+      "description": "Save a table to a JSON file (Node.js only)",
       "example": "tableSave >> <users, \"users.json\">;",
       "codegen": "await __kz.tableSave({0}, {1})",
       "returns": "number"
@@ -1963,7 +1963,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "path"
       ],
-      "description": "Загрузить таблицу из JSON-файла (только Node.js)",
+      "description": "Load a table from a JSON file (Node.js only)",
       "example": ":users = tableLoad >> \"users.json\";",
       "codegen": "await __kz.tableLoad({0})",
       "returns": "array"
@@ -1977,8 +1977,8 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "title"
       ],
-      "description": "Начать страницу: сбросить содержимое и задать заголовок вкладки",
-      "example": "page >> \"Мой сайт\";",
+      "description": "Start a page: reset the content and set the tab title",
+      "example": "page >> \"My site\";",
       "codegen": "__kz.sitePage({0})",
       "returns": "void"
     },
@@ -1994,8 +1994,8 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "text",
         "className"
       ],
-      "description": "Крупный заголовок страницы",
-      "example": "heading >> \"Привет!\";",
+      "description": "A large page heading",
+      "example": "heading >> \"Hello!\";",
       "codegen": "__kz.siteHeading({rest})",
       "returns": "void"
     },
@@ -2011,8 +2011,8 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "text",
         "className"
       ],
-      "description": "Абзац текста",
-      "example": "para >> \"Мой первый сайт на Kuza.\";",
+      "description": "A paragraph of text",
+      "example": "para >> \"My first site with Kuza.\";",
       "codegen": "__kz.sitePara({rest})",
       "returns": "void"
     },
@@ -2029,8 +2029,8 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "handler",
         "className"
       ],
-      "description": "Кнопка; второй аргумент — обработчик, третий — Tailwind class list",
-      "example": "button<\"Нажми\", onClick>;",
+      "description": "A button; the second argument is a handler, the third is a Tailwind class list",
+      "example": "button<\"Click me\", onClick>;",
       "codegen": "__kz.siteButton({rest})",
       "returns": "void"
     },
@@ -2046,8 +2046,8 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "placeholder",
         "name"
       ],
-      "description": "Поле ввода; имя нужно, чтобы прочитать значение командой fieldValue",
-      "example": "field<\"Твоё имя\", \"name\">;",
+      "description": "An input field; the name is needed to read its value with fieldValue",
+      "example": "field<\"Your name\", \"name\">;",
       "codegen": "__kz.siteField({rest})",
       "returns": "void"
     },
@@ -2060,7 +2060,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "name"
       ],
-      "description": "Прочитать то, что ввёл пользователь в поле с таким именем",
+      "description": "Read what the user entered into the field with this name",
       "example": "log >> fieldValue >> \"name\";",
       "codegen": "__kz.siteValue({0})",
       "returns": "string"
@@ -2074,8 +2074,8 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "items"
       ],
-      "description": "Список: каждый элемент массива станет пунктом",
-      "example": "list >> [\"Первый\", \"Второй\"];",
+      "description": "A list: each array element becomes an item",
+      "example": "list >> [\"First\", \"Second\"];",
       "codegen": "__kz.siteList({0})",
       "returns": "void"
     },
@@ -2092,8 +2092,8 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "href",
         "className"
       ],
-      "description": "Ссылка; третий аргумент — Tailwind class list",
-      "example": "link<\"Документация\", \"https://example.com\">;",
+      "description": "A link; the third argument is a Tailwind class list",
+      "example": "link<\"Documentation\", \"https://example.com\">;",
       "codegen": "__kz.siteLink({rest})",
       "returns": "void"
     },
@@ -2109,8 +2109,8 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "src",
         "alt"
       ],
-      "description": "Картинка по адресу",
-      "example": "image<\"./logo.png\", \"Логотип\">;",
+      "description": "An image from a URL",
+      "example": "image<\"./logo.png\", \"Logo\">;",
       "codegen": "__kz.siteImage({rest})",
       "returns": "void"
     },
@@ -2121,7 +2121,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "category": "site",
       "args": "none",
       "params": [],
-      "description": "Нарисовать то, что собрано командами страницы (браузер)",
+      "description": "Render everything built by the page commands (browser)",
       "example": "render;",
       "codegen": "__kz.siteRender()",
       "returns": "void"
@@ -2132,15 +2132,15 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "aliases": [],
       "category": "site",
       "args": "block",
+      "min": 0,
+      "max": 1,
       "params": [
         "className"
       ],
-      "description": "Контейнер body; в <> можно передать Tailwind-классы",
-      "example": "body<\"flex gap-4\"> >> [ para >> \"Текст\"; ];",
+      "description": "A body container; pass Tailwind classes in <>",
+      "example": "body<\"flex gap-4\"> >> [ para >> \"Text\"; ];",
       "codegen": "__kz.uiOpen(\"body\", {rest})",
-      "returns": "void",
-      "min": 0,
-      "max": 1
+      "returns": "void"
     },
     {
       "id": "box",
@@ -2148,15 +2148,15 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "aliases": [],
       "category": "site",
       "args": "block",
+      "min": 0,
+      "max": 1,
       "params": [
         "className"
       ],
-      "description": "Контейнер box; в <> можно передать Tailwind-классы",
-      "example": "box<\"flex gap-4\"> >> [ para >> \"Текст\"; ];",
+      "description": "A box container; pass Tailwind classes in <>",
+      "example": "box<\"flex gap-4\"> >> [ para >> \"Text\"; ];",
       "codegen": "__kz.uiOpen(\"box\", {rest})",
-      "returns": "void",
-      "min": 0,
-      "max": 1
+      "returns": "void"
     },
     {
       "id": "row",
@@ -2164,15 +2164,15 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "aliases": [],
       "category": "site",
       "args": "block",
+      "min": 0,
+      "max": 1,
       "params": [
         "className"
       ],
-      "description": "Контейнер row; в <> можно передать Tailwind-классы",
-      "example": "row<\"flex gap-4\"> >> [ para >> \"Текст\"; ];",
+      "description": "A row container; pass Tailwind classes in <>",
+      "example": "row<\"flex gap-4\"> >> [ para >> \"Text\"; ];",
       "codegen": "__kz.uiOpen(\"row\", {rest})",
-      "returns": "void",
-      "min": 0,
-      "max": 1
+      "returns": "void"
     },
     {
       "id": "column",
@@ -2182,15 +2182,15 @@ export const COMMANDS_DATA: CommandsDataShape = {
       ],
       "category": "site",
       "args": "block",
+      "min": 0,
+      "max": 1,
       "params": [
         "className"
       ],
-      "description": "Контейнер column; в <> можно передать Tailwind-классы",
-      "example": "column<\"flex gap-4\"> >> [ para >> \"Текст\"; ];",
+      "description": "A column container; pass Tailwind classes in <>",
+      "example": "column<\"flex gap-4\"> >> [ para >> \"Text\"; ];",
       "codegen": "__kz.uiOpen(\"column\", {rest})",
-      "returns": "void",
-      "min": 0,
-      "max": 1
+      "returns": "void"
     },
     {
       "id": "card",
@@ -2198,15 +2198,15 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "aliases": [],
       "category": "site",
       "args": "block",
+      "min": 0,
+      "max": 1,
       "params": [
         "className"
       ],
-      "description": "Контейнер card; в <> можно передать Tailwind-классы",
-      "example": "card<\"flex gap-4\"> >> [ para >> \"Текст\"; ];",
+      "description": "A card container; pass Tailwind classes in <>",
+      "example": "card<\"flex gap-4\"> >> [ para >> \"Text\"; ];",
       "codegen": "__kz.uiOpen(\"card\", {rest})",
-      "returns": "void",
-      "min": 0,
-      "max": 1
+      "returns": "void"
     },
     {
       "id": "section",
@@ -2214,15 +2214,15 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "aliases": [],
       "category": "site",
       "args": "block",
+      "min": 0,
+      "max": 1,
       "params": [
         "className"
       ],
-      "description": "Контейнер section; в <> можно передать Tailwind-классы",
-      "example": "section<\"flex gap-4\"> >> [ para >> \"Текст\"; ];",
+      "description": "A section container; pass Tailwind classes in <>",
+      "example": "section<\"flex gap-4\"> >> [ para >> \"Text\"; ];",
       "codegen": "__kz.uiOpen(\"section\", {rest})",
-      "returns": "void",
-      "min": 0,
-      "max": 1
+      "returns": "void"
     },
     {
       "id": "nav",
@@ -2230,15 +2230,15 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "aliases": [],
       "category": "site",
       "args": "block",
+      "min": 0,
+      "max": 1,
       "params": [
         "className"
       ],
-      "description": "Контейнер nav; в <> можно передать Tailwind-классы",
-      "example": "nav<\"flex gap-4\"> >> [ para >> \"Текст\"; ];",
+      "description": "A nav container; pass Tailwind classes in <>",
+      "example": "nav<\"flex gap-4\"> >> [ para >> \"Text\"; ];",
       "codegen": "__kz.uiOpen(\"nav\", {rest})",
-      "returns": "void",
-      "min": 0,
-      "max": 1
+      "returns": "void"
     },
     {
       "id": "storeGet",
@@ -2254,8 +2254,8 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "key",
         "fallback"
       ],
-      "description": "Прочитать значение из localStorage (JSON), при отсутствии вернуть fallback",
-      "example": ":name = storeGet >> <\"name\", \"мир\">;",
+      "description": "Read a value from localStorage (JSON), returning the fallback if it is missing",
+      "example": ":name = storeGet >> <\"name\", \"world\">;",
       "codegen": "__kz.storageGet({rest})",
       "returns": "any"
     },
@@ -2273,7 +2273,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "key",
         "value"
       ],
-      "description": "Сохранить значение в localStorage и вернуть его",
+      "description": "Save a value to localStorage and return it",
       "example": "storeSet >> <\"name\", \"Kuza\">;",
       "codegen": "__kz.storageSet({rest})",
       "returns": "any"
@@ -2287,7 +2287,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "key"
       ],
-      "description": "Удалить значение из localStorage",
+      "description": "Remove a value from localStorage",
       "example": "storeRemove >> \"name\";",
       "codegen": "__kz.storageRemove({0})",
       "returns": "void"
@@ -2299,7 +2299,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "category": "storage",
       "args": "none",
       "params": [],
-      "description": "Очистить localStorage текущего сайта",
+      "description": "Clear localStorage for the current site",
       "example": "storeClear;",
       "codegen": "__kz.storageClear()",
       "returns": "void"
@@ -2317,7 +2317,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "path",
         "handler"
       ],
-      "description": "Зарегистрировать HTTP-маршрут; путь поддерживает параметры /users/:id",
+      "description": "Register an HTTP route; paths support parameters like /users/:id",
       "example": "route >> <\"GET\", \"/users/:id\", showUser>;",
       "codegen": "__kz.serverRoute({0}, {1}, {2})",
       "returns": "void"
@@ -2335,7 +2335,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "status",
         "headers"
       ],
-      "description": "Ответить на текущий запрос; объект автоматически превращается в JSON",
+      "description": "Respond to the current request; objects are automatically converted to JSON",
       "example": "respond >> <{ ok: true }, 200>;",
       "codegen": "__kz.serverRespond({rest})",
       "returns": "any"
@@ -2349,7 +2349,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "name"
       ],
-      "description": "Параметр пути из маршрута /users/:id",
+      "description": "A path parameter from a route like /users/:id",
       "example": ":id = param >> \"id\";",
       "codegen": "__kz.serverParam({0})",
       "returns": "string"
@@ -2365,7 +2365,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "name"
       ],
-      "description": "Параметр строки запроса ?name=value",
+      "description": "A query-string parameter like ?name=value",
       "example": ":q = query >> \"q\";",
       "codegen": "__kz.serverQuery({0})",
       "returns": "string"
@@ -2379,7 +2379,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "category": "server",
       "args": "none",
       "params": [],
-      "description": "Тело текущего запроса: JSON-объект или строка",
+      "description": "The current request body: a JSON object or a string",
       "example": ":data = requestBody;",
       "codegen": "__kz.serverBody()",
       "returns": "any"
@@ -2390,13 +2390,13 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "aliases": [],
       "category": "site",
       "args": "block",
+      "min": 0,
+      "max": 1,
       "params": [
         "className"
       ],
-      "min": 0,
-      "max": 1,
-      "description": "Шапка страницы; в <> можно передать Tailwind-классы",
-      "example": "header >> [ para >> \"Текст\"; ];",
+      "description": "A header of the current request",
+      "example": ":agent = header >> \"user-agent\";",
       "codegen": "__kz.uiOpen(\"header\", {rest})",
       "returns": "void"
     },
@@ -2407,7 +2407,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "category": "server",
       "args": "none",
       "params": [],
-      "description": "HTTP-метод текущего запроса",
+      "description": "The HTTP method of the current request",
       "example": ":m = method;",
       "codegen": "__kz.serverMethod()",
       "returns": "string"
@@ -2419,7 +2419,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "category": "server",
       "args": "none",
       "params": [],
-      "description": "Путь текущего запроса",
+      "description": "The path of the current request",
       "example": ":p = serverPath;",
       "codegen": "__kz.serverPath()",
       "returns": "string"
@@ -2433,7 +2433,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "port"
       ],
-      "description": "Запустить HTTP-сервер (только Node.js); используется kuza serve",
+      "description": "Start an HTTP server (Node.js only); used with kuza serve",
       "example": "listen >> 3000;",
       "codegen": "__kz.serverListen({0})",
       "returns": "server"
@@ -2449,7 +2449,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "array"
       ],
-      "description": "Последний элемент массива",
+      "description": "The last element of an array",
       "example": ":x = last >> [1, 2, 3];",
       "codegen": "({0} || [])[{0}.length - 1]",
       "returns": "any"
@@ -2468,7 +2468,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "array",
         "n"
       ],
-      "description": "Первые n элементов (копия)",
+      "description": "The first n elements (returns a copy)",
       "example": ":top3 = take >> <items, 3>;",
       "codegen": "({0} || []).slice(0, {1})",
       "returns": "array"
@@ -2487,7 +2487,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "array",
         "n"
       ],
-      "description": "Массив без первых n элементов (копия)",
+      "description": "A copy of the array without the first n elements",
       "example": ":rest = drop >> <items, 2>;",
       "codegen": "({0} || []).slice({1})",
       "returns": "array"
@@ -2506,7 +2506,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "array",
         "size"
       ],
-      "description": "Разбить массив на группы по size элементов",
+      "description": "Split an array into groups of `size` elements",
       "example": ":pages = chunk >> <items, 10>;",
       "codegen": "({0} || []).reduce((acc, item, i) => (i % {1} === 0 ? acc.push([item]) : acc[acc.length - 1].push(item), acc), [])",
       "returns": "array"
@@ -2525,7 +2525,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "array",
         "getter"
       ],
-      "description": "Сумма значений, которые возвращает функция",
+      "description": "Sum the values returned by a function for each element",
       "example": ":total = sumOf >> <items, (x) -> x.price>;",
       "codegen": "({0} || []).reduce((total, item) => total + Number(({1})(item) || 0), 0)",
       "returns": "number"
@@ -2545,7 +2545,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "accumulator",
         "initial"
       ],
-      "description": "Свернуть массив в одно значение: (acc, item) -> acc",
+      "description": "Reduce an array to one value with (acc, item) -> acc",
       "example": ":total = reduce >> <items, (acc, x) -> acc + x, 0>;",
       "codegen": "__kz.reduce({rest})",
       "returns": "any"
@@ -2562,7 +2562,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "array",
         "change"
       ],
-      "description": "Преобразовать каждый элемент и слить результаты в один массив",
+      "description": "Map each element and flatten the results into one array",
       "example": ":tags = flatMap >> <posts, (p) -> p.tags>;",
       "codegen": "__kz.flatMap({0}, {1})",
       "returns": "array"
@@ -2579,7 +2579,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "array",
         "check"
       ],
-      "description": "Разделить массив на [подходящие, остальные]",
+      "description": "Split an array into [matching, rest]",
       "example": ":groups = partition >> <users, (u) -> u.active>;",
       "codegen": "__kz.partition({0}, {1})",
       "returns": "array"
@@ -2596,7 +2596,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "left",
         "right"
       ],
-      "description": "Объединить два массива в пары по индексу",
+      "description": "Combine two arrays into pairs by index",
       "example": ":pairs = zip >> <names, ages>;",
       "codegen": "__kz.zip({0}, {1})",
       "returns": "array"
@@ -2613,7 +2613,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "array",
         "key"
       ],
-      "description": "Убрать дубликаты по результату функции",
+      "description": "Remove duplicates using the value returned by a function",
       "example": ":once = uniqueBy >> <users, (u) -> u.email>;",
       "codegen": "__kz.uniqueBy({0}, {1})",
       "returns": "array"
@@ -2630,7 +2630,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "left",
         "right"
       ],
-      "description": "Объединение двух массивов без дубликатов",
+      "description": "Union of two arrays without duplicates",
       "example": ":all = union >> <a, b>;",
       "codegen": "__kz.union({0}, {1})",
       "returns": "array"
@@ -2647,7 +2647,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "left",
         "right"
       ],
-      "description": "Пересечение двух массивов",
+      "description": "Elements present in both arrays",
       "example": ":both = intersect >> <a, b>;",
       "codegen": "__kz.intersect({0}, {1})",
       "returns": "array"
@@ -2664,7 +2664,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "left",
         "right"
       ],
-      "description": "Элементы первого массива, которых нет во втором",
+      "description": "Elements in the first array that are not in the second",
       "example": ":onlyA = difference >> <a, b>;",
       "codegen": "__kz.difference({0}, {1})",
       "returns": "array"
@@ -2683,7 +2683,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "table",
         "check"
       ],
-      "description": "Строки таблицы, подходящие под условие",
+      "description": "Table rows that satisfy a condition",
       "example": ":adults = whereRows >> <users, (row) -> row.age >= 18>;",
       "codegen": "({0} || []).filter({1})",
       "returns": "array"
@@ -2703,7 +2703,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "key",
         "direction"
       ],
-      "description": "Отсортировать строки по колонке (direction: \"asc\" или \"desc\")",
+      "description": "Sort rows by a column (direction: \"asc\" or \"desc\")",
       "example": ":sorted = orderBy >> <users, \"age\", \"desc\">;",
       "codegen": "[...({0} || [])].sort((a, b) => ((a, b) => (a === b ? 0 : a > b ? 1 : -1))(a[{1}], b[{1}]) * ({2} === \"desc\" ? -1 : 1))",
       "returns": "array"
@@ -2722,7 +2722,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "table",
         "key"
       ],
-      "description": "Сгруппировать строки по значению колонки",
+      "description": "Group rows by the value of a column",
       "example": ":byCity = groupBy >> <users, \"city\">;",
       "codegen": "({0} || []).reduce((groups, row) => (groups[row[{1}]] = groups[row[{1}]] || [], groups[row[{1}]].push(row), groups), {})",
       "returns": "object"
@@ -2741,7 +2741,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "table",
         "key"
       ],
-      "description": "Массив значений одной колонки",
+      "description": "An array of values from one column",
       "example": ":names = pluck >> <users, \"name\">;",
       "codegen": "({0} || []).map((row) => row[{1}])",
       "returns": "array"
@@ -2760,7 +2760,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "table",
         "key"
       ],
-      "description": "Сумма числовой колонки",
+      "description": "Sum of a numeric column",
       "example": ":revenue = sumBy >> <orders, \"amount\">;",
       "codegen": "({0} || []).reduce((total, row) => total + Number(row[{1}] || 0), 0)",
       "returns": "number"
@@ -2779,7 +2779,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "table",
         "key"
       ],
-      "description": "Среднее значение числовой колонки",
+      "description": "Average of a numeric column",
       "example": ":average = avgBy >> <orders, \"amount\">;",
       "codegen": "({0} || []).length ? ({0}).reduce((total, row) => total + Number(row[{1}] || 0), 0) / ({0}).length : 0",
       "returns": "number"
@@ -2798,7 +2798,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "table",
         "key"
       ],
-      "description": "Сколько раз встречается каждое значение колонки",
+      "description": "Count how often each value appears in a column",
       "example": ":stats = countBy >> <users, \"city\">;",
       "codegen": "({0} || []).reduce((counts, row) => (counts[row[{1}]] = (counts[row[{1}]] || 0) + 1, counts), {})",
       "returns": "object"
@@ -2817,7 +2817,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "table",
         "key"
       ],
-      "description": "Сделать объект вида {значение колонки: строка} для быстрого поиска",
+      "description": "Build a { columnValue: row } object for fast lookup",
       "example": ":byId = indexBy >> <users, \"id\">;",
       "codegen": "({0} || []).reduce((index, row) => (index[row[{1}]] = row, index), {})",
       "returns": "object"
@@ -2837,7 +2837,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "check",
         "change"
       ],
-      "description": "Новая таблица: у подходящих строк колонки заменяются на результат change",
+      "description": "Return a new table where matching rows have the columns from `change` applied",
       "example": ":updated = updateRows >> <users, (row) -> row.age >= 18, (row) -> {active: true}>;",
       "codegen": "({0} || []).map((row) => (({1})(row) ? Object.assign({}, row, ({2})(row)) : row))",
       "returns": "array"
@@ -2857,8 +2857,8 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "table",
         "keys"
       ],
-      "description": "Оставить в каждой строке только указанные колонки",
-      "example": ":brief = pick >> <users, [\"id\", \"name\"]>;",
+      "description": "Keep only the listed columns in each row",
+      "example": ":brief = columns >> <users, [\"id\", \"name\"]>;",
       "codegen": "({0} || []).map((row) => Object.fromEntries(({1} || []).map((key) => [key, row[key]])))",
       "returns": "array"
     },
@@ -2873,7 +2873,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "table"
       ],
-      "description": "Количество строк таблицы",
+      "description": "Number of rows in a table",
       "example": ":n = rowCount >> users;",
       "codegen": "__kz.rowCount({0})",
       "returns": "number"
@@ -2887,7 +2887,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "table"
       ],
-      "description": "Первая строка таблицы или null",
+      "description": "The first row of a table, or null",
       "example": ":user = firstRow >> users;",
       "codegen": "__kz.firstRow({0})",
       "returns": "object"
@@ -2901,7 +2901,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "table"
       ],
-      "description": "Последняя строка таблицы или null",
+      "description": "The last row of a table, or null",
       "example": ":user = lastRow >> users;",
       "codegen": "__kz.lastRow({0})",
       "returns": "object"
@@ -2918,7 +2918,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "table",
         "count"
       ],
-      "description": "Первые n строк таблицы",
+      "description": "The first n rows of a table",
       "example": ":top = takeRows >> <users, 10>;",
       "codegen": "__kz.takeRows({0}, {1})",
       "returns": "array"
@@ -2935,7 +2935,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "table",
         "count"
       ],
-      "description": "Строки таблицы без первых n",
+      "description": "Table rows without the first n rows",
       "example": ":rest = dropRows >> <users, 10>;",
       "codegen": "__kz.dropRows({0}, {1})",
       "returns": "array"
@@ -2952,7 +2952,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "table",
         "key"
       ],
-      "description": "Уникальные строки по колонке или функции",
+      "description": "Unique rows by a column name or function",
       "example": ":once = distinctRows >> <users, (u) -> u.email>;",
       "codegen": "__kz.distinctRows({0}, {1})",
       "returns": "array"
@@ -2970,7 +2970,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "key",
         "direction"
       ],
-      "description": "Отсортировать таблицу по колонке, вернуть новую таблицу",
+      "description": "Sort a table by a column and return a new table",
       "example": ":sorted = sortRowsBy >> <users, \"age\", \"desc\">;",
       "codegen": "__kz.sortRowsBy({rest})",
       "returns": "array"
@@ -2987,7 +2987,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "left",
         "right"
       ],
-      "description": "Объединить строки двух таблиц, сохранив все колонки",
+      "description": "Merge the rows of two tables, keeping every column",
       "example": ":all = mergeTables >> <admins, users>;",
       "codegen": "__kz.mergeTables({0}, {1})",
       "returns": "array"
@@ -3004,7 +3004,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "rows",
         "columns"
       ],
-      "description": "Создать таблицу из массива объектов (колонки можно задать явно)",
+      "description": "Create a table from an array of objects (columns can be specified explicitly)",
       "example": ":users = tableFromRows >> <data, [\"id\", \"name\"]>;",
       "codegen": "__kz.tableFromRows({rest})",
       "returns": "array"
@@ -3020,7 +3020,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "name"
       ],
-      "description": "Заголовок текущего HTTP-запроса",
+      "description": "A header from the current HTTP request",
       "example": ":auth = requestHeader >> \"authorization\";",
       "codegen": "__kz.serverHeader({0})",
       "returns": "string"
@@ -3034,7 +3034,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "origin"
       ],
-      "description": "Задать Access-Control-Allow-Origin для всех ответов сервера",
+      "description": "Set Access-Control-Allow-Origin for every server response",
       "example": "cors >> \"https://example.com\";",
       "codegen": "__kz.serverCors({0})",
       "returns": "string"
@@ -3053,7 +3053,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "name",
         "detail"
       ],
-      "description": "Отправить CustomEvent в браузере — слушают React/Vue/любой хост",
+      "description": "Dispatch a CustomEvent in the browser — listen from React, Vue or any host",
       "example": "emit >> <\"kuza:count\", { value: 5 }>;",
       "codegen": "__kz.emitEvent({rest})",
       "returns": "any"
@@ -3070,7 +3070,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "name",
         "handler"
       ],
-      "description": "Подписаться на событие хоста или другой части приложения",
+      "description": "Subscribe to a host event or another part of the application",
       "example": "onEvent >> <\"kuza:count\", (data) -> log >> data>;",
       "codegen": "__kz.onEvent({0}, {1})",
       "returns": "function"
@@ -3086,7 +3086,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
         "name",
         "args"
       ],
-      "description": "Вызвать функцию, которую хост (React/Vue/Node) положил в globalThis",
+      "description": "Call a function the host (React/Vue/Node) placed on globalThis",
       "example": ":result = hostCall >> <\"onLogin\", { id: 1 }>;",
       "codegen": "__kz.callHost({rest})",
       "returns": "any"
@@ -3100,7 +3100,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "name"
       ],
-      "description": "Прочитать значение из globalThis хоста",
+      "description": "Read a value from the host's globalThis",
       "example": ":token = hostValue >> \"__INITIAL_STATE__\";",
       "codegen": "__kz.hostValue({0})",
       "returns": "any"
@@ -3111,13 +3111,13 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "aliases": [],
       "category": "site",
       "args": "block",
+      "min": 0,
+      "max": 1,
       "params": [
         "className"
       ],
-      "min": 0,
-      "max": 1,
-      "description": "Подвал страницы; в <> можно передать Tailwind-классы",
-      "example": "footer >> [ para >> \"Текст\"; ];",
+      "description": "Page footer; Tailwind classes can be passed in <>",
+      "example": "footer >> [ para >> \"Footer text\"; ];",
       "codegen": "__kz.uiOpen(\"footer\", {rest})",
       "returns": "void"
     },
@@ -3127,13 +3127,13 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "aliases": [],
       "category": "site",
       "args": "block",
+      "min": 0,
+      "max": 1,
       "params": [
         "className"
       ],
-      "min": 0,
-      "max": 1,
-      "description": "Главная область страницы; в <> можно передать Tailwind-классы",
-      "example": "main >> [ para >> \"Текст\"; ];",
+      "description": "Main content area of the page; Tailwind classes can be passed in <>",
+      "example": "main >> [ para >> \"Main content\"; ];",
       "codegen": "__kz.uiOpen(\"main\", {rest})",
       "returns": "void"
     },
@@ -3143,13 +3143,13 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "aliases": [],
       "category": "site",
       "args": "block",
+      "min": 0,
+      "max": 1,
       "params": [
         "className"
       ],
-      "min": 0,
-      "max": 1,
-      "description": "Статья: текст с заголовками; в <> можно передать Tailwind-классы",
-      "example": "article >> [ para >> \"Текст\"; ];",
+      "description": "Article with headings and text; Tailwind classes can be passed in <>",
+      "example": "article >> [ para >> \"Article text\"; ];",
       "codegen": "__kz.uiOpen(\"article\", {rest})",
       "returns": "void"
     },
@@ -3159,13 +3159,13 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "aliases": [],
       "category": "site",
       "args": "block",
+      "min": 0,
+      "max": 1,
       "params": [
         "className"
       ],
-      "min": 0,
-      "max": 1,
-      "description": "Боковая колонка; в <> можно передать Tailwind-классы",
-      "example": "aside >> [ para >> \"Текст\"; ];",
+      "description": "Sidebar column; Tailwind classes can be passed in <>",
+      "example": "aside >> [ para >> \"Sidebar text\"; ];",
       "codegen": "__kz.uiOpen(\"aside\", {rest})",
       "returns": "void"
     },
@@ -3175,13 +3175,13 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "aliases": [],
       "category": "site",
       "args": "block",
+      "min": 0,
+      "max": 1,
       "params": [
         "className"
       ],
-      "min": 0,
-      "max": 1,
-      "description": "Сетка: карточки сами разложатся по ширине; в <> можно передать Tailwind-классы",
-      "example": "grid >> [ para >> \"Текст\"; ];",
+      "description": "Grid layout that arranges cards automatically; Tailwind classes can be passed in <>",
+      "example": "grid >> [ para >> \"Grid item\"; ];",
       "codegen": "__kz.uiOpen(\"grid\", {rest})",
       "returns": "void"
     },
@@ -3191,13 +3191,13 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "aliases": [],
       "category": "site",
       "args": "block",
+      "min": 0,
+      "max": 1,
       "params": [
         "className"
       ],
-      "min": 0,
-      "max": 1,
-      "description": "Крупный первый экран страницы; в <> можно передать Tailwind-классы",
-      "example": "hero >> [ para >> \"Текст\"; ];",
+      "description": "Large hero section at the top of a page; Tailwind classes can be passed in <>",
+      "example": "hero >> [ para >> \"Hero text\"; ];",
       "codegen": "__kz.uiOpen(\"hero\", {rest})",
       "returns": "void"
     },
@@ -3207,13 +3207,13 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "aliases": [],
       "category": "site",
       "args": "block",
+      "min": 0,
+      "max": 1,
       "params": [
         "className"
       ],
-      "min": 0,
-      "max": 1,
-      "description": "Форма: поля и кнопка отправки; в <> можно передать Tailwind-классы",
-      "example": "form >> [ para >> \"Текст\"; ];",
+      "description": "Form with fields and a submit button; Tailwind classes can be passed in <>",
+      "example": "form >> [ para >> \"Form fields\"; ];",
       "codegen": "__kz.uiOpen(\"form\", {rest})",
       "returns": "void"
     },
@@ -3223,13 +3223,13 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "aliases": [],
       "category": "site",
       "args": "block",
+      "min": 0,
+      "max": 1,
       "params": [
         "className"
       ],
-      "min": 0,
-      "max": 1,
-      "description": "Центрированный блок; в <> можно передать Tailwind-классы",
-      "example": "center >> [ para >> \"Текст\"; ];",
+      "description": "Centered block; Tailwind classes can be passed in <>",
+      "example": "center >> [ para >> \"Centered text\"; ];",
       "codegen": "__kz.uiOpen(\"center\", {rest})",
       "returns": "void"
     },
@@ -3242,14 +3242,14 @@ export const COMMANDS_DATA: CommandsDataShape = {
       ],
       "category": "site",
       "args": "list",
+      "min": 1,
+      "max": 2,
       "params": [
         "text",
         "className"
       ],
-      "min": 1,
-      "max": 2,
-      "description": "Подзаголовок второго уровня",
-      "example": "subheading >> \"Возможности\";",
+      "description": "Second-level subheading",
+      "example": "subheading >> \"Features\";",
       "codegen": "__kz.siteSubheading({rest})",
       "returns": "void"
     },
@@ -3261,14 +3261,14 @@ export const COMMANDS_DATA: CommandsDataShape = {
       ],
       "category": "site",
       "args": "list",
+      "min": 1,
+      "max": 2,
       "params": [
         "text",
         "className"
       ],
-      "min": 1,
-      "max": 2,
-      "description": "Мелкий приглушённый текст",
-      "example": "small >> \"Работает без сборщика\";",
+      "description": "Small muted text",
+      "example": "small >> \"Works without a bundler\";",
       "codegen": "__kz.siteSmall({rest})",
       "returns": "void"
     },
@@ -3280,13 +3280,13 @@ export const COMMANDS_DATA: CommandsDataShape = {
       ],
       "category": "site",
       "args": "list",
+      "min": 1,
+      "max": 2,
       "params": [
         "text",
         "className"
       ],
-      "min": 1,
-      "max": 2,
-      "description": "Маленькая плашка-метка",
+      "description": "Small label badge",
       "example": "badge >> \"beta\";",
       "codegen": "__kz.siteBadge({rest})",
       "returns": "void"
@@ -3299,15 +3299,15 @@ export const COMMANDS_DATA: CommandsDataShape = {
       ],
       "category": "site",
       "args": "list",
+      "min": 1,
+      "max": 3,
       "params": [
         "text",
         "author",
         "className"
       ],
-      "min": 1,
-      "max": 3,
-      "description": "Цитата с необязательным автором",
-      "example": "quote<\"Язык должен быть простым\", \"Кто-то\">;",
+      "description": "Quote with an optional author",
+      "example": "quote<\"A language should stay simple\", \"Someone\">;",
       "codegen": "__kz.siteQuote({rest})",
       "returns": "void"
     },
@@ -3320,7 +3320,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "category": "site",
       "args": "none",
       "params": [],
-      "description": "Горизонтальная линия-разделитель",
+      "description": "Horizontal divider line",
       "example": "divider;",
       "codegen": "__kz.siteDivider()",
       "returns": "void"
@@ -3333,14 +3333,14 @@ export const COMMANDS_DATA: CommandsDataShape = {
       ],
       "category": "site",
       "args": "list",
+      "min": 1,
+      "max": 2,
       "params": [
         "code",
         "className"
       ],
-      "min": 1,
-      "max": 2,
-      "description": "Блок кода с моно-шрифтом",
-      "example": "codeBlock >> 'log >> \"привет\";';",
+      "description": "Monospace code block",
+      "example": "codeBlock >> 'log >> \"hello\";';",
       "codegen": "__kz.siteCode({rest})",
       "returns": "void"
     },
@@ -3352,14 +3352,14 @@ export const COMMANDS_DATA: CommandsDataShape = {
       ],
       "category": "site",
       "args": "list",
+      "min": 1,
+      "max": 2,
       "params": [
         "label",
         "name"
       ],
-      "min": 1,
-      "max": 2,
-      "description": "Флажок; значение читается через fieldValue",
-      "example": "checkbox<\"Согласен\", \"agree\">;",
+      "description": "Checkbox; read its value with fieldValue",
+      "example": "checkbox<\"I agree\", \"agree\">;",
       "codegen": "__kz.siteCheckbox({rest})",
       "returns": "void"
     },
@@ -3371,15 +3371,15 @@ export const COMMANDS_DATA: CommandsDataShape = {
       ],
       "category": "site",
       "args": "list",
+      "min": 2,
+      "max": 3,
       "params": [
         "label",
         "options",
         "name"
       ],
-      "min": 2,
-      "max": 3,
-      "description": "Выпадающий список вариантов",
-      "example": "choices<\"План\", [\"Free\", \"Pro\"], \"plan\">;",
+      "description": "Drop-down list of options",
+      "example": "choices<\"Plan\", [\"Free\", \"Pro\"], \"plan\">;",
       "codegen": "__kz.siteChoices({rest})",
       "returns": "void"
     },
@@ -3394,7 +3394,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "values"
       ],
-      "description": "Дождаться всех Promise из массива",
+      "description": "Wait for every Promise in an array",
       "example": ":results = all >> [fetchText<\"https://a\">, fetchText<\"https://b\">];",
       "codegen": "await __kz.all({0})",
       "returns": "array"
@@ -3410,7 +3410,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "values"
       ],
-      "description": "Дождаться всех Promise и вернуть статусы (fulfilled/rejected)",
+      "description": "Wait for every Promise and return fulfilled/rejected statuses",
       "example": ":results = allSettled >> tasks;",
       "codegen": "await __kz.allSettled({0})",
       "returns": "array"
@@ -3426,7 +3426,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "values"
       ],
-      "description": "Первый завершившийся Promise",
+      "description": "The first Promise to settle",
       "example": ":first = race >> [fastTask<>, slowTask<>];",
       "codegen": "await __kz.race({0})",
       "returns": "any"
@@ -3442,7 +3442,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "values"
       ],
-      "description": "Первый успешный Promise (ошибки игнорируются)",
+      "description": "The first Promise that fulfils (rejections are ignored)",
       "example": ":ok = any >> [primary<>, fallback<>];",
       "codegen": "await __kz.any({0})",
       "returns": "any"
@@ -3455,17 +3455,17 @@ export const COMMANDS_DATA: CommandsDataShape = {
       ],
       "category": "async",
       "args": "list",
+      "min": 2,
+      "max": 3,
       "params": [
         "promise",
         "ms",
         "message"
       ],
-      "description": "Ограничить ожидание Promise по времени",
+      "description": "Limit how long to wait for a Promise",
       "example": ":data = timeout >> <task, 2000>;",
       "codegen": "await __kz.timeout({rest})",
-      "returns": "any",
-      "min": 2,
-      "max": 3
+      "returns": "any"
     },
     {
       "id": "retry",
@@ -3475,16 +3475,16 @@ export const COMMANDS_DATA: CommandsDataShape = {
       ],
       "category": "async",
       "args": "list",
+      "min": 1,
+      "max": 2,
       "params": [
         "operation",
         "options"
       ],
-      "description": "Повторить асинхронную операцию с задержкой и backoff",
+      "description": "Retry an async operation with a delay and backoff",
       "example": ":data = retry >> <(()-> fetchJson<>()), { attempts: 3, delay: 200 }>;",
       "codegen": "await __kz.retry({rest})",
-      "returns": "any",
-      "min": 1,
-      "max": 2
+      "returns": "any"
     },
     {
       "id": "abortController",
@@ -3495,7 +3495,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "category": "async",
       "args": "none",
       "params": [],
-      "description": "Создать AbortController для отмены async-операций",
+      "description": "Create an AbortController for cancelling async work",
       "example": ":ctrl = abortController<>;",
       "codegen": "__kz.abortController()",
       "returns": "AbortController"
@@ -3511,7 +3511,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "reason"
       ],
-      "description": "Создать стандартную ошибку отмены (AbortError)",
+      "description": "Create a standard AbortError",
       "example": "throw >> abortError<\"cancelled\">;",
       "codegen": "__kz.abortError({0})",
       "returns": "Error"
@@ -3525,7 +3525,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "error"
       ],
-      "description": "Проверить, является ли ошибка отменой",
+      "description": "Check whether an error represents a cancellation",
       "example": "?isAbortError<e> >> [ log >> \"cancelled\"; ]",
       "codegen": "__kz.isAbortError({0})",
       "returns": "boolean"
@@ -3538,17 +3538,17 @@ export const COMMANDS_DATA: CommandsDataShape = {
       ],
       "category": "async",
       "args": "list",
+      "min": 2,
+      "max": 3,
       "params": [
         "items",
         "fn",
         "concurrency"
       ],
-      "description": "Асинхронно преобразовать элементы с ограничением параллельности",
+      "description": "Transform items asynchronously with a concurrency limit",
       "example": ":pages = mapAsync >> <urls, (url) -> fetchText<url>, 4>;",
       "codegen": "await __kz.mapAsync({rest})",
-      "returns": "array",
-      "min": 2,
-      "max": 3
+      "returns": "array"
     },
     {
       "id": "filterAsync",
@@ -3558,17 +3558,17 @@ export const COMMANDS_DATA: CommandsDataShape = {
       ],
       "category": "async",
       "args": "list",
+      "min": 2,
+      "max": 3,
       "params": [
         "items",
         "predicate",
         "concurrency"
       ],
-      "description": "Асинхронно отфильтровать элементы",
+      "description": "Filter items asynchronously",
       "example": ":ok = filterAsync >> <urls, (url) -> checkUrl<url>, 4>;",
       "codegen": "await __kz.filterAsync({rest})",
-      "returns": "array",
-      "min": 2,
-      "max": 3
+      "returns": "array"
     },
     {
       "id": "forEachAsync",
@@ -3578,17 +3578,17 @@ export const COMMANDS_DATA: CommandsDataShape = {
       ],
       "category": "async",
       "args": "list",
+      "min": 2,
+      "max": 3,
       "params": [
         "items",
         "fn",
         "concurrency"
       ],
-      "description": "Асинхронно выполнить действие для каждого элемента",
+      "description": "Run an async action for each item with a concurrency limit",
       "example": "forEachAsync >> <files, (file) -> writeFile<file, \"...\">, 2>;",
       "codegen": "await __kz.forEachAsync({rest})",
-      "returns": "void",
-      "min": 2,
-      "max": 3
+      "returns": "void"
     },
     {
       "id": "collectAsync",
@@ -3601,7 +3601,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "iterable"
       ],
-      "description": "Собрать значения async-итератора в массив",
+      "description": "Collect the values of an async iterator into an array",
       "example": ":all = collectAsync >> stream;",
       "codegen": "await __kz.collectAsync({0})",
       "returns": "array"
@@ -3617,7 +3617,7 @@ export const COMMANDS_DATA: CommandsDataShape = {
       "params": [
         "fn"
       ],
-      "description": "Превратить callback-функцию (error, value) в функцию с Promise",
+      "description": "Convert a callback-style (error, value) function into a Promise-returning function",
       "example": ":readAsync = promisify<fs.readFile>;",
       "codegen": "__kz.promisify({0})",
       "returns": "function"
@@ -3630,17 +3630,17 @@ export const COMMANDS_DATA: CommandsDataShape = {
       ],
       "category": "async",
       "args": "list",
+      "min": 1,
+      "max": 3,
       "params": [
         "fn",
         "thisArg",
         "args"
       ],
-      "description": "Безопасно вызвать sync/async обработчик, не теряя ошибки",
+      "description": "Call a sync or async handler safely without losing errors",
       "example": "callSafely >> <handler, null, [event]>;",
       "codegen": "__kz.callSafely({rest})",
-      "returns": "any",
-      "min": 1,
-      "max": 3
+      "returns": "any"
     }
   ]
 };

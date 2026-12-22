@@ -1,24 +1,26 @@
-# Мобильное приложение + Kuza-бэкенд
+# Mobile app with a Kuza backend
 
-**Сценарий:** мобильное приложение (React Native/Expo, Flutter, нативный
-Android/iOS, Kotlin Multiplatform) обращается к HTTP API на Kuza.
+**Scenario:** a mobile app (a Kuza PWA, or a native React Native/Expo, Flutter,
+Android or iOS client) talks to an HTTP API written in Kuza.
 
-**Статус:** Kuza-бэкенд — существующая часть Kuza (`route`/`respond`/`listen`).
-Мобильные адаптеры **не проверялись**: нет тестов с Metro/Expo, Flutter или
-нативными клиентами. Это рецепт HTTP-интеграции, а не обещание совместимости.
-В каталоге соответствующие записи имеют статус `planned`.
+**Status:** the Kuza backend (`route`/`respond`/`listen`) is verified. Kuza's
+own mobile target is an installable **PWA foundation** (manifest, service
+worker, mobile shell). Native mobile adapters are **not verified**: there are no
+tests with Metro/Expo, Flutter or native clients. Capacitor is a `candidate`;
+React Native/Expo and Flutter entries are `planned`. For those clients, HTTP +
+JSON is the verified integration path.
 
-## Принцип
+## Principle
 
-Kuza не компилируется в Swift/Kotlin/Dart и не делает нативных биндингов.
-Мобильное приложение и Kuza общаются по **HTTP + JSON** — единственному
-проверенному механизму межъязыковой интеграции.
+Kuza does not compile to Swift/Kotlin/Dart and does not ship native bindings.
+A mobile client and Kuza communicate through **HTTP + JSON**, the verified
+cross-language boundary.
 
 ```text
-Mobile app ──HTTP/JSON──▶ Kuza server (kuza serve)
+Mobile app (PWA / React Native / Flutter / native) --HTTP/JSON--> Kuza server (kuza serve)
 ```
 
-## 1. Kuza-бэкенд
+## 1. Kuza backend
 
 `server.kuza`:
 
@@ -30,8 +32,8 @@ func health<> >> [
 func items<> >> [
   respond >> <{
     items: [
-      { id: 1, title: "Первый" },
-      { id: 2, title: "Второй" }
+      { id: 1, title: "First" },
+      { id: 2, title: "Second" }
     ]
   }, 200>;
 ];
@@ -51,23 +53,48 @@ route >> <"POST", "/api/items", createItem>;
 listen >> 3000;
 ```
 
+Create a backend project and run it:
+
 ```bash
-kuza serve server.kuza
+npx kuza new mobile-api --target backend
+cd mobile-api
+npm install
+npx kuza serve server.kuza
 ```
 
-Для мобильного клиента на другом origin/устройстве включите CORS:
+For a mobile client on another origin/device, enable CORS:
 
 ```kuza
 cors >> "*";
 ```
 
-> `cors >> "*"` подходит для разработки. В продакшене укажите конкретный
-> origin или используйте reverse proxy.
+> `cors >> "*"` is suitable for development. In production specify the concrete
+> origin or use a reverse proxy.
 
-## 2. React Native / Expo
+## 2. Kuza mobile PWA (verified foundation)
+
+The simplest way to ship a mobile UI with a Kuza backend is the PWA target:
+
+```bash
+npx kuza new pocket-app --target mobile
+cd pocket-app
+npm install
+npm run dev
+npm run build
+```
+
+It creates an installable app shell with `public/manifest.webmanifest`,
+`public/sw.js` (cached shell, offline fallback) and a touch-friendly mobile
+starter. It is a web app foundation, not an app-store package; see
+[docs/mobile.md](../mobile.md) for exact coverage and limitations.
+
+Call the API from `main.kuza` with `fetchJson`, `httpPost` or other HTTP
+commands, and ensure the backend allows the PWA origin with `cors`.
+
+## 3. React Native / Expo
 
 ```js
-const BASE = "http://192.168.1.10:3000"; // IP машины, не localhost на телефоне
+const BASE = "http://192.168.1.10:3000"; // your computer's LAN IP, not localhost on a phone
 
 export async function fetchItems() {
   const res = await fetch(`${BASE}/api/items`);
@@ -90,7 +117,7 @@ export function Items() {
 }
 ```
 
-## 3. Flutter
+## 4. Flutter
 
 ```dart
 import 'dart:convert';
@@ -103,42 +130,47 @@ Future<List<dynamic>> fetchItems() async {
 }
 ```
 
-## 4. Нативный Android / iOS
+## 5. Native Android / iOS
 
-Используйте стандартный HTTP-клиент (OkHttp/URLSession) и тот же JSON. Kuza не
-требует специального SDK.
+Use the standard HTTP client (OkHttp/URLSession) and the same JSON. Kuza does
+not require a special SDK.
 
-## Ограничения
+## Limitations
 
-- Нет нативных биндингов и генерации SDK.
-- Kuza-обработчики синхронные; асинхронные встроенные команды внутри `func`
-  недоступны (см. `KUZA_LANGUAGE_DESIGN.md`).
-- Мобильные клиенты не тестировались; проверяйте на своём устройстве.
-- `localhost` на телефоне указывает на телефон, а не на компьютер: используйте
-  IP в локальной сети или туннель.
-- Нет встроенной аутентификации: добавляйте токены/заголовки самостоятельно.
+- No native bindings or SDK generation.
+- Native clients are untested here; verify on your own device. The runnable
+  example uses a Node HTTP client as a simulation, not an emulator/device test.
+- Kuza HTTP handlers can be async (`async func` with `await`), but they still
+  run in Kuza's Node.js server runtime.
+- `localhost` on a phone means the phone itself, not your computer; use a LAN
+  IP or a tunnel.
+- No built-in authentication: add tokens and headers yourself.
+- The PWA foundation includes offline app-shell caching, not offline data sync,
+  push notifications, native APIs or app store packaging.
 
-## Диагностика
+## Troubleshooting
 
-**`Network request failed`** — телефон не видит хост. Проверьте IP, firewall и
-что сервер слушает не только `127.0.0.1`.
+**`Network request failed`** - the phone cannot reach the host. Check the IP,
+firewall and that the server listens on the right interface.
 
-**CORS-ошибка (web-сборка Expo)** — добавьте `cors` в `server.kuza`.
+**CORS error (Expo web / PWA)** - add `cors` in `server.kuza` with the correct
+origin.
 
-**`requestBody` пустой** — клиент не отправил `Content-Type: application/json`
-или тело. Проверьте запрос.
+**Empty `requestBody`** - the client did not send `Content-Type:
+application/json` or a body. Check the request.
 
-**Медленно/таймаут** — мобильная сеть; добавьте таймауты на клиенте.
+**Slow or timing out** - mobile network latency; add timeouts on the client.
 
-## Связанное
+## Related
 
-- [Общие контракты данных](shared-data-contracts.md)
-- [Vue-фронтенд + Kuza-бэкенд](vue-frontend-kuza-backend.md)
-- [Каталог интеграций](README.md)
+- [Mobile and PWA](../mobile.md)
+- [Shared data contracts](shared-data-contracts.md)
+- [Vue frontend with Kuza backend](vue-frontend-kuza-backend.md)
+- [Integration catalog](README.md)
 
-## Запускаемый пример
+## Runnable example
 
-Mobile-подобный HTTP/JSON клиент выполняется в
-`examples/monorepo-shared-contract/apps/mobile` и проверяется тестом
-`packages/cli/tests/ecosystem.test.ts`. Это симуляция клиента, а не
-устройство/эмулятор.
+The mobile-like HTTP/JSON client in
+`examples/monorepo-shared-contract/apps/mobile` is checked by
+`packages/cli/tests/ecosystem.test.ts`. It simulates a client in Node.js and is
+not a device or emulator test.

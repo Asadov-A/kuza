@@ -1,47 +1,47 @@
-## modules.kuza — Шаг A: подстановки, модули, лямбды, диапазоны, цепочки
+## modules.kuza — strings, modules, lambdas, ranges, chains
 
 use math;
 use text;
 
-## 1. Подстановка в строки
-:name = "Асад";
+## 1. String interpolation
+:name = "Asad";
 :age = 17;
-log >> "Привет, {name}! Тебе {age} лет.";
+log >> "Hello, {name}! You are {age} years old.";
 
-## 2. Встроенные модули
-log >> "Корень из 144: " + math.sqrt<144>;
-log >> "В верхнем регистре: " + text.upper<"kuza">;
+## 2. Built-in modules
+log >> "Square root of 144: " + math.sqrt<144>;
+log >> "Uppercase: " + text.upper<"kuza">;
 
-## 3. Лямбды и цепочки
+## 3. Lambdas and chains
 :numbers = [5, 12, 3, 20, 8];
 :big = numbers |> filter<(x) -> x > 6> |> sort;
-log >> "Больше шести: " + join >> <big, ", ">;
+log >> "Greater than six: " + join >> <big, ", ">;
 
 :doubled = numbers |> map<(x) -> x * 2>;
-log >> "Удвоенные: " + join >> <doubled, ", ">;
+log >> "Doubled: " + join >> <doubled, ", ">;
 
-log >> "Сумма: " + (numbers |> sum);
+log >> "Sum: " + (numbers |> sum);
 
-## 4. Диапазоны
+## 4. Ranges
 :total = 0;
 for<:i = 1..5> >> [
   :total = total + i;
 ]
-log >> "Сумма 1..5 = " + total;
+log >> "Sum 1..5 = " + total;
 
 foreach<n : 1..4> >> [
-  log >> "Квадрат {n} = {n * n}";
+  log >> "Square {n} = {n * n}";
 ]
 
-## 5. Срез массива (включительно)
-log >> "С 2-го по 4-й: " + join >> <numbers[1..3], ", ">;
+## 5. Array slice (inclusive)
+log >> "From 2nd to 4th: " + join >> <numbers[1..3], ", ">;
 
-## 6. Значения по умолчанию и деструктуризация
-func greet<who = "друг"> >> [
-  return "Привет, {who}!";
+## 6. Default values and destructuring
+func greet<who = "friend"> >> [
+  return "Hello, {who}!";
 ]
 log >> greet<>;
-log >> greet<"Куза">;
+log >> greet<"Kuza">;
 
 :[first, second] = numbers;
-log >> "Первый: {first}, второй: {second}";
+log >> "First: {first}, second: {second}";

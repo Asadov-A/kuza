@@ -1,22 +1,23 @@
-# Общие контракты данных
+# Shared data contracts
 
-**Сценарий:** Kuza-бэкенд, фронтенд (React/Vue/мобильный) и другие сервисы
-обмениваются одними и теми же данными, и контракт не должен расходиться.
+**Scenario:** a Kuza backend, a frontend (React/Vue/mobile) and other services
+exchange the same data, and the contract must not drift silently.
 
-**Статус:** HTTP + JSON — проверенная часть Kuza. Генерация OpenAPI/TypeScript
-из Kuza **не реализована** (статус `planned` в каталоге). Ниже — ручной, но
-честный процесс.
+**Status:** HTTP + JSON is a verified part of Kuza. Automatic OpenAPI or
+TypeScript generation from Kuza is **not implemented** (tracked as `planned`).
+The process below is manual but explicit.
 
-## Принцип
+## Principles
 
-1. **Один источник правды** для формы данных.
-2. **Валидация на границе** — на сервере, до использования данных.
-3. **Явная версия контракта**, чтобы клиент и сервер не расходились молча.
-4. **Одинаковые имена полей** во всех языках.
+1. **One source of truth** for the data shape.
+2. **Validate at the boundary** on the server before using data.
+3. **An explicit contract version** so client and server do not diverge
+   silently.
+4. **Identical field names** across languages.
 
-## Вариант 1: JSON-контракт + Zod на сервере
+## Option 1: JSON contract + Zod on the server
 
-Опишите форму данных в `.kuza`-схеме Zod и используйте её в обработчике:
+Describe the shape with a Zod schema in `.kuza` and use it in the handler:
 
 ```kuza
 use "zod";
@@ -37,10 +38,12 @@ func createItem<> >> [
 ];
 ```
 
-Схема — исполняемое описание контракта. Её можно переиспользовать в других
-Kuza-модулях через `use "./schema.kuza"`.
+The schema is an executable contract. Reuse it in other Kuza modules with
+`use "./schema.kuza"` or map to a client-side type manually. Zod 4.x is verified
+(see [zod.md](zod.md)); async refinements/transforms are not supported inside
+Kuza expressions.
 
-## Вариант 2: Ручной TypeScript-тип на клиенте
+## Option 2: Manual TypeScript type on the client
 
 ```ts
 // src/types/item.ts
@@ -50,26 +53,26 @@ export interface Item {
 }
 ```
 
-Держите его рядом с описанием API. При изменении схемы Zod обновляйте тип
-вручную — автоматической синхронизации пока нет.
+Keep it next to the API client. When the Zod schema changes, update the type
+manually - there is no automatic sync yet.
 
-## Вариант 3: JSON Schema / OpenAPI вручную
+## Option 3: JSON Schema / OpenAPI manually
 
-Если контракт нужен другим командам, опишите его в `openapi.yaml` и держите
-рядом с `server.kuza`. Kuza пока не генерирует спецификацию; это направление
-(`planned`). Не выдавайте ручную схему за сгенерированную.
+If other teams need a contract document, write `openapi.yaml` and keep it next
+to `server.kuza`. Kuza does not generate a specification yet (this is a
+`planned` direction). Do not present a hand-written schema as generated.
 
-## Правила совместимости
+## Compatibility rules
 
-- **Добавление поля** — обратно совместимо, если клиенты игнорируют лишние поля.
-- **Удаление/переименование поля** — ломающее изменение: новая версия API
-  (`/api/v2/...`) или период параллельной поддержки.
-- **Типы** — не меняйте `number` на `string` молча; это ломает клиентов.
-- **Даты** — используйте ISO 8601 (`2024-01-15T09:30:00Z`) и `dayjs` для
-  форматирования на клиенте.
-- **Ошибки** — единая форма: `{ error: string, issues?: unknown[] }`.
+- **Adding a field** is backward compatible if clients ignore unknown fields.
+- **Removing or renaming a field** is breaking: introduce a new API version
+  (`/api/v2/...`) or a parallel support period.
+- **Types** - do not silently change `number` to `string`; that breaks clients.
+- **Dates** - use ISO 8601 (`2024-01-15T09:30:00Z`) and `dayjs` for formatting
+  on the client.
+- **Errors** - keep one error shape: `{ error: string, issues?: unknown[] }`.
 
-## Пример: единая форма ошибки
+## Example: one error shape
 
 ```kuza
 func notFound<> >> [
@@ -77,7 +80,7 @@ func notFound<> >> [
 ];
 ```
 
-Клиент:
+Client:
 
 ```js
 const res = await fetch(url);
@@ -87,31 +90,32 @@ if (!res.ok) {
 }
 ```
 
-## Ограничения
+## Limitations
 
-- Нет автогенерации типов/OpenAPI из Kuza.
-- Zod проверяет данные во время выполнения, но не выводит типы для клиента.
-- Асинхронные схемы (`refine`/`transform`) не поддержаны в выражениях Kuza.
-- Версионирование API — соглашение проекта, а не встроенная функция Kuza.
+- No automatic type/OpenAPI generation from Kuza.
+- Zod validates at runtime but does not emit client types.
+- Async Zod refinements/transforms are not supported in Kuza expressions.
+- API versioning is a project convention, not a built-in Kuza feature.
 
-## Чек-лист
+## Checklist
 
-- [ ] Форма данных описана в одном месте.
-- [ ] Сервер валидирует вход (Zod или ручные проверки).
-- [ ] Клиент и сервер используют одинаковые имена и типы полей.
-- [ ] Ошибки имеют единый формат.
-- [ ] Ломающие изменения идут через новую версию API.
-- [ ] Даты в ISO 8601.
+- [ ] The data shape is described in one place.
+- [ ] The server validates input (Zod or manual checks).
+- [ ] Client and server use identical field names and types.
+- [ ] Errors share one format.
+- [ ] Breaking changes go through a new API version.
+- [ ] Dates use ISO 8601.
 
-## Связанное
+## Related
 
 - [Zod + Kuza](zod.md)
 - [Day.js + Kuza](dayjs.md)
-- [Kuza-фронтенд + Express-бэкенд](kuza-frontend-express-backend.md)
-- [Каталог интеграций](README.md)
+- [Kuza frontend + Express backend](kuza-frontend-express-backend.md)
+- [Integration catalog](README.md)
 
-## Запускаемый пример
+## Runnable example
 
-Общий контракт `packages/contracts/src/pricing.kuza` используется API,
-React, Vue и mobile-клиентом в `examples/monorepo-shared-contract`; тест
-`packages/cli/tests/ecosystem.test.ts` проверяет одинаковый результат.
+The shared contract `packages/contracts/src/pricing.kuza` is used by the API,
+React, Vue and the mobile client in `examples/monorepo-shared-contract`; the
+test `packages/cli/tests/ecosystem.test.ts` verifies that all produce the same
+result.

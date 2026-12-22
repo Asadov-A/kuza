@@ -306,7 +306,39 @@ const BASE_VERIFIED_INTEGRATIONS: IntegrationDefinition[] = [
   },
 ];
 
+const FRAMEWORK_INTEGRATIONS: IntegrationDefinition[] = [
+  {
+    id: "nextjs", name: "Next.js", packageName: "next", category: "frontend",
+    status: "verified", priority: 6, testedWith: "16.5.3", versionRange: "^16.0.0",
+    summary: "Import compiled Kuza functions into Next.js server components and route handlers.",
+    why: "Share business logic with an existing Next.js application.",
+    approach: "Compile a Kuza library and import its ES module from a server component.",
+    dependencies: {},
+    limitations: ["The production build verifies a server component. Client components and automatic compilation are not covered."],
+    files: [{ path: "kuza/integrations/nextjs/pricing.kuza", content: "func double<n> >> [ return n * 2; ]\n" }],
+    scripts: { "kuza:nextjs": "kuza build kuza/integrations/nextjs/pricing.kuza --lib" },
+    docs: "docs/integrations/nextjs.md",
+    verification: ["Next.js production build imports and calls compiled Kuza logic."],
+    nextSteps: ["npm run kuza:nextjs", "Import double from kuza/integrations/nextjs/pricing.js in a server component."],
+  },
+  {
+    id: "nestjs", name: "NestJS", packageName: "@nestjs/core", category: "backend",
+    status: "verified", priority: 7, testedWith: "12.7.4", versionRange: "^12.0.0",
+    summary: "Call compiled Kuza functions from NestJS controllers and providers.",
+    why: "Share Kuza business logic with a NestJS server.",
+    approach: "Compile a Kuza library and import it into a NestJS controller or provider.",
+    dependencies: {},
+    limitations: ["The HTTP controller example is verified. NestJS dependencies and TypeScript configuration belong to the host application."],
+    files: [{ path: "kuza/integrations/nestjs/pricing.kuza", content: "func double<n> >> [ return n * 2; ]\n" }],
+    scripts: { "kuza:nestjs": "kuza build kuza/integrations/nestjs/pricing.kuza --lib" },
+    docs: "docs/integrations/nestjs.md",
+    verification: ["A NestJS HTTP controller calls compiled Kuza logic and returns the expected JSON."],
+    nextSteps: ["npm run kuza:nestjs", "Import double from kuza/integrations/nestjs/pricing.js in a controller or provider."],
+  },
+];
+
 export const VERIFIED_INTEGRATIONS: IntegrationDefinition[] = [
   ...BASE_VERIFIED_INTEGRATIONS,
   ...EXTRA_VERIFIED_INTEGRATIONS,
+  ...FRAMEWORK_INTEGRATIONS,
 ];

@@ -65,7 +65,7 @@ export function toDiagnostic(error: unknown): Diagnostic {
  *   Подсказка: возможно, вы имели в виду "len".
  */
 export function formatDiagnostic(diagnostic: Diagnostic, source?: string): string {
-  const head = `Ошибка (строка ${diagnostic.line}, столбец ${diagnostic.column}): ${diagnostic.message}`;
+  const head = `Error (line ${diagnostic.line}, column ${diagnostic.column}): ${diagnostic.message}`;
   let body = "";
   if (source) {
     const lines = source.split(/\r?\n/);
@@ -77,17 +77,17 @@ export function formatDiagnostic(diagnostic: Diagnostic, source?: string): strin
       )}^`;
     }
   }
-  const hint = diagnostic.hint ? `\nПодсказка: ${diagnostic.hint}` : "";
+  const hint = diagnostic.hint ? `\nHint: ${diagnostic.hint}` : "";
 
   // Готовая строка-исправление: подменяем опечатку на подсказанное имя.
   let fix = "";
-  const suggestion = /имели в виду "([^"]+)"/.exec(diagnostic.hint ?? "");
+  const suggestion = /did you mean "([^"]+)"/i.exec(diagnostic.hint ?? "");
   if (suggestion && source) {
     const lineText = source.split(/\r?\n/)[diagnostic.line - 1];
     if (lineText !== undefined) {
       const before = lineText.slice(0, diagnostic.column - 1);
       const after = lineText.slice(diagnostic.column - 1).replace(/^[\p{L}\p{N}_$]+/u, suggestion[1]!);
-      fix = `\nИсправление:  ${before}${after}`;
+      fix = `\nFix:  ${before}${after}`;
     }
   }
 

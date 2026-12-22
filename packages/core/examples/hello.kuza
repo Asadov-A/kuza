@@ -1,16 +1,16 @@
-## hello.kuza — первая программа
-## Запуск: kuza run examples/hello.kuza
+## hello.kuza — first program
+## Run: kuza run examples/hello.kuza
 
-:name = "друг";
+:name = "friend";
 :age = 17;
 
-log >> "Привет, " + name + "!";
-log >> `Тебе ${age} лет.`;
+log >> "Hello, " + name + "!";
+log >> `You are ${age} years old.`;
 
 ?age >= 18 >> [
-  log >> "Ты взрослый";
+  log >> "You are an adult";
 ] || ?age >= 13 >> [
-  log >> "Ты подросток";
+  log >> "You are a teenager";
 ] || [
-  log >> "Ты ребёнок";
+  log >> "You are a child";
 ]

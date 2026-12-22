@@ -42,4 +42,4 @@ if (table) {
 }
 
 writeFileSync(path, JSON.stringify(data, null, 2) + "\n", "utf8");
-console.log(`✅ Структур языка: ${data.structures.length}`);
+console.log(`✅ Language structures: ${data.structures.length}`);

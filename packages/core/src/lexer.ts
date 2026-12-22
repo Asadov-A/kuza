@@ -187,11 +187,11 @@ export function tokenize(source: string): Token[] {
       }
       if (!closed) {
         throw new KuzaError(
-          "Незакрытая строка",
+          "Unclosed string",
           startLine,
           startColumn,
           "lexer",
-          `Добавь закрывающую кавычку ${quote} в конце строки.`,
+          `Add a closing quote ${quote} at the end of the string.`,
         );
       }
       tokens.push({
@@ -229,11 +229,11 @@ export function tokenize(source: string): Token[] {
       }
       if (!closed) {
         throw new KuzaError(
-          "Незакрытая шаблонная строка",
+          "Unclosed template string",
           startLine,
           startColumn,
           "lexer",
-          "Добавь обратную кавычку ` в конце.",
+          "Add a closing backtick ` at the end.",
         );
       }
       tokens.push({ type: "template", value: raw, line: startLine, column: startColumn, spaceBefore });
@@ -267,11 +267,11 @@ export function tokenize(source: string): Token[] {
     }
 
     throw new KuzaError(
-      `Неизвестный символ "${ch}"`,
+      `Unknown character "${ch}"`,
       line,
       column,
       "lexer",
-      "Проверь, что здесь нет опечатки или невидимого символа.",
+      "Check that there is no typo or invisible character here.",
     );
   }
 

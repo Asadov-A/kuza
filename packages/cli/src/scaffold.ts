@@ -20,72 +20,28 @@ import {
   type IntegrationFile,
 } from "./integrations/index.js";
 import { AGENTS_TEMPLATE } from "./kuza-knowledge.js";
+import {
+  CUSTOM_MODULES,
+  INSTALL_MODES,
+  TARGETS,
+  planBaseFiles,
+  resolveInstallConfig,
+  templateNamesForModules,
+  type InstallMode,
+  type InstallModule,
+  type ProjectTarget,
+  type TemplateBundle,
+} from "./project-plan.js";
+
+export { INSTALL_MODES, CUSTOM_MODULES };
+export type { InstallMode, InstallModule, ProjectTarget };
 
 const TEMPLATES = new URL("../templates/", import.meta.url);
 
-const ENV_EXAMPLE = [
-  "# Copy this file to .env and paste your key.",
-  "# .env is already in .gitignore, so it will not be committed.",
-  "",
-  "# OpenAI (default)",
-  "# KUZA_AI_PROVIDER=openai",
-  "# KUZA_AI_KEY=sk-...",
-  "# KUZA_AI_MODEL=gpt-4o-mini",
-  "",
-  "# OpenRouter / Groq / Ollama / Freebuff — any OpenAI-compatible API",
-  "# KUZA_AI_PROVIDER=openai",
-  "# KUZA_AI_KEY=your-provider-key",
-  "# KUZA_AI_BASE_URL=https://openrouter.ai/api/v1",
-  "# KUZA_AI_MODEL=openai/gpt-4o-mini",
-  "",
-  "# Anthropic Claude",
-  "# KUZA_AI_PROVIDER=anthropic",
-  "# ANTHROPIC_API_KEY=sk-ant-...",
-  "# KUZA_AI_MODEL=claude-3-5-sonnet-latest",
-  "",
-  "# Agent routing and behavior (routing models come from env; provider defaults are fallback)",
-  "# KUZA_AI_MODEL_SIMPLE=gpt-4o-mini",
-  "# KUZA_AI_MODEL_COMPLEX=claude-3-5-sonnet-latest",
-  "# KUZA_AI_FALLBACK_MODEL=openai/gpt-4o-mini",
-  "# KUZA_AI_ROUTE=auto          # auto|simple|medium|complex|off",
-  "# KUZA_AI_MODE=precise        # precise|creative|engineering",
-  "# KUZA_AI_MAX_TOKENS=150000",
-  "# KUZA_AI_MAX_STEPS=24",
-  "# KUZA_AI_FETCH_HOSTS=example.com,raw.githubusercontent.com",
-  "",
-].join("\n");
-
-const BASE_SCRIPTS: Record<string, string> = {
-  dev: "kuza dev",
-  start: "kuza dev",
-  build: "kuza build",
-  check: "kuza check",
-};
-
-export const INSTALL_MODES = [
-  "minimal",
-  "standard",
-  "full",
-  "integration",
-  "custom",
-  "script",
-] as const;
-export type InstallMode = (typeof INSTALL_MODES)[number];
-
-export const CUSTOM_MODULES = [
-  "page",
-  "script",
-  "docs",
-  "agent",
-  "env",
-  "readme",
-  "gitignore",
-  "integration",
-] as const;
-export type InstallModule = (typeof CUSTOM_MODULES)[number];
-
 export interface InstallOptions {
   mode?: InstallMode | string;
+  /** Development target: frontend | backend | mobile | fullstack | custom. */
+  target?: string;
   /** Совместимость с `kuza new --script`: режим script. */
   scriptOnly?: boolean;
   force?: boolean;
@@ -110,6 +66,7 @@ export interface InstallReport {
   dryRun: boolean;
   dir: string;
   mode: InstallMode;
+  target: ProjectTarget | null;
   detection: ProjectDetection;
   created: string[];
   updated: string[];
@@ -138,6 +95,19 @@ function template(name: string): string {
   return readFileSync(new URL(name, TEMPLATES), "utf8");
 }
 
+/** Load only the templates the selected modules need. Missing optional templates are empty. */
+function loadTemplates(modules: InstallModule[]): TemplateBundle {
+  const bundle: TemplateBundle = {};
+  for (const name of templateNamesForModules(modules)) {
+    try {
+      bundle[name] = template(name);
+    } catch {
+      bundle[name] = "";
+    }
+  }
+  return bundle;
+}
+
 function cliVersion(): string {
   try {
     const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as {
@@ -159,27 +129,12 @@ function majorOf(spec: string): string | undefined {
   return match ? match[1] : undefined;
 }
 
-function normalizeMode(value: string | undefined): InstallMode | undefined {
-  if (!value) return undefined;
-  const normalized = value.trim().toLowerCase();
-  if (normalized === "smart" || normalized === "auto") return "standard";
-  return (INSTALL_MODES as readonly string[]).includes(normalized)
-    ? (normalized as InstallMode)
-    : undefined;
-}
-
 function normalizeList(values: string[] | undefined): string[] {
   if (!values) return [];
   return values
     .flatMap((value) => value.split(","))
     .map((value) => value.trim())
     .filter(Boolean);
-}
-
-interface PlannedFile {
-  path: string;
-  content: string;
-  integration?: string;
 }
 
 interface IntegrationPlan {
@@ -189,44 +144,10 @@ interface IntegrationPlan {
   scripts: Record<string, string>;
 }
 
-function baseFiles(modules: Set<InstallModule>, dir: string): PlannedFile[] {
-  const files: PlannedFile[] = [];
-  if (modules.has("page")) {
-    files.push({ path: "index.html", content: template("index.html") });
-    files.push({ path: "public/favicon.svg", content: template("public/favicon.svg") });
-    files.push({ path: "public/styles.css", content: template("public/styles.css") });
-    files.push({ path: "main.kuza", content: template("main.kuza") });
-  }
-  if (modules.has("script")) {
-    files.push({ path: "main.kuza", content: template("main-script.kuza") });
-  }
-  if (modules.has("docs")) {
-    files.push({ path: "START.md", content: template("START.md") });
-    files.push({ path: "public/docs.html", content: docsHtml() });
-  }
-  if (modules.has("agent")) files.push({ path: "AGENTS.md", content: AGENTS_TEMPLATE });
-  if (modules.has("env")) files.push({ path: ".env.example", content: ENV_EXAMPLE });
-  if (modules.has("readme")) {
-    files.push({
-      path: "README.md",
-      content:
-        `# ${packageName(dir)}\n\nA site built with Kuza.\n\n` +
-        "```bash\nnpm install\nnpm run dev\n```\n\n" +
-        "- `kuza docs` — open the local reference (public/docs.html) with every command.\n" +
-        "- `START.md` — short getting-started guide.\n" +
-        "- `.env.example` — AI setup example (copy it to `.env`).\n",
-    });
-  }
-  if (modules.has("gitignore")) {
-    files.push({ path: ".gitignore", content: "node_modules/\ndist/\n.env\n" });
-  }
-  return files;
-}
-
 function failedReport(
   base: Pick<
     InstallReport,
-    "dryRun" | "dir" | "mode" | "detection" | "warnings"
+    "dryRun" | "dir" | "mode" | "target" | "detection" | "warnings"
   >,
   message: string,
 ): InstallReport {
@@ -251,21 +172,29 @@ function failedReport(
  */
 export function installProject(target: string | undefined, options: InstallOptions = {}): InstallReport {
   const dir = resolve(target ?? process.cwd());
-  const rawMode = options.mode ?? (options.scriptOnly ? "script" : "standard");
-  const mode = normalizeMode(String(rawMode));
   const detection = detectProject(dir);
   const dryRun = options.dryRun === true;
   const force = options.force === true;
   const warnings: string[] = [];
+  const resolved = resolveInstallConfig({
+    target: options.target,
+    mode: options.mode,
+    scriptOnly: options.scriptOnly,
+    with: options.with,
+    without: options.without,
+  });
+  const mode = resolved.mode;
+  const targetName = resolved.target;
   const base = { dryRun, dir, detection, warnings };
 
-  if (!mode) {
-    return failedReport({ ...base, mode: "standard" }, `Unknown install mode "${String(rawMode)}". Use: ${INSTALL_MODES.join(", ")}.`);
+  if (!resolved.ok) {
+    return failedReport({ ...base, mode, target: targetName }, resolved.error ?? "Invalid project configuration.");
   }
+  warnings.push(...resolved.warnings);
 
   if (detection.kind === "monorepo" && !options.allowRoot) {
     return failedReport(
-      { ...base, mode },
+      { ...base, mode, target: targetName },
       "Monorepo/workspace root detected — nothing was written. Run inside a workspace package, pass a target directory, or use --allow-root to override explicitly.",
     );
   }
@@ -275,11 +204,11 @@ export function installProject(target: string | undefined, options: InstallOptio
   for (const id of integrationIds) {
     const definition = findIntegration(id);
     if (!definition) {
-      return failedReport({ ...base, mode }, `Unknown integration "${id}". Run "kuza integrations" to see available integrations.`);
+      return failedReport({ ...base, mode, target: targetName }, `Unknown integration "${id}". Run "kuza integrations" to see available integrations.`);
     }
     if (definition.status !== "verified") {
       return failedReport(
-        { ...base, mode },
+        { ...base, mode, target: targetName },
         `Integration "${definition.id}" is ${definition.status}, not verified. It cannot be installed yet; see options or docs/integrations/README.md.`,
       );
     }
@@ -288,67 +217,30 @@ export function installProject(target: string | undefined, options: InstallOptio
     }
   }
 
-  const requestedWithout = normalizeList(options.without);
-  const requestedWith = normalizeList(options.with);
-  for (const name of [...requestedWith, ...requestedWithout]) {
-    if (!(CUSTOM_MODULES as readonly string[]).includes(name)) {
-      return failedReport(
-        { ...base, mode },
-        `Unknown module "${name}". Available modules: ${CUSTOM_MODULES.join(", ")}.`,
-      );
-    }
-  }
-
   if ((mode === "integration") && selectedIntegrations.length === 0) {
     return failedReport(
-      { ...base, mode },
+      { ...base, mode, target: targetName },
       "Integration mode requires --integration <id> (for example --integration zod).",
     );
   }
 
-  let modules = new Set<InstallModule>();
-  if (mode === "standard") {
-    if (detection.kind === "empty") {
-      modules = new Set<InstallModule>(["page", "docs", "agent", "env", "readme", "gitignore"]);
-    } else if (detection.kind === "kuza") {
-      modules = new Set<InstallModule>();
-    } else {
-      // Существующий проект: только зависимость, без landing/docs/шаблонов.
-      modules = new Set<InstallModule>();
-    }
-  } else if (mode === "full") {
-    modules = new Set<InstallModule>(["page", "docs", "agent", "env", "readme", "gitignore"]);
-  } else if (mode === "script") {
-    modules = new Set<InstallModule>(["script"]);
-  } else if (mode === "minimal") {
+  let modules = new Set<InstallModule>(resolved.modules);
+  // Historical behaviour: `kuza new .` in an existing (non-Kuza) project only
+  // adds the dependency. An explicit target means the developer asked for a
+  // concrete project shape, so its files are still planned.
+  if (!targetName && mode === "standard" && detection.kind !== "empty") {
     modules = new Set<InstallModule>();
-  } else if (mode === "integration") {
-    modules = new Set<InstallModule>(["integration"]);
-  } else if (mode === "custom") {
-    if (requestedWith.length === 0) {
-      return failedReport(
-        { ...base, mode },
-        `Custom mode requires --with <modules>. Available: ${CUSTOM_MODULES.join(", ")}.`,
-      );
-    }
-    for (const name of requestedWith) modules.add(name as InstallModule);
   }
 
-  if (selectedIntegrations.length > 0 && mode !== "custom" && !modules.has("integration")) {
-    modules.add("integration");
-  }
-  if (mode === "custom" && selectedIntegrations.length > 0) {
-    modules.add("integration");
-  }
-  for (const name of requestedWithout) modules.delete(name as InstallModule);
+  if (selectedIntegrations.length > 0) modules.add("integration");
   if (selectedIntegrations.length > 0 && !modules.has("integration")) {
     return failedReport(
-      { ...base, mode },
+      { ...base, mode, target: targetName },
       "Integrations were requested but the integration module was disabled with --without integration.",
     );
   }
   if (modules.has("page") && modules.has("script")) {
-    return failedReport({ ...base, mode }, "Modules page and script cannot be combined: both create main.kuza.");
+    return failedReport({ ...base, mode, target: targetName }, "Modules page and script cannot be combined: both create main.kuza.");
   }
 
   // Планируем интеграции и их файлы/зависимости.
@@ -361,19 +253,27 @@ export function installProject(target: string | undefined, options: InstallOptio
       scripts: { ...(definition.scripts ?? {}) },
     }));
 
-  const planned = new Map<string, PlannedFile>();
-  const addPlanned = (file: PlannedFile): void => {
+  const basePlan = planBaseFiles([...modules], {
+    templates: loadTemplates([...modules]),
+    packageName: packageName(dir),
+    target: targetName,
+    docsHtml: modules.has("docs") ? docsHtml() : "",
+    agentTemplate: AGENTS_TEMPLATE,
+  });
+
+  const planned = new Map<string, { path: string; content: string; integration?: string }>();
+  const addPlanned = (file: { path: string; content: string; integration?: string }): void => {
     if (!planned.has(file.path)) planned.set(file.path, file);
   };
-  for (const file of baseFiles(modules, dir)) addPlanned(file);
+  for (const file of basePlan.files) addPlanned(file);
   for (const integration of integrationPlans) {
     for (const file of integration.files) {
       addPlanned({ ...file, integration: integration.definition.id });
     }
   }
 
-  // Существующий Kuza-проект в standard не трогаем вовсе (кроме явных режимов).
-  const preserveExistingKuza = detection.kind === "kuza" && mode === "standard";
+  // Существующий Kuza-проект в standard не трогаем вовсе (кроме явных режимов и --target).
+  const preserveExistingKuza = detection.kind === "kuza" && mode === "standard" && !targetName;
 
   const created: string[] = [];
   const updated: string[] = [];
@@ -505,15 +405,7 @@ export function installProject(target: string | undefined, options: InstallOptio
       }
     };
 
-    const wantsBaseScripts =
-      modules.has("page") ||
-      modules.has("script") ||
-      (freshEmpty && ["standard", "full", "script"].includes(mode)) ||
-      mode === "full" ||
-      mode === "script";
-    if (wantsBaseScripts) {
-      for (const [name, command] of Object.entries(BASE_SCRIPTS)) addScript(name, command);
-    }
+    for (const [name, command] of Object.entries(basePlan.scripts)) addScript(name, command);
     for (const plan of integrationPlans) {
       for (const [name, command] of Object.entries(plan.scripts)) {
         addScript(name, command, plan.definition.id);
@@ -547,7 +439,13 @@ export function installProject(target: string | undefined, options: InstallOptio
     nextSteps.push("npm install", "npx kuza check", "npx kuza integrate <id>   # optional verified integration");
   } else if (mode === "minimal") {
     nextSteps.push("npm install", "npx kuza run <file>.kuza");
-  } else if (modules.has("page") || mode === "script") {
+  } else if (targetName === "backend") {
+    nextSteps.push("npm install", "npm run dev   # kuza serve server.kuza", "npx kuza integrate express   # optional");
+  } else if (targetName === "fullstack") {
+    nextSteps.push("npm install", "npm run dev   # frontend on http://localhost:5173", "npm run server   # HTTP API from server.kuza");
+  } else if (targetName === "mobile") {
+    nextSteps.push("npm install", "npm run dev   # open on a phone or device toolbar", "npm run build   # deployable PWA in dist/");
+  } else if (modules.has("page") || modules.has("mobile") || mode === "script") {
     nextSteps.push("npm install", mode === "script" ? "npx kuza run main.kuza" : "npm run dev");
   } else if (existingIntegrationPlans.length > 0 && modules.size === 1) {
     nextSteps.push("npm install");
@@ -559,7 +457,7 @@ export function installProject(target: string | undefined, options: InstallOptio
   } else {
     nextSteps.push("npm install", "npx kuza check");
   }
-  if (mode === "full" && detection.kind !== "empty") {
+  if (mode === "full" && detection.kind !== "empty" && !targetName) {
     nextSteps.push("npm run dev");
   }
 
@@ -568,6 +466,7 @@ export function installProject(target: string | undefined, options: InstallOptio
     dryRun,
     dir,
     mode,
+    target: targetName,
     detection,
     created: created.sort(),
     updated: updated.sort(),
@@ -664,8 +563,12 @@ export function formatInstallReport(report: InstallReport): string {
     return lines.join("\n");
   }
   const kind = report.detection.kind;
-  lines.push(`Detected: ${kind}${report.detection.frameworks.length ? ` [${report.detection.frameworks.join(", ")}]` : ""} (${report.dir})`);
-  lines.push(`Mode: ${report.mode}${report.dryRun ? " (dry run — nothing written)" : ""}`);
+  lines.push(
+    `Detected: ${kind}${report.detection.frameworks.length ? ` [${report.detection.frameworks.join(", ")}]` : ""} (${report.dir})`,
+  );
+  lines.push(
+    `Mode: ${report.mode}${report.target ? ` · target: ${report.target}` : ""}${report.dryRun ? " (dry run — nothing written)" : ""}`,
+  );
   if (report.created.length) lines.push(`Created: ${report.created.join(", ")}`);
   if (report.updated.length) lines.push(`Updated: ${report.updated.join(", ")}`);
   if (report.overwritten.length) lines.push(`Overwritten (--force): ${report.overwritten.join(", ")}`);

@@ -1,50 +1,51 @@
-# Бенчмарки Kuza
+# Kuza benchmarks
 
-Инструмент: `scripts/benchmarks.mjs`, запуск `npm run bench` (или
-`node scripts/benchmarks.mjs`). Это измерения, а не обещание
-производительности: числа зависят от машины, ОС и версии Node.
+Tool: `scripts/benchmarks.mjs`, run with `npm run bench` (or
+`node scripts/benchmarks.mjs`). These are measurements, not performance
+promises: numbers depend on the machine, OS and Node.js version.
 
-## Методология
+## Methodology
 
-- **Прогрев.** Перед замерами каждая операция выполняется 5 раз, чтобы JIT и
-  кэши file-system не искажали первые измерения.
-- **Повторы и медиана.** N повторов (по умолчанию 200; resolve-операции 2000,
-  async-запуск 20), затем печатается медиана, min и max. Медиана устойчивее к
-  выбросам, чем среднее.
-- **Что измеряется напрямую.** Компиляция (`compile`), разрешение
-  package.json (`parsePackageSpecifier` + `resolvePackageEntry`) и выполнение
-  (`run` с `wait`) вызываются через публичный API `kuza-core` без обёрток.
-- **ESM-кэш.** `import("pkg")` в одном процессе выполняется один раз, поэтому
-  «холодная загрузка» измеряется в дочернем процессе Node, а из результата
-  вычитается запуск пустого Node.
-- **Стартап отдельно.** Импорт `kuza-core` в дочернем процессе минус пустой
-  Node = стоимость загрузки фреймворка, отдельно от компиляции и выполнения.
-- **Память.** Дочерний процесс с `--expose-gc`: загрузка `lodash` + `zod`,
-  принудительный `gc()`, затем `heapUsed`. Три прогона, медиана минус baseline
-  пустого процесса. Без `gc()` числа были бы случайным мусором.
-- **Честность.** Числа не «оптимизируются» вручную; если метрика медленная,
-  она печатается как есть.
+- **Warm-up.** Before measurements, each operation runs 5 times so the JIT and
+  filesystem cache do not distort the first samples.
+- **Repetitions and median.** N repetitions (200 by default; 2000 for
+  resolve operations, 20 for async runs), then the median, min and max are
+  printed. The median is more robust to outliers than the mean.
+- **Direct measurements.** Compilation (`compile`), `package.json` resolution
+  (`parsePackageSpecifier` + `resolvePackageEntry`) and execution (`run` with
+  `wait`) are called through the public `kuza-core` API without wrappers.
+- **ESM cache.** `import("pkg")` runs once per process, so cold import cost is
+  measured in a child Node process with an empty Node run subtracted.
+- **Startup separately.** Importing `kuza-core` in a child process minus an
+  empty Node process gives the framework load cost, separate from compilation
+  and execution.
+- **Memory.** A child process with `--expose-gc`: load `lodash` + `zod`, force
+  `gc()`, then read `heapUsed`. Three runs, median minus the empty-process
+  baseline. Without `gc()` the numbers would include random garbage.
+- **Honesty.** Numbers are not tuned by hand; if a metric is slow, it is
+  reported as measured.
 
-## Пример результата
+## Example result
 
-Windows 11, Node.js 24.19.0, Intel Core i7-13620H (медианы):
+Windows 11, Node.js 24.19.0, Intel Core i7-13620H (medians):
 
-| Метрика | Результат |
+| Metric | Result |
 | --- | --- |
-| compile `.kuza` → JS | ~0.15 ms |
+| compile `.kuza` -> JS | ~0.15 ms |
 | resolve `lodash`/`semver` | ~0.001 ms |
 | resolve `zod`/`yaml` (exports) | ~0.004 ms |
-| run async `.kuza` с `wait 5ms` | ~15.5 ms |
+| run async `.kuza` with `wait 5ms` | ~15.5 ms |
 | cold import `semver` | ~93 ms |
-| heap после `lodash`+`zod` (gc) | ~5.8 MB |
+| heap after `lodash` + `zod` (gc) | ~5.8 MB |
 | cold import `kuza-core` | ~45 ms |
 
-`run` с `wait 5ms` ожидаемо занимает ~15 ms: это несколько последовательных
-таймеров в async-функции, а не стоимость компиляции. Сообщать эти числа как
-«Kuza быстрее/медленнее X» без одинакового сценария нельзя.
+`run` with `wait 5ms` taking about 15 ms is expected: it includes several
+sequential timers in the async function, not just compilation cost. These
+numbers should not be reported as "Kuza is faster/slower than X" without an
+identical scenario.
 
-## Что бенчмарк не покрывает
+## What the benchmark does not cover
 
-- Загрузку браузерного бандла и рендер DOM.
-- Реальные сетевые задержки и БД.
-- Пропускную способность сервера под нагрузкой.
+- Loading the browser bundle and rendering the DOM.
+- Real network latency and databases.
+- Server throughput under load.

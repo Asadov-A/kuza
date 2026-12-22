@@ -1,7 +1,7 @@
 {
   "name": "kuza-core",
-  "version": "0.5.8",
-  "description": "Компилятор и рантайм языка Kuza: лексер, парсер, генератор JavaScript",
+  "version": "6.0.0",
+  "description": "Kuza compiler and runtime: lexer, parser and JavaScript generator",
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.js",

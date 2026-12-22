@@ -99,14 +99,14 @@ export function languageKnowledge(): string {
     "- `while<cond> >> [ ... ]`, `for<:i = 0; i < 10; i++> >> [ ... ]`, `foreach<item : items> >> [ ... ]`.",
     "- Blocks are always `[ ... ]`, never `{ }`. Object literals are `{ key: value }`.",
     "- `try >> [ ... ] catch<e> >> [ ... ]`, `throw >> \"message\";`.",
-    "- Strings: \"text\" and `template ${js}`; interpolation in normal strings: \"Привет, {name}!\".",
+    "- Strings: \"text\" and `template ${js}`; interpolation in normal strings: \"Hello, {name}!\".",
     "- Table access: `user.name`, `items[0]`, slice `items[1..3]`, pipe `items |> filter<(x) -> x > 2>`.",
     "- Comments: `## text` or `// text`.",
     "- Operators: `+ - * / % **`, `== != < > <= >=`, `and or not`, `=` `+=` `-=` `*=` `/=` `++` `--`.",
     "",
     "## Tables are the default data model",
-    "- `:users = table<id, name, age>;` — columns. `insert into users values <1, \"Аня\", 17>;` adds a row.",
-    "- `insert into users <{ id: 2, name: \"Боря\" }>;` — add by column names.",
+    "- `:users = table<id, name, age>;` — columns. `insert into users values <1, \"Ava\", 17>;` adds a row.",
+    "- `insert into users <{ id: 2, name: \"Ben\" }>;` — add by column names.",
     "- `select name, age from users where age >= 18 order by age desc limit 10;`",
     "- `update users set age = 18 where id = 1;` and `delete from users where age < 18;`.",
     "- `tableSave >> <users, \"users.json\">;` and `:users = tableLoad >> \"users.json\";` — JSON storage.",
@@ -177,37 +177,37 @@ export function readProjectInstructions(root: string): LoadedInstruction[] {
   return found;
 }
 
-/** Шаблон AGENTS.md для новых проектов и `kuza agent --init`. */
-export const AGENTS_TEMPLATE = `# AGENTS.md — правила проекта на Kuza
+/** Template for AGENTS.md in new projects and `kuza agent --init`. */
+export const AGENTS_TEMPLATE = `# AGENTS.md — Kuza project rules
 
-Этот файл читает ИИ-агент Kuza (\`kuza agent "..."\`), как AGENTS.md в других
-инструментах. Держите здесь то, что агент должен знать о проекте.
+Kuza's AI agent (\`kuza agent "..."\`) reads this file, as do other tools that
+support AGENTS.md. Keep here what an agent needs to know about this project.
 
-## Что это за проект
+## What this project is
 
-- Сайт на языке Kuza (\`.kuza\` → JavaScript). Исходники: \`main.kuza\`, \`pages/*.kuza\`.
-- Данные — таблицы Kuza: \`table<...>\`, \`insert into\`, \`select\`, \`tableSave\`/\`tableLoad\`.
-- Не редактируйте \`dist/\` и \`node_modules/\` — они генерируются.
+- A Kuza website or app (\`.kuza\` → JavaScript). Sources: \`main.kuza\`, \`pages/*.kuza\`.
+- Data uses Kuza tables: \`table<...>\`, \`insert into\`, \`select\`, \`tableSave\`/\`tableLoad\`.
+- Do not edit \`dist/\` or \`node_modules/\` — they are generated.
 
-## Команды
+## Commands
 
-- \`npm run dev\` — локальный сервер с live reload.
-- \`npm run build\` — сборка в \`dist/\`.
-- \`npm run check\` — проверка всех \`.kuza\` (агент обязан прогнать её после правок).
-- \`kuza docs\` — полный справочник команд (\`public/docs.html\`).
-- \`kuza agent "задача"\` — этот агент.
+- \`npm run dev\` — local development server with live reload.
+- \`npm run build\` — build into \`dist/\`.
+- \`npm run check\` — check every \`.kuza\` file (the agent must run this after edits).
+- \`kuza docs\` — local command reference (\`public/docs.html\`).
+- \`kuza agent "task"\` — this agent.
 
-## Правила кода
+## Code rules
 
-- Переменные: \`:name = value;\`, команды: \`log >> value;\`, аргументы: \`cmd<a, b>\`.
-- Блоки — \`[ ... ]\`, условия — \`?cond >> [ ... ] || [ ... ]\`.
-- Только команды из справочника Kuza; не выдумывать новые.
-- Тексты и подписи — на языке проекта (по умолчанию русский).
-- Стили — в \`public/styles.css\`; классы передаются последним аргументом тега.
+- Variables: \`:name = value;\`, commands: \`log >> value;\`, arguments: \`cmd<a, b>\`.
+- Blocks are \`[ ... ]\`; conditions are \`?cond >> [ ... ] || [ ... ]\`.
+- Use only commands from the Kuza reference; do not invent new ones.
+- Text and labels use the project's language (English unless the project says otherwise).
+- Styles live in \`public/styles.css\`; classes are passed as the last tag argument.
 
-## Что нельзя
+## Do not
 
-- Менять \`.env\`, ключи и секреты.
-- Удалять файлы без явной просьбы.
-- Добавлять зависимости, если хватает встроенных команд.
+- Change \`.env\`, keys or secrets.
+- Delete files without an explicit request.
+- Add dependencies when built-in commands are enough.
 `;

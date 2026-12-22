@@ -26,6 +26,7 @@ import {
 } from "node:fs";
 import { basename, dirname, extname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { createServer } from "node:http";
+import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import {
   FILE_EXT,
@@ -47,8 +48,10 @@ import {
   type LoadedConfig,
 } from "./config.js";
 import { runAgentTask } from "./agent.js";
+import { androidCommand } from "./android.js";
 import { classifyIntent } from "./agent-intent.js";
 import { runAiQuestion } from "./ask.js";
+import { resolveAiConfig } from "./ai.js";
 import { docsHtml } from "./docs-html.js";
 import { openInBrowser } from "./open.js";
 import { startRepl } from "./repl.js";
@@ -73,6 +76,8 @@ import {
   readDeclarationsFile,
   readPackageManifest,
 } from "./adapters.js";
+import { targetLines } from "./project-plan.js";
+import { runNewWizard, type NewWizardResult } from "./wizard.js";
 
 const argv = process.argv.slice(2);
 let cachedConfig: LoadedConfig | undefined;
@@ -132,39 +137,66 @@ function printEntry(entry: { type: string; message: string }): void {
 
 function usage(): void {
   const ex = `main${FILE_EXT}`;
+  const line = (command: string, description: string): void => {
+    console.log(`  ${primary("kuza")} ${command.padEnd(38)} ${dim(description)}`);
+  };
   console.log("");
-  console.log(bold(`${NAME} ${CLI_VERSION}`) + dim(` (core ${VERSION}) — run ${NAME} programs`));
+  console.log(bold(`${NAME} ${CLI_VERSION}`) + dim(` (core ${VERSION}) — a language and toolkit for web, server and mobile apps`));
   console.log("");
-  console.log(`  ${primary("kuza")}                    ${dim("open the interactive REPL")}`);
-  console.log(`  ${primary("kuza")} new my-site        ${dim("create a project (modes: minimal|standard|full|integration|custom|script)")}`);
-  console.log(`  ${primary("kuza")} new . --mode minimal   ${dim("add only package.json/dependency to an existing project")}`);
-  console.log(`  ${primary("kuza")} new app --integration zod ${dim("create with a verified integration")}`);
-  console.log(`  ${primary("kuza")} integrations       ${dim("list, search and inspect library integrations")}`);
-  console.log(`  ${primary("kuza")} integrate zod      ${dim("safely add a verified integration to this project")}`);
-  console.log(`  ${primary("kuza")} inspect [id]       ${dim("integration/package versions, diagnostics and recommendations")}`);
-  console.log(`  ${primary("kuza")} adapters           ${dim("discover and validate third-party adapters (Adapter SDK)")}`);
-  console.log(`  ${primary("kuza")} types <file.kuza>  ${dim("generate .d.ts or analyze package types (--package)")}`);
-  console.log(`  ${primary("kuza")} remove              ${dim("remove kuza-lang from package.json, keep user files")}`);
-  console.log(`  ${primary("kuza")} start              ${dim("dev server (alias: dev)")}`);
-  console.log(`  ${primary("kuza")} build              ${dim("build into dist/")}`);
-  console.log(`  ${primary("kuza")} check              ${dim("check every .kuza file")}`);
-  console.log(`  ${primary("kuza")} serve ${ex}     ${dim("start an HTTP server")}`);
-  console.log(`  ${primary("kuza")} ai "question"      ${dim("AI assistant that reads your files")}`);
-    console.log(`  ${primary("kuza")} agent "task"      ${dim("AI developer: reads, edits, installs, checks")}`);
-  console.log(`  ${primary("kuza")} agent --init        ${dim("create AGENTS.md rules for the agent")}`);
-  console.log(`  ${primary("kuza")} agent --mode creative ${dim("precise|creative|engineering")}`);
-  console.log(`  ${primary("kuza")} doctor              ${dim("diagnose stale global install / PATH")}`);
-  console.log(`  ${primary("kuza")} upgrade            ${dim("update kuza-lang in this project")}`);
-  console.log(`  ${primary("kuza")} docs               ${dim("open local docs in the browser")}`);
-  console.log(`  ${primary("kuza")} run ${ex}       ${dim("execute a file")}`);
-  console.log(`  ${primary("kuza")} build ${ex}     ${dim("build a console program")}`);
-  console.log(`  ${primary("kuza")} build ${ex} --lib   ${dim("ES module for React/Vue/Svelte/Node")}`);
-  console.log(`  ${primary("kuza")} help               ${dim("this help")}`);
+  console.log(bold("Create a project"));
+  line("new <folder>", "interactive project setup (aliases: init, create)");
+  line("new <folder> --target frontend", "website / browser app starter");
+  line("new <folder> --target backend", "HTTP server starter (server.kuza)");
+  line("new <folder> --target mobile", "installable mobile web app (PWA foundation)");
+  line("new <folder> --target fullstack", "frontend + backend in one project");
+  line("new <folder> --target custom --with page,server", "choose modules explicitly");
+  line("new <folder> --integration zod", "add a verified integration while creating");
+  line("new . --mode minimal", "add only package.json + kuza-lang to an existing project");
+  line("new --list-targets", "print available development targets");
   console.log("");
+  console.log(bold("Develop"));
+  line("", "interactive REPL");
+  line("start | dev", "dev server at http://localhost:5173");
+  line("build", "build the current project into dist/");
+  line("run " + ex, "run a file");
+  line("check", "compile every .kuza file without running");
+  line("serve " + ex, "start an HTTP server from routes");
+  line("android init|sync|build", "package the web app with Capacitor for Android");
+  line("watch " + ex + " [--web]", "rebuild or rerun on change");
+  console.log("");
+  console.log(bold("Integrations and packages"));
+  line("integrations", "list verified integrations and the roadmap catalog");
+  line("integrate <id>", "safely add a verified integration (alias: add)");
+  line("inspect [id]", "check installed versions, diagnostics and recommendations");
+  line("adapters", "discover and validate third-party adapters (Adapter SDK)");
+  line("types <file.kuza>", "generate .d.ts, or analyze a package with --package");
+  line("remove", "remove kuza-lang from package.json, keep your files");
+  console.log("");
+  console.log(bold("Docs and AI"));
+  line("docs", "open the local reference (public/docs.html) in your browser");
+  line("welcome", "open the bundled offline Kuza welcome page");
+  line('ai "question"', "AI assistant that reads your project files");
+  line("ai --doctor", "show AI provider configuration and how to fix it");
+  line('agent "task"', "AI developer: reads, edits, installs and checks (alias: do)");
+  line("agent --init", "create AGENTS.md rules for the agent");
+  line("agent --mode creative", "precise | creative | engineering");
+  line("agent --doctor", "AI setup plus project context overview");
+  console.log("");
+  console.log(bold("Maintenance"));
+  line("doctor", "diagnose stale global install / PATH issues");
+  line("upgrade", "update kuza-lang in this project");
+  line("help", "show this help");
+  line("--version", "show CLI and core versions");
+  console.log("");
+  console.log(dim("Installation modes: ") + code("minimal") + dim(" dependency only · ") +
+    code("standard") + dim(" smart starter · ") + code("full") + dim(" all starter files · ") +
+    code("integration") + dim(" one integration · ") + code("custom") + dim(" --with modules · ") +
+    code("script") + dim(" console program"));
   console.log(dim("Shortcuts: n new · d dev · b build · c check · r run · s serve · a ai · g agent · u upgrade"));
   console.log("");
-  console.log(dim("First site: ") + code("npm install kuza-lang && npm run dev"));
-  console.log(dim("Docs: ") + code("kuza docs") + dim(" or START.md in the project folder"));
+  console.log(dim("Typical flow: ") + code("npm install kuza-lang") + dim(" → ") +
+    code("npx kuza new my-app --target fullstack") + dim(" → ") + code("npm install && npm run dev"));
+  console.log(dim("More: ") + code("kuza new --help") + dim(" · ") + code("kuza integrations") + dim(" · ") + code("kuza docs"));
   console.log("");
 }
 
@@ -215,6 +247,164 @@ function doctorCommand(): void {
       console.log(dim("or simply use npx kuza until the global install is updated."));
     }
   }
+  console.log("");
+}
+
+function newHelp(): void {
+  console.log("");
+  console.log(bold("kuza new") + dim(" — create a Kuza project or add Kuza to an existing one"));
+  console.log("");
+  console.log("Usage:");
+  console.log(`  kuza new [folder] [--target frontend|backend|mobile|fullstack|custom] [options]`);
+  console.log("");
+  console.log(bold("Development targets"));
+  for (const line of targetLines()) console.log("  " + line);
+  console.log("  custom     Pick individual modules with --with");
+  console.log("");
+  console.log(bold("Options"));
+  console.log("  --target <name>         Project shape (frontend, backend, mobile, fullstack, custom)");
+  console.log("  --mode <mode>           minimal | standard | full | integration | custom | script");
+  console.log("  --integration <id>      Add a verified integration (repeatable or comma-separated)");
+  console.log("  --with <modules>        Modules for custom: page,script,server,mobile,docs,agent,env,readme,gitignore");
+  console.log("  --without <modules>     Remove modules from the default plan");
+  console.log("  --dir <folder>          Target folder (same as the positional argument)");
+  console.log("  --interactive           Force the interactive setup wizard");
+  console.log("  --dry-run               Show the plan without writing files");
+  console.log("  --force                 Overwrite existing files (use with care)");
+  console.log("  --allow-root            Allow writing to a monorepo workspace root");
+  console.log("  --json                  Print the install report as JSON");
+  console.log("  --list-targets          List development targets and exit");
+  console.log("");
+  console.log(bold("Modes"));
+  console.log("  standard    New/empty folder: full starter. Existing project: dependency only.");
+  console.log("  minimal     Add package.json + kuza-lang only. No files, no scripts.");
+  console.log("  full        Add every starter file; existing files are kept unless --force.");
+  console.log("  integration Requires --integration <id>; adds only that integration.");
+  console.log("  custom      Exact modules via --with (and optional --without).");
+  console.log("  script      Console program (main.kuza compiled from main-script.kuza).");
+  console.log("");
+  console.log(bold("Examples"));
+  console.log(code("kuza new my-site") + dim("                         # interactive setup in a terminal"));
+  console.log(code("kuza new api --target backend --integration express"));
+  console.log(code("kuza new shop --target fullstack --integration zod"));
+  console.log(code("kuza new app --target mobile"));
+  console.log(code("kuza new . --mode minimal") + dim("                # add Kuza to an existing project"));
+  console.log("");
+}
+
+function typesHelp(): void {
+  console.log("");
+  console.log(bold("kuza types") + dim(" — generate .d.ts declarations or analyze an installed package"));
+  console.log("");
+  console.log("Usage:");
+  console.log("  kuza types <file.kuza> [--out <folder>] [--stdout] [--json]");
+  console.log("  kuza types --package <name> [--dir <folder>] [--json]");
+  console.log("");
+  console.log(bold("Options"));
+  console.log("  --package <name>        Analyze the .d.ts of an installed npm package");
+  console.log("  --out <folder>          Write declarations to a folder (default: next to the .kuza file)");
+  console.log("  --stdout                Print declarations instead of writing a file");
+  console.log("  --dir <folder>          Project folder used with --package (default: current directory)");
+  console.log("  --json                  Print the result as JSON");
+  console.log("  --help, -h              Show this help");
+  console.log("");
+  console.log(bold("Examples"));
+  console.log(code("kuza types main.kuza") + dim("                       # writes main.d.ts"));
+  console.log(code("kuza types main.kuza --out dist/types --json"));
+  console.log(code("kuza types --package zod --json") + dim("            # inspect installed types"));
+  console.log("");
+}
+
+function removeHelp(): void {
+  console.log("");
+  console.log(bold("kuza remove") + dim(" — remove kuza-lang from package.json and keep your files"));
+  console.log("");
+  console.log("Usage:");
+  console.log("  kuza remove [folder] [--dry-run] [--json]");
+  console.log("");
+  console.log(bold("Options"));
+  console.log("  --dir <folder>          Project folder (default: current directory)");
+  console.log("  --dry-run               Show what would change without editing package.json");
+  console.log("  --json                  Print the removal report as JSON");
+  console.log("  --help, -h              Show this help");
+  console.log("");
+  console.log(bold("Examples"));
+  console.log(code("kuza remove") + dim("                               # remove from the current project"));
+  console.log(code("kuza remove --dry-run --json"));
+  console.log("");
+  console.log(dim("Alias: uninstall. Only the kuza-lang dependency is removed; your source files stay intact."));
+  console.log("");
+}
+
+function integrateHelp(): void {
+  console.log("");
+  console.log(bold("kuza integrate") + dim(" — safely add a verified integration to a project"));
+  console.log("");
+  console.log("Usage:");
+  console.log("  kuza integrate <id> [folder] [options]");
+  console.log("  kuza integrate <id> --check [folder] [--json]");
+  console.log("");
+  console.log(bold("Options"));
+  console.log("  --check                 Show package status and recommendations without writing");
+  console.log("  --dir <folder>          Target project folder (default: current directory)");
+  console.log("  --dry-run               Show the install plan without writing files");
+  console.log("  --force                 Overwrite existing files (use with care)");
+  console.log("  --allow-root            Allow writing to a monorepo workspace root");
+  console.log("  --json                  Print the install report as JSON");
+  console.log("  --help, -h              Show this help");
+  console.log("");
+  console.log(bold("Examples"));
+  console.log(code("kuza integrations") + dim("                          # list verified integrations"));
+  console.log(code("kuza integrate zod") + dim("                        # add zod and its example files"));
+  console.log(code("kuza integrate express --check --json"));
+  console.log("");
+  console.log(dim("Alias: add. Only verified integrations install; candidate and planned entries are refused."));
+  console.log("");
+}
+
+function maskSecret(value: string | undefined): string {
+  if (!value) return "(not set)";
+  if (value.length <= 8) return "****";
+  return `${value.slice(0, 4)}…${value.slice(-4)}`;
+}
+
+/** `kuza ai --doctor` / `kuza agent --doctor`: explain AI configuration without calling a provider. */
+function aiDoctorCommand(): void {
+  const config = resolveAiConfig();
+  console.log("");
+  console.log(bold("Kuza AI doctor") + dim(" — configuration and project context"));
+  if (config) {
+    console.log(success(`✓ AI is configured (${config.provider})`));
+    console.log(`  model:   ${config.model}`);
+    console.log(`  baseUrl: ${config.baseUrl}`);
+    console.log(`  key:     ${maskSecret(config.apiKey)}`);
+  } else {
+    console.log(warning("AI is not configured. Kuza itself works without any AI key."));
+    console.log(dim("To enable `kuza ai` and `kuza agent`:"));
+    console.log("  1. Copy .env.example to .env (or export variables in your shell).");
+    console.log("  2. Set one of: KUZA_AI_KEY, OPENAI_API_KEY, ANTHROPIC_API_KEY.");
+    console.log("  3. Optional: KUZA_AI_PROVIDER=openai|anthropic, KUZA_AI_MODEL, KUZA_AI_BASE_URL.");
+  }
+  const routing = ["KUZA_AI_ROUTE", "KUZA_AI_MODE", "KUZA_AI_MODEL_SIMPLE", "KUZA_AI_MODEL", "KUZA_AI_MODEL_COMPLEX"]
+    .filter((name) => process.env[name])
+    .map((name) => `${name}=${process.env[name]}`);
+  if (routing.length) console.log("  routing: " + routing.join(" · "));
+
+  console.log("");
+  console.log(bold("Project context"));
+  const instructions = ["AGENTS.md", "KUZA.md", "CLAUDE.md", join("docs", "AGENTS.md")];
+  const found = instructions.filter((name) => existsSync(join(process.cwd(), name)));
+  console.log(`  instructions: ${found.length ? found.join(", ") : "(none — run `kuza agent --init`)"}`);
+  console.log(`  .env:         ${existsSync(join(process.cwd(), ".env")) ? "present" : "not found"}`);
+  const entries = existsSync(join(process.cwd(), "main.kuza"))
+    ? "main.kuza"
+    : existsSync(join(process.cwd(), "server.kuza"))
+      ? "server.kuza"
+      : "(no entry .kuza file found)";
+  console.log(`  entry:        ${entries}`);
+  console.log(`  integrations: ${VERIFIED_INTEGRATIONS.length} verified · inspect with \`kuza integrations --installed\``);
+  console.log("");
+  console.log(dim('Try: kuza ai "explain main.kuza"  ·  kuza agent "add a /health route" --yes'));
   console.log("");
 }
 
@@ -750,6 +940,7 @@ const VALUE_FLAGS = new Set([
   "--with",
   "--without",
   "--dir",
+  "--name",
   "--target",
   "--search",
   "--category",
@@ -765,6 +956,10 @@ function parseCliArgs(args: string[]): ParsedCliArgs {
   const flags = new Set<string>();
   for (let index = 0; index < args.length; index++) {
     const arg = args[index]!;
+    if (arg === "-h") {
+      flags.add(arg);
+      continue;
+    }
     if (!arg.startsWith("--")) {
       positionals.push(arg);
       continue;
@@ -816,15 +1011,46 @@ function printInstallReport(report: InstallReport, asJson: boolean): void {
   if (!report.ok) process.exitCode = 1;
 }
 
-function runInstallCli(args: string[], jsonFlag = false): void {
+async function runInstallCli(args: string[], jsonFlag = false): Promise<void> {
   const parsed = parseCliArgs(args);
-  const target = parsed.positionals[0] ?? parsed.values["--target"]?.[0] ?? parsed.values["--dir"]?.[0];
+  if (parsed.flags.has("--help") || parsed.flags.has("-h")) {
+    newHelp();
+    return;
+  }
+  if (parsed.flags.has("--list-targets")) {
+    console.log(bold("Development targets"));
+    for (const line of targetLines()) console.log("  " + line);
+    console.log("  custom     Pick individual modules with --with");
+    return;
+  }
+
+  const devTarget = parsed.values["--target"]?.[0];
+  const dir =
+    parsed.positionals[0] ??
+    parsed.values["--name"]?.[0] ??
+    parsed.values["--dir"]?.[0];
   const mode = parsed.values["--mode"]?.[0] ?? (parsed.flags.has("--script") ? "script" : undefined);
-  const report = installProject(target, {
-    mode,
-    integrations: listFlag(parsed, "--integration", "--integrations"),
-    with: listFlag(parsed, "--with"),
-    without: listFlag(parsed, "--without"),
+
+  const wantsInteractive =
+    parsed.flags.has("--interactive") ||
+    (args.length === 0 &&
+      Boolean(process.stdin.isTTY) &&
+      Boolean(process.stdout.isTTY) &&
+      !parsed.flags.has("--json"));
+
+  let wizard: NewWizardResult | null = null;
+  if (wantsInteractive) {
+    wizard = await runNewWizard();
+    if (!wizard) return;
+  }
+
+  const report = installProject(wizard ? wizard.dir : dir, {
+    mode: wizard ? undefined : mode,
+    target: wizard ? wizard.target : devTarget,
+    with: wizard?.with ?? (wizard ? undefined : listFlag(parsed, "--with")),
+    integrations: wizard ? wizard.integrations : listFlag(parsed, "--integration", "--integrations"),
+    without: wizard ? undefined : listFlag(parsed, "--without"),
+    scriptOnly: parsed.flags.has("--script"),
     force: parsed.flags.has("--force"),
     dryRun: parsed.flags.has("--dry-run"),
     allowRoot: parsed.flags.has("--allow-root"),
@@ -888,7 +1114,7 @@ function integrationsCommand(args: string[]): void {
   for (const item of verified) {
     const installed = installedPackageVersion(process.cwd(), item.packageName);
     console.log(
-      `  ${primary(item.id.padEnd(14))} ${item.category.padEnd(15)} ${item.packageName}@${item.testedWith ?? "?"}  ${item.summary}` +
+      `  ${primary(item.id.padEnd(14))} ${item.category.padEnd(15)} ${item.packageName}@${item.testedWith ?? "?"}  ${integrationSummary(item).summary}` +
         (installed ? dim(`  [installed ${installed}]`) : ""),
     );
     console.log(dim(`                 install: kuza integrate ${item.id}   docs: ${item.docs}`));
@@ -897,7 +1123,7 @@ function integrationsCommand(args: string[]): void {
   console.log(bold("Catalog / roadmap") + dim(" — not verified yet; `kuza integrate` refuses these until tested:"));
   for (const item of roadmap) {
     console.log(
-      `  ${item.id.padEnd(20)} ${item.status.padEnd(9)} ${item.category.padEnd(15)} ${item.summary}`,
+      `  ${item.id.padEnd(20)} ${item.status.padEnd(9)} ${item.category.padEnd(15)} ${integrationSummary(item).summary}`,
     );
   }
   console.log("");
@@ -977,7 +1203,7 @@ async function adaptersCommand(args: string[]): Promise<void> {
           skipped: [],
           errors: entry.conflicts,
           dryRun: parsed.flags.has("--dry-run"),
-          message: "Конфликт адаптеров: применение остановлено.",
+          message: "Adapter conflict: apply stopped.",
         });
         continue;
       }
@@ -1089,6 +1315,10 @@ async function adaptersCommand(args: string[]): Promise<void> {
 
 function typesCommand(args: string[]): void {
   const parsed = parseCliArgs(args);
+  if (parsed.flags.has("--help") || parsed.flags.has("-h")) {
+    typesHelp();
+    return;
+  }
   const asJson = parsed.flags.has("--json");
   const packageSpec = parsed.values["--package"]?.[0];
   const dir = parsed.values["--dir"]?.[0] ?? process.cwd();
@@ -1177,12 +1407,16 @@ function typesCommand(args: string[]): void {
   }
   console.log(success(`✓ Generated ${relative(process.cwd(), outFile)} (${result.declarations.length} declarations)`));
   const anyCount = result.diagnostics?.filter((item) => item.message.includes("any")).length ?? 0;
-  if (anyCount > 0) console.log(warning(`  ${anyCount} типов не выведено (any) — см. --json diagnostics.`));
+  if (anyCount > 0) console.log(warning(`  ${anyCount} types were not inferred (any) — see --json diagnostics.`));
   console.log(dim("Use it from TypeScript: import { ... } from \"./module\"; (build the JS with kuza build --lib)."));
 }
 
 function integrateCommand(args: string[]): void {
   const parsed = parseCliArgs(args);
+  if (parsed.flags.has("--help") || parsed.flags.has("-h")) {
+    integrateHelp();
+    return;
+  }
   const id = parsed.positionals[0];
   if (!id) {
     fail("Specify an integration: kuza integrate zod (list: kuza integrations)");
@@ -1219,6 +1453,10 @@ function integrateCommand(args: string[]): void {
 
 function removeCommand(args: string[]): void {
   const parsed = parseCliArgs(args);
+  if (parsed.flags.has("--help") || parsed.flags.has("-h")) {
+    removeHelp();
+    return;
+  }
   const target = parsed.positionals[0] ?? parsed.values["--dir"]?.[0];
   const report = uninstallProject(target, { dryRun: parsed.flags.has("--dry-run") });
   if (parsed.flags.has("--json")) {
@@ -1270,7 +1508,11 @@ async function main(): Promise<void> {
   }
 
   if (first === "new" || first === "create" || first === "init") {
-    runInstallCli(rest);
+    await runInstallCli(rest);
+    return;
+  }
+  if (first === "android") {
+    androidCommand(rest[0]);
     return;
   }
 
@@ -1336,6 +1578,10 @@ async function main(): Promise<void> {
   }
 
   if (first === "ai" || first === "ask") {
+    if (rest.includes("--doctor")) {
+      aiDoctorCommand();
+      return;
+    }
     const files: string[] = [];
     const words: string[] = [];
     for (let index = 0; index < rest.length; index++) {
@@ -1372,6 +1618,14 @@ async function main(): Promise<void> {
     return;
   }
 
+  if (first === "welcome") {
+    const path = fileURLToPath(new URL("../templates/welcome/index.html", import.meta.url));
+    if (!existsSync(path)) return fail("Welcome page is missing. Reinstall kuza-lang or run npm run site in the repository.");
+    openInBrowser(path);
+    console.log("Kuza welcome page: " + path);
+    return;
+  }
+
   if (first === "docs") {
     const folder = join(process.cwd(), "public");
     const path = join(folder, "docs.html");
@@ -1386,6 +1640,10 @@ async function main(): Promise<void> {
   }
 
   if (first === "agent" || first === "do") {
+    if (rest.includes("--doctor")) {
+      aiDoctorCommand();
+      return;
+    }
     const taskWords: string[] = [];
     for (let index = 0; index < rest.length; index++) {
       const arg = rest[index]!;

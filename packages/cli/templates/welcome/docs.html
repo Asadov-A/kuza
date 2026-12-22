@@ -1,0 +1,2305 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="dark" />
+<title>Kuza 6.0.0 - documentation</title>
+<style>
+:root{--bg:#090a0c;--panel:#101317;--panel-2:#14181d;--line:rgba(244,241,234,.11);--line-strong:rgba(244,241,234,.2);--text:#f4f1ea;--muted:#98a1ab;--faint:#68717c;--accent:#ff6b2c;--accent-soft:#ffb38f;--green:#43d17c;--amber:#ffd166;--mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",Menlo,monospace;--sans:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.68 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--accent-soft);text-decoration:none}
+a:hover{text-decoration:underline}
+code,pre{font-family:var(--mono)}
+button{font:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.skip{position:fixed;left:14px;top:-50px;z-index:200;background:var(--accent);color:#1a0a03;padding:8px 12px;border-radius:7px;font-weight:700}
+.skip:focus{top:12px}
+.layout{display:grid;grid-template-columns:286px minmax(0,1fr);min-height:100vh}
+.sidebar{position:sticky;top:0;height:100vh;overflow:auto;background:#0b0d10;border-right:1px solid var(--line);padding:22px 16px 32px;scrollbar-width:thin;scrollbar-color:#2e343d transparent}
+.brand{display:flex;align-items:center;gap:9px;padding:2px 6px}
+.brand svg{width:27px;height:27px;border-radius:6px;flex:none}
+.brand b{font-size:20px;font-weight:800;letter-spacing:-.04em;color:#fff}
+.brand span{margin-left:auto;font:600 10px var(--mono);color:var(--accent-soft);border:1px solid rgba(255,107,44,.3);background:rgba(255,107,44,.08);border-radius:99px;padding:3px 7px}
+.search-wrap{position:sticky;top:0;z-index:5;background:#0b0d10;padding:16px 0 12px;margin-top:8px}
+.search-box{position:relative}
+.search-box input{width:100%;background:#080a0c;border:1px solid var(--line-strong);color:var(--text);border-radius:9px;padding:10px 58px 10px 12px;font-size:13.5px;outline:none}
+.search-box input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,107,44,.12)}
+.search-box input::placeholder{color:var(--faint)}
+.search-box kbd{position:absolute;right:9px;top:50%;transform:translateY(-50%);font:600 10px var(--mono);color:var(--faint);border:1px solid var(--line);border-radius:5px;padding:3px 5px;background:var(--panel);pointer-events:none}
+.search-status{color:var(--faint);font-size:11.5px;margin:8px 2px 0;line-height:1.45}
+.nav-group{margin-top:14px}
+.nav-label{display:block;color:var(--faint);font:600 10px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.11em;padding:0 8px 6px}
+.sidebar nav{display:flex;flex-direction:column;gap:1px}
+.sidebar nav a{color:var(--muted);padding:6px 9px;border-radius:7px;font-size:13px;border-left:2px solid transparent}
+.sidebar nav a:hover{color:var(--text);background:rgba(255,255,255,.045);text-decoration:none}
+.sidebar nav a[aria-current="true"]{color:var(--text);background:rgba(255,107,44,.1);border-left-color:var(--accent)}
+.sidebar-foot{margin-top:20px;padding:12px 8px 0;border-top:1px solid var(--line);color:var(--faint);font-size:11.5px;line-height:1.55}
+.sidebar-foot code{color:var(--accent-soft);font-size:11px}
+.main{min-width:0;padding:36px clamp(20px,4vw,58px) 100px;max-width:1220px}
+.mobile-bar{display:none}
+.hero-head{border-bottom:1px solid var(--line);padding-bottom:26px;margin-bottom:28px}
+.hero-head h1{font-size:clamp(32px,5vw,50px);line-height:1.04;letter-spacing:-.05em;margin:0;font-weight:800;color:#fff}
+.lead{color:var(--muted);font-size:16.5px;max-width:780px;margin:16px 0 0}
+.hero-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.pill{font:600 11px var(--mono);color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:5px 9px;background:rgba(255,255,255,.025)}
+.pill b{color:var(--text)}
+.panel{background:linear-gradient(150deg,var(--panel-2),#0d1014);border:1px solid var(--line);border-radius:14px;padding:24px;margin-bottom:18px;scroll-margin-top:24px}
+.panel h2{font-size:22px;letter-spacing:-.025em;margin:0 0 14px;color:#fff;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.panel h2 .num{display:inline-grid;place-items:center;min-width:28px;height:24px;padding:0 6px;border-radius:6px;background:rgba(255,107,44,.1);border:1px solid rgba(255,107,44,.25);color:var(--accent-soft);font:700 10px var(--mono)}
+h3{font-size:13px;margin:24px 0 9px;color:var(--accent-soft);font-family:var(--mono);text-transform:uppercase;letter-spacing:.09em}
+p{margin:10px 0}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+pre{background:#07090b;border:1px solid var(--line);border-radius:9px;padding:13px 15px;overflow:auto;margin:10px 0 0;line-height:1.65}
+pre code{font:12.5px/1.65 var(--mono);color:#d7dfe7}
+:not(pre)>code{font-size:.9em;color:var(--accent-soft);background:rgba(255,107,44,.08);border:1px solid rgba(255,107,44,.16);border-radius:5px;padding:1px 5px}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font:600 10.5px var(--mono);text-transform:uppercase;letter-spacing:.08em;background:rgba(255,255,255,.02);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td code{white-space:nowrap}
+.cell-note{display:block;color:var(--faint);font-size:12px;margin-top:4px;line-height:1.45}
+.tag{display:inline-block;font:600 10px var(--mono);padding:3px 6px;border-radius:5px;border:1px solid var(--line-strong);white-space:nowrap}
+.tag-ok{color:#9fe7bc;border-color:rgba(67,209,124,.3);background:rgba(67,209,124,.07)}
+.tag-warn{color:#ffe1a1;border-color:rgba(255,209,102,.3);background:rgba(255,209,102,.07)}
+.callout{border-left:2px solid var(--accent);padding:10px 14px;background:rgba(255,107,44,.055);border-radius:0 8px 8px 0;color:#c7c0b8;font-size:13.5px;margin-top:14px}
+.callout strong{color:var(--text)}
+.callout.warn{border-left-color:var(--amber);background:rgba(255,209,102,.045);color:#c9c1ad}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px}
+.grid.two{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.doc-card,.cmd{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:15px;min-width:0}
+.doc-card.small{padding:13px}
+.cmd-head{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+.cmd-head code{color:#ffc39f;font-size:13px;font-weight:600;overflow-wrap:anywhere}
+.alias{font:500 10px var(--mono);color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:2px 7px}
+.cmd-desc{color:var(--muted);font-size:13px;margin:8px 0 0;line-height:1.55}
+.doc-card pre,.cmd pre{margin-top:9px;padding:8px 10px}
+.doc-card pre code,.cmd pre code{font-size:11.5px}
+.cat{margin:30px 0 0;scroll-margin-top:24px}
+.cat-head{display:flex;align-items:baseline;gap:10px;margin-bottom:10px;border-bottom:1px solid var(--line);padding-bottom:8px}
+.cat-head h3{margin:0;font-size:15px;letter-spacing:-.01em;text-transform:none;color:#fff}
+.cat-head .count{font:500 11px var(--mono);color:var(--faint)}
+.back-top{margin-left:auto;font-size:11px;color:var(--faint)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);border:1px solid var(--line);background:rgba(255,255,255,.025);border-radius:99px;padding:4px 9px}
+.chip span{font:600 10px var(--mono);color:var(--faint)}
+.chip:hover{color:var(--text);border-color:var(--line-strong);text-decoration:none}
+.commands-toolbar{position:sticky;top:0;z-index:4;background:rgba(13,16,20,.94);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:11px;padding:12px 14px;margin-top:14px}
+.commands-toolbar input{width:100%;background:#080a0c;border:1px solid var(--line-strong);color:var(--text);border-radius:8px;padding:10px 12px;font-size:14px;outline:none}
+.commands-toolbar input:focus{border-color:var(--accent)}
+.commands-toolbar .hint{color:var(--faint);font-size:12px;margin:8px 0 0}
+.empty{display:none;color:var(--muted);padding:26px 10px;text-align:center;border:1px dashed var(--line-strong);border-radius:11px;margin-top:16px}
+.empty.show{display:block}
+.search-hidden{display:none!important}
+.footer-note{color:var(--faint);font-size:12px;border-top:1px solid var(--line);margin-top:34px;padding-top:18px}
+kbd{font:600 10px var(--mono);border:1px solid var(--line);border-radius:4px;padding:1px 4px;color:var(--muted)}
+@media(max-width:940px){
+  .layout{grid-template-columns:1fr}
+  .mobile-bar{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:20;background:rgba(9,10,12,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:10px 16px}
+  .mobile-bar .brand{padding:0}
+  .mobile-bar button{margin-left:auto;background:transparent;border:1px solid var(--line-strong);color:var(--text);border-radius:7px;padding:6px 10px;font-size:12.5px;cursor:pointer}
+  .sidebar{display:none;position:fixed;left:0;right:0;top:49px;bottom:0;height:auto;z-index:19;border-right:0}
+  .sidebar.open{display:block}
+  .sidebar nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:2px}
+  .main{padding:26px 18px 80px}
+}
+@media(max-width:600px){
+  .panel{padding:17px;border-radius:12px}
+  .grid{grid-template-columns:1fr}
+  .commands-toolbar{position:static}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+/* Shared Kuza palette and restrained document layout. */
+:root{--bg:#101417;--panel:#171c20;--panel-2:#171c20;--line:#30363b;--line-strong:#41484e;--text:#f1eee8;--muted:#a2a9af;--faint:#818a92;--accent:#fb923c;--accent-soft:#fb923c;--green:#a2a9af;--amber:#fb923c}
+html{scroll-behavior:auto}
+.layout{grid-template-columns:250px minmax(0,1fr)}
+.sidebar,.search-wrap{background:var(--bg)}
+.sidebar{padding:24px 16px;border-right:1px solid var(--line)}
+.brand span,.pill,.panel h2 .num,.tag,.chip,.alias{background:transparent;border-color:var(--line);color:var(--muted);border-radius:5px}
+.sidebar nav a{border-radius:4px;padding:5px 9px}
+.sidebar nav a[aria-current="true"]{background:var(--panel);border-left-color:var(--accent)}
+.main{max-width:1100px;padding:48px clamp(24px,5vw,68px) 80px}
+.hero-head h1{color:var(--text);font-weight:700}
+.hero-meta{display:none}
+.panel{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:0 0 28px;margin:0 0 30px}
+.panel h2{color:var(--text);font-weight:650}
+.panel h2 .num{border:0;min-width:0;height:auto;padding:0;color:var(--faint)}
+.doc-card,.cmd{background:var(--panel);border-radius:6px}
+pre,.search-box input,.commands-toolbar input{background:var(--panel);border-radius:6px}
+.commands-toolbar,.mobile-bar{background:var(--bg);backdrop-filter:none}
+.callout,.callout.warn{background:transparent;border-left-color:var(--accent);color:var(--muted)}
+.cmd-head code,:not(pre)>code{color:var(--accent);background:transparent;border-color:transparent}
+.tag-ok,.tag-warn{background:transparent;color:var(--muted);border-color:var(--line)}
+@media(max-width:940px){.layout{grid-template-columns:1fr}}
+.layout{grid-template-columns:268px minmax(0,1fr)}
+.sidebar{background:#151a1e;padding:26px 20px}
+.brand{margin-bottom:14px}
+.brand span{border:0;color:var(--faint)}
+.search-wrap{background:#151a1e;margin:0;padding:0 0 12px}
+.search-box input{background:var(--bg);padding:11px 34px 11px 12px}
+.search-status{font-size:11px}
+.nav-group{margin-top:20px}
+.nav-group a{display:block}
+.nav-label{color:var(--accent);letter-spacing:.1em}
+.sidebar nav a{padding:7px 10px}
+.sidebar nav a{border-left:0;padding:7px 12px}
+.sidebar nav a[aria-current="true"]{background:#252b30;border-left:0;color:var(--text);font-weight:650;box-shadow:inset 0 0 0 1px var(--line)}
+.main{max-width:1120px;padding:clamp(28px,5vw,76px) clamp(24px,6vw,88px) 80px}
+.hero-head{border:0;padding:0;margin:0 0 36px}
+.doc-kicker{font:600 11px var(--mono);letter-spacing:.13em;color:var(--accent);margin:0 0 14px}
+.hero-head h1{font-size:clamp(38px,5vw,68px);line-height:1.02;letter-spacing:-.065em}
+.hero-head .lead{font-size:19px;line-height:1.5;max-width:620px;margin-top:14px}
+.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.quick-step{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px;min-width:0}
+.quick-step .step-label{color:var(--accent);font:600 11px var(--mono);letter-spacing:.09em}
+.quick-step h3{font:650 19px var(--sans);text-transform:none;letter-spacing:-.025em;color:var(--text);margin:8px 0}
+.quick-step pre{background:var(--bg);padding:12px;margin-top:12px}
+.quick-step p{font-size:14px;color:var(--muted);margin:6px 0}
+.doc-index{display:flex;flex-wrap:wrap;gap:12px 24px;margin:20px 0 0;padding:14px 0;border-block:1px solid var(--line)}
+.doc-index a{font-size:14px;font-weight:600}
+.panel h2 .num{display:none}
+.panel{margin-bottom:38px;padding-bottom:34px}
+.panel h2{font-size:26px;letter-spacing:-.035em}
+.panel#start{border-bottom:1px solid var(--line)}
+@media(max-width:940px){.layout{grid-template-columns:1fr}.sidebar{padding:18px}.main{padding:30px 20px 70px}}
+@media(max-width:650px){.quick-grid{grid-template-columns:1fr}.hero-head h1{font-size:40px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<div class="layout">
+  <header class="mobile-bar">
+    <div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#101417" />
+  <path d="M18 14h8v15.5L42 14h10L37.5 32 53 50H42.5L26 34.5V50h-8z" fill="#fb923c" />
+</svg>
+<b>kuza</b></div>
+    <button type="button" id="nav-toggle" aria-expanded="false" aria-controls="sidebar">Contents</button>
+  </header>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#101417" />
+  <path d="M18 14h8v15.5L42 14h10L37.5 32 53 50H42.5L26 34.5V50h-8z" fill="#fb923c" />
+</svg>
+<b>kuza</b><span>v6.0.0</span></div>
+    <div class="search-wrap">
+      <div class="search-box">
+        <input id="q" type="search" placeholder="Search docs and commands" autocomplete="off" spellcheck="false" aria-label="Search documentation" />
+        <kbd>/</kbd>
+      </div>
+      <p class="search-status" id="search-status">202 commands, 14 structures, 20 keywords</p>
+    </div>
+    <nav id="sidebar-nav" aria-label="Documentation sections">
+      <div class="nav-group"><span class="nav-label">Getting started</span><a href="#start" data-nav="start">Quick start</a><a href="#targets" data-nav="targets">Development targets</a><a href="#modes" data-nav="modes">Install modes and modules</a><a href="#cli" data-nav="cli">CLI reference</a></div>
+<div class="nav-group"><span class="nav-label">Building</span><a href="#structure" data-nav="structure">Project files</a><a href="#frontend" data-nav="frontend">Frontend and styling</a><a href="#mobile" data-nav="mobile">Mobile and Android</a><a href="#backend" data-nav="backend">Backend and server</a></div>
+<div class="nav-group"><span class="nav-label">Language</span><a href="#language" data-nav="language">Language basics</a><a href="#structures" data-nav="structures">Control flow and syntax</a><a href="#keywords" data-nav="keywords">Keywords and operators</a><a href="#data" data-nav="data">Tables and data</a><a href="#async" data-nav="async">Async and errors</a><a href="#http" data-nav="http">HTTP and files</a></div>
+<div class="nav-group"><span class="nav-label">Tooling</span><a href="#typescript" data-nav="typescript">TypeScript and declarations</a><a href="#integrations" data-nav="integrations">Verified integrations</a><a href="#ai" data-nav="ai">AI assistant and agent</a><a href="#config" data-nav="config">Configuration and plugins</a><a href="#verify" data-nav="verify">Check, build and verify</a></div>
+<div class="nav-group"><span class="nav-label">Reference</span><a href="#commands" data-nav="commands">Built-in command reference</a></div>
+    </nav>
+    <div class="sidebar-foot">
+      Generated locally for Kuza 6.0.0. Works offline in <code>public/docs.html</code>.<br />
+      Tip: press <kbd>/</kbd> to search, <kbd>Esc</kbd> to clear.
+    </div>
+  </aside>
+
+  <main class="main" id="content">
+    <div class="hero-head">
+      <p class="doc-kicker">KUZA / DOCUMENTATION</p>
+      <h1>Documentation</h1>
+      <p class="lead">Build your first application, explore the language and find CLI commands.</p>
+      <div class="doc-index"><a href="#start">Quick start ↓</a><a href="#language">Language basics ↓</a><a href="#cli">CLI reference ↓</a><a href="#integrations">Integrations ↓</a></div>
+      <div class="hero-meta">
+        <span class="pill"><b>202</b> built-in commands</span>
+        <span class="pill"><b>5</b> targets</span>
+        <span class="pill"><b>5</b> project families</span>
+        <span class="pill"><b>14</b> structures</span>
+        <span class="pill"><b>20</b> keywords</span>
+      </div>
+    </div>
+
+    <section class="panel" id="start" data-search="quick start install create run build check first project">
+      <h2><span class="num">01</span>Quick start</h2>
+      <div class="quick-grid">
+        <div class="quick-step"><span class="step-label">01 / NEW PROJECT</span><h3>Create and run</h3><p>In an empty folder, choose your starter options.</p><pre><code>npm create kuza@latest
+npm run dev</code></pre></div>
+        <div class="quick-step"><span class="step-label">02 / EXISTING PROJECT</span><h3>Add Kuza</h3><p>Install the CLI and compiler into your application.</p><pre><code>npm install kuza-lang
+npx kuza help</code></pre></div>
+      </div>
+      <p>Open the localhost URL printed by the dev server. To create a folder instead, run <code>npm create kuza@latest -- my-app</code>, then <code>cd my-app</code>.</p>
+      <p>For an existing app, use <code>npm install kuza-lang</code>. This adds the CLI and compiler without creating a starter.</p>
+      <p class="small muted">Use <code>--yes</code> for defaults, <code>--backend</code> or <code>--mobile</code> to opt in, <code>--no-starter</code> for dependency only, or <code>--no-install</code> to skip npm install.</p>
+      <h3>Typical commands</h3>
+      <pre><code>npm run dev           # start localhost
+npm run build         # production output in dist/
+npm run check         # check Kuza files
+npx kuza docs         # open the local reference
+npx kuza help         # list CLI commands
+npx kuza ai --doctor  # check optional AI configuration</code></pre>
+    </section>
+
+    <section class="panel" id="targets" data-search="development targets frontend backend mobile fullstack custom project type">
+      <h2><span class="num">02</span>Development targets</h2>
+      <p>A target describes what you are building. Use <code>npm create kuza@latest</code> for guided setup, or <code>kuza new</code> with an explicit target for advanced setup.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Target</th><th>Status</th><th>What you get</th><th>Default modules</th><th>Recommended verified integrations</th></tr></thead>
+          <tbody><tr data-search="frontend frontend websites and browser apps views, pages, state and styling in one .kuza file. ships with a page shell, tailwind classes and local documentation. react or vue can be added as verified integrations. &lt;code&gt;page&lt;/code&gt;, &lt;code&gt;docs&lt;/code&gt;, &lt;code&gt;readme&lt;/code&gt;, &lt;code&gt;gitignore&lt;/code&gt; available">
+      <td><code>frontend</code><span class="cell-note">Websites and browser apps</span></td>
+      <td><span class="tag tag-ok">Available</span></td>
+      <td>Views, pages, state and styling in one .kuza file. Ships with a page shell, Tailwind classes and local documentation. React or Vue can be added as verified integrations.</td>
+      <td><code>page</code>, <code>docs</code>, <code>readme</code>, <code>gitignore</code><span class="cell-note">Run: <code>npm run dev</code></span></td>
+      <td><code>react</code>, <code>vue</code>, <code>zustand</code></td>
+    </tr>
+<tr data-search="backend backend apis and server-side programs a node.js http server written in kuza with routes, json responses, environment configuration and error handling. express, fastify, hono and koa interoperate through verified integrations. &lt;code&gt;server&lt;/code&gt;, &lt;code&gt;docs&lt;/code&gt;, &lt;code&gt;agent&lt;/code&gt;, &lt;code&gt;env&lt;/code&gt;, &lt;code&gt;readme&lt;/code&gt;, &lt;code&gt;gitignore&lt;/code&gt; available">
+      <td><code>backend</code><span class="cell-note">APIs and server-side programs</span></td>
+      <td><span class="tag tag-ok">Available</span></td>
+      <td>A Node.js HTTP server written in Kuza with routes, JSON responses, environment configuration and error handling. Express, Fastify, Hono and Koa interoperate through verified integrations.</td>
+      <td><code>server</code>, <code>docs</code>, <code>agent</code>, <code>env</code>, <code>readme</code>, <code>gitignore</code><span class="cell-note">Run: <code>npm run dev</code></span></td>
+      <td><code>express</code>, <code>dotenv</code>, <code>cors</code>, <code>helmet</code>, <code>pino</code></td>
+    </tr>
+<tr data-search="mobile mobile installable mobile web app a mobile-first web app with a manifest and service worker. use kuza android init and kuza android build to package it with capacitor. &lt;code&gt;mobile&lt;/code&gt;, &lt;code&gt;docs&lt;/code&gt;, &lt;code&gt;agent&lt;/code&gt;, &lt;code&gt;env&lt;/code&gt;, &lt;code&gt;readme&lt;/code&gt;, &lt;code&gt;gitignore&lt;/code&gt; pwa foundation">
+      <td><code>mobile</code><span class="cell-note">Installable mobile web app</span></td>
+      <td><span class="tag tag-warn">PWA foundation</span></td>
+      <td>A mobile-first web app with a manifest and service worker. Use kuza android init and kuza android build to package it with Capacitor.</td>
+      <td><code>mobile</code>, <code>docs</code>, <code>agent</code>, <code>env</code>, <code>readme</code>, <code>gitignore</code><span class="cell-note">Run: <code>npm run dev</code></span></td>
+      <td>none recommended yet</td>
+    </tr>
+<tr data-search="fullstack full-stack one project, browser and server a single kuza project that contains both the frontend entry (main.kuza) and the backend entry (server.kuza). run the site with npm run dev and the api with npm run server. &lt;code&gt;page&lt;/code&gt;, &lt;code&gt;server&lt;/code&gt;, &lt;code&gt;docs&lt;/code&gt;, &lt;code&gt;agent&lt;/code&gt;, &lt;code&gt;env&lt;/code&gt;, &lt;code&gt;readme&lt;/code&gt;, &lt;code&gt;gitignore&lt;/code&gt; available">
+      <td><code>fullstack</code><span class="cell-note">One project, browser and server</span></td>
+      <td><span class="tag tag-ok">Available</span></td>
+      <td>A single Kuza project that contains both the frontend entry (main.kuza) and the backend entry (server.kuza). Run the site with npm run dev and the API with npm run server.</td>
+      <td><code>page</code>, <code>server</code>, <code>docs</code>, <code>agent</code>, <code>env</code>, <code>readme</code>, <code>gitignore</code><span class="cell-note">Run: <code>npm run dev</code></span></td>
+      <td><code>zod</code>, <code>express</code>, <code>dotenv</code></td>
+    </tr>
+<tr data-search="custom custom pick every capability choose individual modules and integrations. this is the same configuration surface the cli exposes through --with, --without and --integration. none (choose with --with) configurable">
+      <td><code>custom</code><span class="cell-note">Pick every capability</span></td>
+      <td><span class="tag tag-ok">Configurable</span></td>
+      <td>Choose individual modules and integrations. This is the same configuration surface the CLI exposes through --with, --without and --integration.</td>
+      <td>none (choose with --with)<span class="cell-note">Run: <code>npm run dev</code></span></td>
+      <td>none recommended yet</td>
+    </tr></tbody>
+        </table>
+      </div>
+      <h3>Target defaults at a glance</h3>
+      <ul class="small muted"><li>frontend   Websites and browser apps          available</li><li>backend    APIs and server-side programs      available</li><li>mobile     Installable mobile web app         foundation</li><li>fullstack  One project, browser and server    available</li></ul>
+      <div class="callout"><strong>Android packaging</strong> is available through <code>kuza android init</code> and <code>kuza android build</code>. The mobile target also produces an installable PWA.</div>
+    </section>
+
+    <section class="panel" id="modes" data-search="install modes minimal standard full integration custom script modules with without">
+      <h2><span class="num">03</span>Install modes and modules</h2>
+      <p>Modes control how much scaffolding is written. Combine a target with a mode only when you want to override the target defaults. Existing files are preserved unless <code>--force</code> is passed.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Mode</th><th>Behavior</th></tr></thead>
+          <tbody><tr data-search="minimal mode adds only package.json with the kuza-lang dependency. no starter files, no scripts, no directories.">
+      <td><code>minimal</code></td>
+      <td>Adds only package.json with the kuza-lang dependency. No starter files, no scripts, no directories.</td>
+    </tr>
+<tr data-search="standard mode starter files for the chosen target (or a browser starter when no target is given). existing projects keep their files.">
+      <td><code>standard</code></td>
+      <td>Starter files for the chosen target (or a browser starter when no target is given). Existing projects keep their files.</td>
+    </tr>
+<tr data-search="full mode adds every starter file for the chosen target without replacing existing files unless --force is passed.">
+      <td><code>full</code></td>
+      <td>Adds every starter file for the chosen target without replacing existing files unless --force is passed.</td>
+    </tr>
+<tr data-search="integration mode adds only the selected verified integration&#39;s files, dependency and scripts. requires --integration &lt;id&gt;.">
+      <td><code>integration</code></td>
+      <td>Adds only the selected verified integration&#39;s files, dependency and scripts. Requires --integration &lt;id&gt;.</td>
+    </tr>
+<tr data-search="custom mode uses exactly the modules listed with --with. modules can be combined unless they conflict (page and script both create main.kuza).">
+      <td><code>custom</code></td>
+      <td>Uses exactly the modules listed with --with. Modules can be combined unless they conflict (page and script both create main.kuza).</td>
+    </tr>
+<tr data-search="script mode a single console program in main.kuza. use it for scripts, automation and examples without a browser shell.">
+      <td><code>script</code></td>
+      <td>A single console program in main.kuza. Use it for scripts, automation and examples without a browser shell.</td>
+    </tr></tbody>
+        </table>
+      </div>
+      <h3>Modules for --with / --without</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Module</th><th>Creates</th></tr></thead>
+          <tbody><tr data-search="page module browser page: index.html, main.kuza, public/favicon.svg and public/styles.css.">
+      <td><code>page</code></td>
+      <td>Browser page: index.html, main.kuza, public/favicon.svg and public/styles.css.</td>
+    </tr>
+<tr data-search="script module console entry: main.kuza from the script template.">
+      <td><code>script</code></td>
+      <td>Console entry: main.kuza from the script template.</td>
+    </tr>
+<tr data-search="server module http backend entry: server.kuza with health, echo and parameter routes.">
+      <td><code>server</code></td>
+      <td>HTTP backend entry: server.kuza with health, echo and parameter routes.</td>
+    </tr>
+<tr data-search="mobile module installable mobile web app: mobile index.html, main.kuza, manifest.webmanifest and service worker.">
+      <td><code>mobile</code></td>
+      <td>Installable mobile web app: mobile index.html, main.kuza, manifest.webmanifest and service worker.</td>
+    </tr>
+<tr data-search="docs module local reference: public/docs.html, generated by the cli.">
+      <td><code>docs</code></td>
+      <td>Local reference: public/docs.html, generated by the CLI.</td>
+    </tr>
+<tr data-search="agent module agents.md with the rules kuza agent follows.">
+      <td><code>agent</code></td>
+      <td>AGENTS.md with the rules kuza agent follows.</td>
+    </tr>
+<tr data-search="env module .env.example with optional ai and provider configuration.">
+      <td><code>env</code></td>
+      <td>.env.example with optional AI and provider configuration.</td>
+    </tr>
+<tr data-search="readme module readme.md with project-specific commands.">
+      <td><code>readme</code></td>
+      <td>README.md with project-specific commands.</td>
+    </tr>
+<tr data-search="gitignore module .gitignore covering node_modules, dist, .env and local files.">
+      <td><code>gitignore</code></td>
+      <td>.gitignore covering node_modules, dist, .env and local files.</td>
+    </tr>
+<tr data-search="integration module planned integration files only. combine with --integration.">
+      <td><code>integration</code></td>
+      <td>Planned integration files only. Combine with --integration.</td>
+    </tr></tbody>
+        </table>
+      </div>
+      <pre><code>npx kuza new api --target backend
+npx kuza new api --target backend --mode integration --integration zod
+npx kuza new lib --target custom --with server,docs,agent --integration express
+npx kuza new site --target frontend --without docs,agent
+npx kuza new old-js --mode minimal</code></pre>
+      <p class="small muted">Scripts follow the selected target: backend uses <code>dev</code>/<code>start</code> with <code>kuza serve server.kuza</code>; fullstack adds both <code>kuza dev</code> and <code>kuza serve server.kuza</code>; frontend and mobile run <code>kuza dev</code>. Build and check scripts are added when browser or server modules are present.</p>
+    </section>
+
+    <section class="panel" id="cli" data-search="cli commands reference flags new dev build check serve run watch integrations integrate inspect adapters types remove docs ai agent doctor upgrade">
+      <h2><span class="num">04</span>CLI reference</h2>
+      <p>Every exposed command is listed below. Run <code>kuza &lt;command&gt; --help</code> where available for focused flags, or <code>kuza --help</code> for the grouped summary.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+          <tbody><tr data-search="kuza interactive repl repl">
+        <td><code>kuza</code></td>
+        <td>interactive REPL</td>
+      </tr>
+<tr data-search="kuza --version, -v print cli and core versions version">
+        <td><code>kuza --version, -v</code></td>
+        <td>print CLI and core versions</td>
+      </tr>
+<tr data-search="kuza help, --help, -h show grouped help help">
+        <td><code>kuza help, --help, -h</code></td>
+        <td>show grouped help</td>
+      </tr>
+<tr data-search="kuza new &lt;folder&gt; create a project interactively when run in a terminal create project scaffold init">
+        <td><code>kuza new &lt;folder&gt;</code></td>
+        <td>create a project interactively when run in a terminal</td>
+      </tr>
+<tr data-search="kuza new &lt;folder&gt; --target &lt;id&gt; create from a target: frontend, backend, mobile, fullstack, custom target create project">
+        <td><code>kuza new &lt;folder&gt; --target &lt;id&gt;</code></td>
+        <td>create from a target: frontend, backend, mobile, fullstack, custom</td>
+      </tr>
+<tr data-search="kuza new &lt;folder&gt; --mode &lt;mode&gt; minimal, standard, full, integration, custom, script mode create project">
+        <td><code>kuza new &lt;folder&gt; --mode &lt;mode&gt;</code></td>
+        <td>minimal, standard, full, integration, custom, script</td>
+      </tr>
+<tr data-search="kuza new &lt;folder&gt; --with &lt;modules&gt; explicit module list for custom mode/target with modules custom">
+        <td><code>kuza new &lt;folder&gt; --with &lt;modules&gt;</code></td>
+        <td>explicit module list for custom mode/target</td>
+      </tr>
+<tr data-search="kuza new &lt;folder&gt; --without &lt;modules&gt; remove modules from the planned set without modules">
+        <td><code>kuza new &lt;folder&gt; --without &lt;modules&gt;</code></td>
+        <td>remove modules from the planned set</td>
+      </tr>
+<tr data-search="kuza new &lt;folder&gt; --integration &lt;id&gt; add verified integrations (comma-separated) while creating integration create project">
+        <td><code>kuza new &lt;folder&gt; --integration &lt;id&gt;</code></td>
+        <td>add verified integrations (comma-separated) while creating</td>
+      </tr>
+<tr data-search="kuza new &lt;folder&gt; --dry-run print the plan without writing files dry run preview create">
+        <td><code>kuza new &lt;folder&gt; --dry-run</code></td>
+        <td>print the plan without writing files</td>
+      </tr>
+<tr data-search="kuza new &lt;folder&gt; --force allow overwriting existing files when creating force overwrite create">
+        <td><code>kuza new &lt;folder&gt; --force</code></td>
+        <td>allow overwriting existing files when creating</td>
+      </tr>
+<tr data-search="kuza new --list-targets print target defaults and status targets list">
+        <td><code>kuza new --list-targets</code></td>
+        <td>print target defaults and status</td>
+      </tr>
+<tr data-search="kuza new --help show creation flags, modes and examples help create">
+        <td><code>kuza new --help</code></td>
+        <td>show creation flags, modes and examples</td>
+      </tr>
+<tr data-search="kuza start, kuza dev start the development server at http://localhost:5173 dev server preview start">
+        <td><code>kuza start, kuza dev</code></td>
+        <td>start the development server at http://localhost:5173</td>
+      </tr>
+<tr data-search="kuza build build the project into dist/ build production dist">
+        <td><code>kuza build</code></td>
+        <td>build the project into dist/</td>
+      </tr>
+<tr data-search="kuza check compile every .kuza file without running it check syntax compile verify">
+        <td><code>kuza check</code></td>
+        <td>compile every .kuza file without running it</td>
+      </tr>
+<tr data-search="kuza run &lt;file.kuza&gt; execute a file in node.js run script execute">
+        <td><code>kuza run &lt;file.kuza&gt;</code></td>
+        <td>execute a file in Node.js</td>
+      </tr>
+<tr data-search="kuza serve &lt;file.kuza&gt; start an http server from route definitions serve backend http server">
+        <td><code>kuza serve &lt;file.kuza&gt;</code></td>
+        <td>start an HTTP server from route definitions</td>
+      </tr>
+<tr data-search="kuza android init install capacitor and create the android project mobile android capacitor apk">
+        <td><code>kuza android init</code></td>
+        <td>install Capacitor and create the Android project</td>
+      </tr>
+<tr data-search="kuza android sync build the web app and sync it to android mobile android capacitor">
+        <td><code>kuza android sync</code></td>
+        <td>build the web app and sync it to Android</td>
+      </tr>
+<tr data-search="kuza android build assemble a debug apk with gradle mobile android apk build">
+        <td><code>kuza android build</code></td>
+        <td>assemble a debug APK with Gradle</td>
+      </tr>
+<tr data-search="kuza watch &lt;file.kuza&gt; [--web] rebuild or rerun when the file changes watch rebuild">
+        <td><code>kuza watch &lt;file.kuza&gt; [--web]</code></td>
+        <td>rebuild or rerun when the file changes</td>
+      </tr>
+<tr data-search="kuza integrations list verified and roadmap integrations; supports --search, --status, --category, --json integrations list catalog">
+        <td><code>kuza integrations</code></td>
+        <td>list verified and roadmap integrations; supports --search, --status, --category, --json</td>
+      </tr>
+<tr data-search="kuza integrate &lt;id&gt; safely add a verified integration (alias: add); supports --check, --dry-run, --json, --help integrate add integration help">
+        <td><code>kuza integrate &lt;id&gt;</code></td>
+        <td>safely add a verified integration (alias: add); supports --check, --dry-run, --json, --help</td>
+      </tr>
+<tr data-search="kuza inspect [id] diagnose installed packages, versions and recommendations inspect diagnose dependencies">
+        <td><code>kuza inspect [id]</code></td>
+        <td>diagnose installed packages, versions and recommendations</td>
+      </tr>
+<tr data-search="kuza adapters discover and validate third-party adapters (adapter sdk) adapters adapter sdk">
+        <td><code>kuza adapters</code></td>
+        <td>discover and validate third-party adapters (Adapter SDK)</td>
+      </tr>
+<tr data-search="kuza types &lt;file.kuza&gt; generate .d.ts declarations, or analyze a package with --package; supports --out, --stdout, --json, --help types dts declarations typescript help">
+        <td><code>kuza types &lt;file.kuza&gt;</code></td>
+        <td>generate .d.ts declarations, or analyze a package with --package; supports --out, --stdout, --json, --help</td>
+      </tr>
+<tr data-search="kuza remove remove kuza-lang from package.json and keep user files; supports --dry-run, --json, --help remove uninstall help">
+        <td><code>kuza remove</code></td>
+        <td>remove kuza-lang from package.json and keep user files; supports --dry-run, --json, --help</td>
+      </tr>
+<tr data-search="kuza docs open the local reference; creates public/docs.html if missing docs documentation reference">
+        <td><code>kuza docs</code></td>
+        <td>open the local reference; creates public/docs.html if missing</td>
+      </tr>
+<tr data-search="kuza ai &quot;question&quot; ai assistant that reads project files; needs a configured key ai ask assistant">
+        <td><code>kuza ai &quot;question&quot;</code></td>
+        <td>AI assistant that reads project files; needs a configured key</td>
+      </tr>
+<tr data-search="kuza ai --doctor show ai provider configuration and how to fix it ai doctor setup">
+        <td><code>kuza ai --doctor</code></td>
+        <td>show AI provider configuration and how to fix it</td>
+      </tr>
+<tr data-search="kuza agent &quot;task&quot; ai developer that reads, edits, installs and checks; needs a configured key agent do ai developer">
+        <td><code>kuza agent &quot;task&quot;</code></td>
+        <td>AI developer that reads, edits, installs and checks; needs a configured key</td>
+      </tr>
+<tr data-search="kuza agent --init create agents.md rules for the agent agent init rules">
+        <td><code>kuza agent --init</code></td>
+        <td>create AGENTS.md rules for the agent</td>
+      </tr>
+<tr data-search="kuza agent --mode &lt;mode&gt; precise, creative or engineering agent mode">
+        <td><code>kuza agent --mode &lt;mode&gt;</code></td>
+        <td>precise, creative or engineering</td>
+      </tr>
+<tr data-search="kuza agent --doctor ai setup plus project context overview agent doctor">
+        <td><code>kuza agent --doctor</code></td>
+        <td>AI setup plus project context overview</td>
+      </tr>
+<tr data-search="kuza doctor diagnose stale global installs and path issues doctor troubleshooting">
+        <td><code>kuza doctor</code></td>
+        <td>diagnose stale global installs and PATH issues</td>
+      </tr>
+<tr data-search="kuza upgrade update kuza-lang in the current project upgrade update">
+        <td><code>kuza upgrade</code></td>
+        <td>update kuza-lang in the current project</td>
+      </tr></tbody>
+        </table>
+      </div>
+      <p class="small muted">Shortcuts: <code>n</code> new, <code>d</code> dev, <code>b</code> build, <code>c</code> check, <code>r</code> run, <code>s</code> serve, <code>a</code> ai, <code>g</code> agent, <code>u</code> upgrade, <code>h</code> help, <code>v</code> version. Run plain <code>kuza</code> for the interactive REPL.</p>
+    </section>
+
+    <section class="panel" id="structure" data-search="project files structure package json main kuza server index public docs agents env gitignore">
+      <h2><span class="num">05</span>Project files</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>File</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr data-search="package json scripts dependencies project"><td><code>package.json</code></td><td>Project metadata, dependencies and scripts generated for the target.</td></tr>
+            <tr data-search="main kuza view app frontend entry"><td><code>main.kuza</code></td><td>Frontend entry: views, markup, state and handlers in one file.</td></tr>
+            <tr data-search="server kuza backend routes api http"><td><code>server.kuza</code></td><td>Backend entry for <code>backend</code> and <code>fullstack</code> targets: routes, JSON responses and <code>listen</code>.</td></tr>
+            <tr data-search="index html page shell tailwind favicon styles"><td><code>index.html</code></td><td>Page shell with the <code>{main.kuza}</code> mount point. Mobile projects use a mobile-first shell with manifest and service worker registration.</td></tr>
+            <tr data-search="public directory static assets manifest service worker favicon styles"><td><code>public/</code></td><td>Static assets copied into <code>dist/</code>: favicon, styles, and for mobile also <code>manifest.webmanifest</code> and <code>sw.js</code>.</td></tr>
+            <tr data-search="public docs html local reference offline"><td><code>public/docs.html</code></td><td>This offline reference, regenerated by <code>kuza docs</code>.</td></tr>
+            <tr data-search="kuza integrations directory generated files"><td><code>kuza/integrations/&lt;id&gt;/</code></td><td>Files installed by verified integrations. Existing files are never overwritten without confirmation.</td></tr>
+            <tr data-search="agents md rules ai agent"><td><code>AGENTS.md</code></td><td>Project rules read by <code>kuza agent</code>. Generate with <code>kuza agent --init</code>.</td></tr>
+            <tr data-search="env example environment ai keys gitignore"><td><code>.env.example</code></td><td>Commented template for optional AI provider variables. Copy to <code>.env</code>; <code>.env</code> stays in <code>.gitignore</code>.</td></tr>
+            <tr data-search="kuza config js plugins hooks custom commands"><td><code>kuza.config.js</code></td><td>Optional plugins and custom commands with compile, build and run hooks.</td></tr>
+            <tr data-search="readme start md project notes"><td><code>README.md</code>, <code>START.md</code></td><td>Project-specific setup and next steps.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout">Kuza files always use the <code>.kuza</code> extension. There is no <code>.qza</code> extension and no <code>main.html</code>; the build writes <code>dist/index.html</code>.</div>
+    </section>
+
+    <section class="panel" id="frontend" data-search="frontend browser view render state tailwind stylesheet html kuza">
+      <h2><span class="num">06</span>Frontend and styling</h2>
+      <p>A <code>view</code> describes markup and binds to state. Assigning to a variable updates the view; handlers do not call a render function manually.</p>
+      <pre><code>:count = 0;
+
+view App&lt;&gt; &gt;&gt; [
+  heading &gt;&gt; "Count: {count}";
+  button &gt;&gt; &lt;"Increment", bump&gt;;
+  render;
+];
+
+func bump&lt;&gt; &gt;&gt; [
+  count = count + 1;
+];</code></pre>
+      <p><code>kuza dev</code> serves the page at <code>http://localhost:5173</code> with reload. <code>kuza build</code> writes static HTML and assets to <code>dist/</code>. The starter shell loads Tailwind from the Play CDN for prototyping; replace it with your own build pipeline for production if needed, or keep <code>public/styles.css</code>.</p>
+      <p class="small muted">React and Vue can be added as verified integrations for embedding Kuza views in existing apps or mounting components in a Kuza page. See <code>docs/integrations/react-existing-project.md</code> and <code>docs/integrations/vue-frontend-kuza-backend.md</code>.</p>
+    </section>
+
+    <section class="panel" id="mobile" data-search="mobile pwa manifest service worker offline installable android ios capacitor react native flutter foundation">
+      <h2><span class="num">07</span>Mobile and Android</h2>
+      <p><code>--target mobile</code> creates an installable Progressive Web App foundation:</p>
+      <ul class="small muted">
+        <li><code>index.html</code> with viewport-fit cover, theme color, manifest link and service worker registration.</li>
+        <li><code>public/manifest.webmanifest</code> with standalone display, portrait orientation, theme colors and icon.</li>
+        <li><code>public/sw.js</code> that caches the app shell and serves cached responses offline after the first load.</li>
+        <li><code>main.kuza</code> mobile-first starter with touch-sized controls and a card layout.</li>
+        <li><code>npm run dev</code> / <code>npm run build</code>; <code>dist/</code> includes the manifest and service worker.</li>
+      </ul>
+      <pre><code>npx kuza new pocket-app --target mobile
+cd pocket-app
+npm install
+npm run dev
+npm run build</code></pre>
+      <h3>Build an Android APK</h3>
+      <p>From the mobile project, install Node 20+, Android Studio with the Android SDK and a compatible JDK. Initialize Capacitor once, then build the debug APK.</p>
+      <pre><code>npx kuza android init
+npx kuza android build</code></pre>
+      <p>The APK is written to <code>android/app/build/outputs/apk/debug/app-debug.apk</code>. Use <code>kuza android sync</code> to update the Android web assets. Release signing and Play Store publishing require separate configuration in Android Studio.</p>
+      <div class="callout">Capacitor runs the Kuza web build in an Android WebView. Native features require Capacitor plugins. iOS and React Native builds are not provided by this command.</div>
+      <p class="small muted">Test the PWA with <code>npm run build</code>, serve <code>dist/</code> over HTTPS or localhost, then use "Add to Home Screen" in a mobile browser. Service workers require a secure context (localhost works).</p>
+    </section>
+
+    <section class="panel" id="backend" data-search="backend server routes respond listen request param query body http json api">
+      <h2><span class="num">08</span>Backend and server</h2>
+      <p>The <code>backend</code> target ships <code>server.kuza</code>. Routes receive helper values <code>param</code>, <code>query</code>, <code>requestBody</code>, <code>requestHeader</code> and send JSON with <code>respond</code>.</p>
+      <pre><code>func health&lt;&gt; &gt;&gt; [
+  respond &gt;&gt; &lt;{ ok: true }, 200&gt;;
+];
+
+func hello&lt;&gt; &gt;&gt; [
+  :name = param &gt;&gt; "name";
+  respond &gt;&gt; &lt;{ message: "Hello, " + name }, 200&gt;;
+];
+
+route &gt;&gt; &lt;"GET", "/health", health&gt;;
+route &gt;&gt; &lt;"GET", "/api/hello/:name", hello&gt;;
+listen &gt;&gt; 3000;</code></pre>
+      <p>Run it with <code>kuza serve server.kuza</code> or the generated <code>npm run dev</code>. In a <code>fullstack</code> project, <code>npm run dev</code> serves the frontend and <code>npm run server</code> runs the API. Verified integrations add ecosystem servers and middleware: Express, Fastify, Hono, Koa, CORS, Helmet, Pino and more.</p>
+      <h3>Backend commands</h3>
+      <div class="table-wrap"><table><tbody>
+        <tr><td><code>kuza serve server.kuza</code></td><td>Start the HTTP API on its configured port.</td></tr>
+        <tr><td><code>kuza check</code></td><td>Check server and client source files.</td></tr>
+        <tr><td><code>kuza integrate express</code></td><td>Add an Express integration example.</td></tr>
+        <tr><td><code>kuza inspect express</code></td><td>Inspect the installed integration.</td></tr>
+      </tbody></table></div>
+      <p class="small muted">Plugins live in <code>kuza.config.js</code> with <code>commands</code> and <code>plugins</code> arrays. Hooks include <code>onCompile</code>, <code>onBuild</code> and <code>onRun</code>.</p>
+    </section>
+
+    <section class="panel" id="language" data-search="language basics variable function view state compile javascript syntax">
+      <h2><span class="num">09</span>Language basics</h2>
+      <p>Kuza is a small language that compiles to JavaScript. Variables start with <code>:</code>, commands use <code>&gt;&gt;</code>, blocks use <code>[ ... ]</code> and functions and views use <code>&lt; ... &gt;</code> arguments.</p>
+      <pre><code>:name = "Kuza";
+log &gt;&gt; "Hello, " + name;
+
+func add&lt;a, b&gt; &gt;&gt; [
+  return a + b;
+];
+
+:total = add&lt;2, 3&gt;;
+log &gt;&gt; "Total: " + total;</code></pre>
+      <ul class="small muted">
+        <li>One statement per line; semicolons are optional but commonly used.</li>
+        <li><code>func</code> declares a function; <code>return</code> sends a value back.</li>
+        <li><code>if</code> is written with <code>?</code> and else with <code>||</code>.</li>
+        <li>String interpolation uses <code>"{value}"</code> inside views and templates.</li>
+        <li>There is no separate type syntax: TypeScript declarations are generated from <code>.kuza</code> files with <code>kuza types</code>.</li>
+      </ul>
+    </section>
+
+    <section class="panel" id="structures" data-search="control flow structures syntax if else while for foreach try catch table select update delete insert use">
+      <h2><span class="num">10</span>Control flow and syntax</h2>
+      <p>These are the built-in structures of the language. Each card shows the syntax, purpose and a working example.</p>
+      <div class="grid"><article class="doc-card" data-kind="structure" data-search="var structure syntax :name = value; declare a variable. inside a function or loop, using &quot;:name = ...&quot; again for an existing variable becomes an assignment. :age = 17;
+:name = &quot;alex&quot;;">
+    <div class="cmd-head"><code>:name = value;</code></div>
+    <p class="cmd-desc">Declare a variable. Inside a function or loop, using &quot;:name = ...&quot; again for an existing variable becomes an assignment.</p>
+    <pre><code>:age = 17;
+:name = &quot;Alex&quot;;</code></pre>
+  </article>
+<article class="doc-card" data-kind="structure" data-search="func structure syntax func name&lt;a, b&gt; &gt;&gt; [ ... ] declare a function with parameters. func greet&lt;name&gt; &gt;&gt; [
+  log &gt;&gt; `hello, ${name}!`;
+]">
+    <div class="cmd-head"><code>func name&lt;a, b&gt; &gt;&gt; [ ... ]</code></div>
+    <p class="cmd-desc">Declare a function with parameters.</p>
+    <pre><code>func greet&lt;name&gt; &gt;&gt; [
+  log &gt;&gt; `Hello, ${name}!`;
+]</code></pre>
+  </article>
+<article class="doc-card" data-kind="structure" data-search="if structure syntax ?cond &gt;&gt; [ ... ] || ?cond2 &gt;&gt; [ ... ] || [ ... ] condition: &quot;?&quot; means if, &quot;||&quot; means else if / else. ?age &gt;= 18 &gt;&gt; [
+  log &gt;&gt; &quot;adult&quot;;
+] || [
+  log &gt;&gt; &quot;child&quot;;
+]">
+    <div class="cmd-head"><code>?cond &gt;&gt; [ ... ] || ?cond2 &gt;&gt; [ ... ] || [ ... ]</code></div>
+    <p class="cmd-desc">Condition: &quot;?&quot; means if, &quot;||&quot; means else if / else.</p>
+    <pre><code>?age &gt;= 18 &gt;&gt; [
+  log &gt;&gt; &quot;adult&quot;;
+] || [
+  log &gt;&gt; &quot;child&quot;;
+]</code></pre>
+  </article>
+<article class="doc-card" data-kind="structure" data-search="while structure syntax while&lt;cond&gt; &gt;&gt; [ ... ] a loop that repeats while a condition is true. :n = 3;
+while&lt;n &gt; 0&gt; &gt;&gt; [
+  log &gt;&gt; n;
+  :n = n - 1;
+]">
+    <div class="cmd-head"><code>while&lt;cond&gt; &gt;&gt; [ ... ]</code></div>
+    <p class="cmd-desc">A loop that repeats while a condition is true.</p>
+    <pre><code>:n = 3;
+while&lt;n &gt; 0&gt; &gt;&gt; [
+  log &gt;&gt; n;
+  :n = n - 1;
+]</code></pre>
+  </article>
+<article class="doc-card" data-kind="structure" data-search="for structure syntax for&lt;init; cond; step&gt; &gt;&gt; [ ... ] a counter-based loop. for&lt;i = 0; i &lt; 5; i++&gt; &gt;&gt; [
+  log &gt;&gt; i;
+]">
+    <div class="cmd-head"><code>for&lt;init; cond; step&gt; &gt;&gt; [ ... ]</code></div>
+    <p class="cmd-desc">A counter-based loop.</p>
+    <pre><code>for&lt;i = 0; i &lt; 5; i++&gt; &gt;&gt; [
+  log &gt;&gt; i;
+]</code></pre>
+  </article>
+<article class="doc-card" data-kind="structure" data-search="foreach structure syntax foreach&lt;item : array&gt; &gt;&gt; [ ... ] iterate over every element of an array. foreach&lt;n : [1, 2, 3]&gt; &gt;&gt; [
+  log &gt;&gt; n;
+]">
+    <div class="cmd-head"><code>foreach&lt;item : array&gt; &gt;&gt; [ ... ]</code></div>
+    <p class="cmd-desc">Iterate over every element of an array.</p>
+    <pre><code>foreach&lt;n : [1, 2, 3]&gt; &gt;&gt; [
+  log &gt;&gt; n;
+]</code></pre>
+  </article>
+<article class="doc-card" data-kind="structure" data-search="try structure syntax try &gt;&gt; [ ... ] catch&lt;e&gt; &gt;&gt; [ ... ] catch an error and handle it. try &gt;&gt; [
+  throw &gt;&gt; &quot;oops&quot;;
+]
+catch&lt;e&gt; &gt;&gt; [
+  err &gt;&gt; e.message;
+]">
+    <div class="cmd-head"><code>try &gt;&gt; [ ... ] catch&lt;e&gt; &gt;&gt; [ ... ]</code></div>
+    <p class="cmd-desc">Catch an error and handle it.</p>
+    <pre><code>try &gt;&gt; [
+  throw &gt;&gt; &quot;oops&quot;;
+]
+catch&lt;e&gt; &gt;&gt; [
+  err &gt;&gt; e.message;
+]</code></pre>
+  </article>
+<article class="doc-card" data-kind="structure" data-search="table structure syntax :users = table&lt;id, name, age&gt;; create a table with columns. add a row with users.add&lt;...&gt;. this is in-memory data, not a sql database. :users = table&lt;id, name, age&gt;;
+users.add&lt;1, &quot;anya&quot;, 17&gt;;
+users.add&lt;2, &quot;boris&quot;, 22&gt;;">
+    <div class="cmd-head"><code>:users = table&lt;id, name, age&gt;;</code></div>
+    <p class="cmd-desc">Create a table with columns. Add a row with users.add&lt;...&gt;. This is in-memory data, not a SQL database.</p>
+    <pre><code>:users = table&lt;id, name, age&gt;;
+users.add&lt;1, &quot;Anya&quot;, 17&gt;;
+users.add&lt;2, &quot;Boris&quot;, 22&gt;;</code></pre>
+  </article>
+<article class="doc-card" data-kind="structure" data-search="select structure syntax select columns from table where condition order by column desc limit n query a table: choose columns, filter, sort and limit. columns are read as variables. select name, age from users where age &gt;= 18 order by age desc;
+select * from users limit 10;">
+    <div class="cmd-head"><code>select columns from table where condition order by column desc limit N</code></div>
+    <p class="cmd-desc">Query a table: choose columns, filter, sort and limit. Columns are read as variables.</p>
+    <pre><code>select name, age from users where age &gt;= 18 order by age desc;
+select * from users limit 10;</code></pre>
+  </article>
+<article class="doc-card" data-kind="structure" data-search="update structure syntax update table set column = value where condition; change table rows that match a condition. values can reference columns: age = age + 1. update users set age = 18 where id = 1;">
+    <div class="cmd-head"><code>update table set column = value where condition;</code></div>
+    <p class="cmd-desc">Change table rows that match a condition. Values can reference columns: age = age + 1.</p>
+    <pre><code>update users set age = 18 where id = 1;</code></pre>
+  </article>
+<article class="doc-card" data-kind="structure" data-search="delete structure syntax delete from table where condition; delete table rows that match a condition. delete from users where age &lt; 18;">
+    <div class="cmd-head"><code>delete from table where condition;</code></div>
+    <p class="cmd-desc">Delete table rows that match a condition.</p>
+    <pre><code>delete from users where age &lt; 18;</code></pre>
+  </article>
+<article class="doc-card" data-kind="structure" data-search="view structure syntax view name&lt;&gt; &gt;&gt; [ ... ] reactive kuza screen: called once and again whenever its variables change. :count = 0;
+view app&lt;&gt; &gt;&gt; [ heading &gt;&gt; &quot;count: {count}&quot;; render; ];">
+    <div class="cmd-head"><code>view Name&lt;&gt; &gt;&gt; [ ... ]</code></div>
+    <p class="cmd-desc">Reactive Kuza screen: called once and again whenever its variables change.</p>
+    <pre><code>:count = 0;
+view App&lt;&gt; &gt;&gt; [ heading &gt;&gt; &quot;Count: {count}&quot;; render; ];</code></pre>
+  </article>
+<article class="doc-card" data-kind="structure" data-search="insert structure syntax insert into users values &lt;1, &quot;ava&quot;, 30&gt;; insert a row into a table. values follow the column order from table&lt;...&gt;; an object is also accepted: insert into users &lt;{ id: 1, name: &quot;ava&quot; }&gt;. :users = table&lt;id, name&gt;;
+insert into users values &lt;1, &quot;ava&quot;&gt;;
+insert into users values &lt;2, &quot;ben&quot;&gt;;
+log &gt;&gt; select name from users where id = 2;">
+    <div class="cmd-head"><code>insert into users values &lt;1, &quot;Ava&quot;, 30&gt;;</code></div>
+    <p class="cmd-desc">Insert a row into a table. Values follow the column order from table&lt;...&gt;; an object is also accepted: insert into users &lt;{ id: 1, name: &quot;Ava&quot; }&gt;.</p>
+    <pre><code>:users = table&lt;id, name&gt;;
+insert into users values &lt;1, &quot;Ava&quot;&gt;;
+insert into users values &lt;2, &quot;Ben&quot;&gt;;
+log &gt;&gt; select name from users where id = 2;</code></pre>
+  </article>
+<article class="doc-card" data-kind="structure" data-search="use structure syntax use &quot;lodash&quot;;
+use math;
+use &quot;./helpers.kuza&quot;; load a module: a built-in (math, time, random, text, json), a local file (quoted path) or an npm package (quoted name). packages load through import, so browsers need an import map or a bundler. use &quot;lodash&quot;;
+log &gt;&gt; lodash.chunk&lt;[1, 2, 3], 2&gt;;">
+    <div class="cmd-head"><code>use &quot;lodash&quot;;
+use math;
+use &quot;./helpers.kuza&quot;;</code></div>
+    <p class="cmd-desc">Load a module: a built-in (math, time, random, text, json), a local file (quoted path) or an npm package (quoted name). Packages load through import, so browsers need an import map or a bundler.</p>
+    <pre><code>use &quot;lodash&quot;;
+log &gt;&gt; lodash.chunk&lt;[1, 2, 3], 2&gt;;</code></pre>
+  </article></div>
+    </section>
+
+    <section class="panel" id="keywords" data-search="keywords operators literals true false null return func view render break continue">
+      <h2><span class="num">11</span>Keywords and operators</h2>
+      <p>Keywords are reserved words recognized by the lexer and parser. Operators include <code>&gt;&gt;</code> (command call), <code>-&gt;</code> (lambda), <code>?</code> (condition), <code>||</code> (else), range and arithmetic operators.</p>
+      <div class="grid"><article class="doc-card small" data-kind="keyword" data-search="func keyword operator declare a function func add&lt;a, b&gt; &gt;&gt; [ return a + b; ]">
+    <div class="cmd-head"><code>func</code></div>
+    <p class="cmd-desc">Declare a function</p>
+    <pre><code>func add&lt;a, b&gt; &gt;&gt; [ return a + b; ]</code></pre>
+  </article>
+<article class="doc-card small" data-kind="keyword" data-search="while keyword operator loop while a condition is true while&lt;n &gt; 0&gt; &gt;&gt; [ :n = n - 1; ]">
+    <div class="cmd-head"><code>while</code></div>
+    <p class="cmd-desc">Loop while a condition is true</p>
+    <pre><code>while&lt;n &gt; 0&gt; &gt;&gt; [ :n = n - 1; ]</code></pre>
+  </article>
+<article class="doc-card small" data-kind="keyword" data-search="for keyword operator counter-based loop for&lt;i = 0; i &lt; 5; i++&gt; &gt;&gt; [ log &gt;&gt; i; ]">
+    <div class="cmd-head"><code>for</code></div>
+    <p class="cmd-desc">Counter-based loop</p>
+    <pre><code>for&lt;i = 0; i &lt; 5; i++&gt; &gt;&gt; [ log &gt;&gt; i; ]</code></pre>
+  </article>
+<article class="doc-card small" data-kind="keyword" data-search="foreach keyword operator iterate over an array foreach&lt;item : items&gt; &gt;&gt; [ log &gt;&gt; item; ]">
+    <div class="cmd-head"><code>foreach</code></div>
+    <p class="cmd-desc">Iterate over an array</p>
+    <pre><code>foreach&lt;item : items&gt; &gt;&gt; [ log &gt;&gt; item; ]</code></pre>
+  </article>
+<article class="doc-card small" data-kind="keyword" data-search="try keyword operator try running a block try &gt;&gt; [ throw &gt;&gt; &quot;oops&quot;; ] catch&lt;e&gt; &gt;&gt; [ log &gt;&gt; e.message; ]">
+    <div class="cmd-head"><code>try</code></div>
+    <p class="cmd-desc">Try running a block</p>
+    <pre><code>try &gt;&gt; [ throw &gt;&gt; &quot;oops&quot;; ] catch&lt;e&gt; &gt;&gt; [ log &gt;&gt; e.message; ]</code></pre>
+  </article>
+<article class="doc-card small" data-kind="keyword" data-search="catch keyword operator catch an error from try catch&lt;e&gt; &gt;&gt; [ log &gt;&gt; e.message; ]">
+    <div class="cmd-head"><code>catch</code></div>
+    <p class="cmd-desc">Catch an error from try</p>
+    <pre><code>catch&lt;e&gt; &gt;&gt; [ log &gt;&gt; e.message; ]</code></pre>
+  </article>
+<article class="doc-card small" data-kind="keyword" data-search="return keyword operator return a value from a function return a + b;">
+    <div class="cmd-head"><code>return</code></div>
+    <p class="cmd-desc">Return a value from a function</p>
+    <pre><code>return a + b;</code></pre>
+  </article>
+<article class="doc-card small" data-kind="keyword" data-search="break keyword operator exit a loop break;">
+    <div class="cmd-head"><code>break</code></div>
+    <p class="cmd-desc">Exit a loop</p>
+    <pre><code>break;</code></pre>
+  </article>
+<article class="doc-card small" data-kind="keyword" data-search="continue keyword operator skip to the next iteration continue;">
+    <div class="cmd-head"><code>continue</code></div>
+    <p class="cmd-desc">Skip to the next iteration</p>
+    <pre><code>continue;</code></pre>
+  </article>
+<article class="doc-card small" data-kind="keyword" data-search="throw keyword operator throw an error throw &gt;&gt; &quot;something broke&quot;;">
+    <div class="cmd-head"><code>throw</code></div>
+    <p class="cmd-desc">Throw an error</p>
+    <pre><code>throw &gt;&gt; &quot;something broke&quot;;</code></pre>
+  </article>
+<article class="doc-card small" data-kind="keyword" data-search="and keyword operator logical and ?a &gt; 0 and b &gt; 0 &gt;&gt; [ ]">
+    <div class="cmd-head"><code>and</code></div>
+    <p class="cmd-desc">Logical AND</p>
+    <pre><code>?a &gt; 0 and b &gt; 0 &gt;&gt; [ ]</code></pre>
+  </article>
+<article class="doc-card small" data-kind="keyword" data-search="or keyword operator logical or ?a &gt; 0 or b &gt; 0 &gt;&gt; [ ]">
+    <div class="cmd-head"><code>or</code></div>
+    <p class="cmd-desc">Logical OR</p>
+    <pre><code>?a &gt; 0 or b &gt; 0 &gt;&gt; [ ]</code></pre>
+  </article>
+<article class="doc-card small" data-kind="keyword" data-search="not keyword operator logical not ?not ready &gt;&gt; [ ]">
+    <div class="cmd-head"><code>not</code></div>
+    <p class="cmd-desc">Logical NOT</p>
+    <pre><code>?not ready &gt;&gt; [ ]</code></pre>
+  </article>
+<article class="doc-card small" data-kind="keyword" data-search="true keyword operator boolean true :flag = true;">
+    <div class="cmd-head"><code>true</code></div>
+    <p class="cmd-desc">Boolean true</p>
+    <pre><code>:flag = true;</code></pre>
+  </article>
+<article class="doc-card small" data-kind="keyword" data-search="false keyword operator boolean false :flag = false;">
+    <div class="cmd-head"><code>false</code></div>
+    <p class="cmd-desc">Boolean false</p>
+    <pre><code>:flag = false;</code></pre>
+  </article>
+<article class="doc-card small" data-kind="keyword" data-search="null keyword operator a null value :x = null;">
+    <div class="cmd-head"><code>null</code></div>
+    <p class="cmd-desc">A null value</p>
+    <pre><code>:x = null;</code></pre>
+  </article>
+<article class="doc-card small" data-kind="keyword" data-search="select keyword operator query a table: columns, where, order by, limit :adults = select name, age from users where age &gt;= 18 order by age desc;">
+    <div class="cmd-head"><code>select</code></div>
+    <p class="cmd-desc">Query a table: columns, where, order by, limit</p>
+    <pre><code>:adults = select name, age from users where age &gt;= 18 order by age desc;</code></pre>
+  </article>
+<article class="doc-card small" data-kind="keyword" data-search="update keyword operator modify rows in a table update users set age = 18 where id = 1;">
+    <div class="cmd-head"><code>update</code></div>
+    <p class="cmd-desc">Modify rows in a table</p>
+    <pre><code>update users set age = 18 where id = 1;</code></pre>
+  </article>
+<article class="doc-card small" data-kind="keyword" data-search="delete keyword operator delete rows from a table delete from users where age &lt; 18;">
+    <div class="cmd-head"><code>delete</code></div>
+    <p class="cmd-desc">Delete rows from a table</p>
+    <pre><code>delete from users where age &lt; 18;</code></pre>
+  </article>
+<article class="doc-card small" data-kind="keyword" data-search="view keyword operator screen: a function that draws the page and re-runs when its variables change view app&lt;&gt; &gt;&gt; [ heading &gt;&gt; &quot;hello&quot;; render; ];">
+    <div class="cmd-head"><code>view</code></div>
+    <p class="cmd-desc">Screen: a function that draws the page and re-runs when its variables change</p>
+    <pre><code>view App&lt;&gt; &gt;&gt; [ heading &gt;&gt; &quot;Hello&quot;; render; ];</code></pre>
+  </article></div>
+    </section>
+
+    <section class="panel" id="data" data-search="tables data rows columns in memory select update delete insert arrays objects json">
+      <h2><span class="num">12</span>Tables and data</h2>
+      <p>Tables are in-memory arrays of row objects with explicit columns. They are not a SQL database, but they give structured data a readable syntax and a set of commands such as <code>columns</code>, <code>whereRows</code>, <code>orderBy</code>, <code>groupBy</code>, <code>sumBy</code> and <code>mergeTables</code>.</p>
+      <pre><code>:users = table&lt;id, name, age&gt;;
+insert into users values &lt;1, "Ava", 30&gt;;
+insert into users values &lt;2, "Ben", 17&gt;;
+
+:adults = whereRows &gt;&gt; &lt;users, (row) -&gt; row.age &gt;= 18&gt;;
+log &gt;&gt; adults;</code></pre>
+      <p class="small muted">Persistence is explicit: use file commands, JSON or a verified integration such as <code>better-sqlite3</code> for real storage.</p>
+    </section>
+
+    <section class="panel" id="async" data-search="async await promise error try catch abort controller timeout retry all allsettled mapasync">
+      <h2><span class="num">13</span>Async and errors</h2>
+      <p>Async functions use promises. <code>await</code> waits for a value inside async work, and combinators are built-in commands:</p>
+      <pre><code>async func load&lt;&gt; &gt;&gt; [
+  :data = await fetchJson&lt;"https://example.com/data.json"&gt;;
+  return data;
+];
+
+try &gt;&gt; [
+  :result = await load&lt;&gt;;
+  log &gt;&gt; result;
+] catch&lt;e&gt; &gt;&gt; [
+  err &gt;&gt; "Failed: " + e;
+];</code></pre>
+      <p class="small muted">Useful commands: <code>all</code>, <code>allSettled</code>, <code>race</code>, <code>any</code>, <code>timeout</code>, <code>retry</code>, <code>mapAsync</code>, <code>filterAsync</code>, <code>forEachAsync</code>, <code>abortController</code>, <code>abortError</code> and <code>callSafely</code>. Search their signatures in the command reference below.</p>
+    </section>
+
+    <section class="panel" id="http" data-search="http fetch request response json files read write server requestbody requestheader query param">
+      <h2><span class="num">14</span>HTTP and files</h2>
+      <p>Browser and Node code share commands for HTTP and filesystem work. Server routes use request helpers; client code uses fetch helpers.</p>
+      <pre><code>:response = await fetchText&lt;"https://example.com"&gt;;
+:data = await fetchJson&lt;"https://example.com/data.json"&gt;;
+
+:content = await readFile&lt;"notes.txt"&gt;;
+await writeFile&lt;"copy.txt", content&gt;;</code></pre>
+      <p class="small muted">In Node, filesystem helpers run with Node's <code>fs/promises</code>. In the browser, use fetch and DOM commands. See the HTTP, Files, Server and Async categories in the reference for every command.</p>
+    </section>
+
+    <section class="panel" id="typescript" data-search="typescript declarations dts types interop generate analyze package zod editor">
+      <h2><span class="num">15</span>TypeScript and declarations</h2>
+      <p>Kuza compiles to JavaScript and can generate TypeScript declarations for interoperability with typed projects.</p>
+      <pre><code>npx kuza types main.kuza --out dist/types
+npx kuza types --package zod
+npx kuza build main.kuza --lib</code></pre>
+      <ul class="small muted">
+        <li><code>kuza types &lt;file.kuza&gt;</code> writes <code>.d.ts</code> files for exported Kuza declarations and validates their structure.</li>
+        <li><code>kuza types --package &lt;name&gt;</code> analyzes a package's bundled or installed type declarations and reports diagnostics.</li>
+        <li><code>kuza check</code> validates every <code>.kuza</code> file without emitting output.</li>
+        <li>Kuza itself has no TypeScript type annotation syntax; generated declarations are inferred conservatively from values and compiled expressions.</li>
+      </ul>
+      <p class="small muted">See <code>docs/typescript.md</code> in the repository for examples and current limits.</p>
+    </section>
+
+    <section class="panel" id="integrations" data-search="integrations verified candidate planned roadmap install kuza integrate catalog status">
+      <h2><span class="num">16</span>Verified integrations</h2>
+      <p>Integrations are tracked in three statuses:</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Status</th><th>Meaning</th><th>Installable</th></tr></thead>
+          <tbody>
+            <tr><td><code>verified</code></td><td>Real adapter, real package, end-to-end test and documented limits.</td><td><span class="tag tag-ok">Yes</span></td></tr>
+            <tr><td><code>candidate</code></td><td>Planned with research notes, no verified adapter yet.</td><td><span class="tag tag-warn">No</span></td></tr>
+            <tr><td><code>planned</code></td><td>On the roadmap, not implemented.</td><td><span class="tag tag-warn">No</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <pre><code>npx kuza integrations --status verified
+npx kuza integrations --search zod
+npx kuza integrations --json
+npx kuza inspect zod
+npx kuza integrate zod
+npx kuza integrate zod --check</code></pre>
+      <p class="small muted">Verified examples include <code>zod</code>, <code>dayjs</code>, <code>react</code>, <code>vue</code>, <code>express</code>, <code>fastify</code>, <code>hono</code>, <code>koa</code>, <code>dotenv</code>, <code>cors</code>, <code>helmet</code>, <code>pino</code>, <code>lodash</code>, <code>axios</code>, <code>better-sqlite3</code>, <code>ws</code> and <code>zustand</code>. Running <code>kuza integrate</code> on a candidate or planned entry is refused. Files are written to <code>kuza/integrations/&lt;id&gt;/</code> and existing files are never overwritten silently. Guides live in <code>docs/integrations/</code>.</p>
+    </section>
+
+    <section class="panel" id="ai" data-search="ai assistant agent openai anthropic openrouter ollama doctor env key agent init mode">
+      <h2><span class="num">17</span>AI assistant and agent</h2>
+      <h3>Interactive Kuza console</h3>
+      <p>Run <code>kuza</code> or <code>npx kuza</code> to open the console. Enter Kuza code directly or use these commands inside the console.</p>
+      <div class="table-wrap"><table><tbody>
+        <tr><td><code>/help</code></td><td>Show console commands.</td></tr>
+        <tr><td><code>/commands backend</code></td><td>Search language commands by name or category.</td></tr>
+        <tr><td><code>/cli</code></td><td>Show project actions. Run <code>/dev</code>, <code>/build</code>, <code>/check</code>, <code>/integrations</code> or <code>/docs</code> from the console.</td></tr>
+        <tr><td><code>/examples</code></td><td>List examples. Run one with <code>/examples run hello</code>.</td></tr>
+        <tr><td><code>/ai</code></td><td>Toggle AI mode for plain text.</td></tr>
+        <tr><td><code>/ai explain server.kuza</code></td><td>Ask the configured AI about the project.</td></tr>
+        <tr><td><code>/agent fix the build</code></td><td>Ask the coding agent to edit and check files.</td></tr>
+        <tr><td><code>/mode engineering</code></td><td>Change the agent behavior. Other modes are precise and creative.</td></tr>
+        <tr><td><code>/clear</code></td><td>Clear the console and reset its code session.</td></tr>
+        <tr><td><code>/lang en</code> · <code>/theme dark</code></td><td>Set the interface language or theme.</td></tr>
+        <tr><td><code>/exit</code></td><td>Leave the console.</td></tr>
+      </tbody></table></div>
+      <p>AI features are optional. The compiler, CLI, dev server, build and docs work without any key or network access. Configure a provider only when you want <code>kuza ai</code> or <code>kuza agent</code>.</p>
+      <pre><code>npx kuza ai --doctor
+npx kuza agent --doctor
+npx kuza ai "explain main.kuza"
+npx kuza agent "add a pricing section and check it"
+npx kuza agent --init
+npx kuza agent --mode precise "fix the build"</code></pre>
+      <h3>Provider configuration</h3>
+      <p>Create a local <code>.env</code> file and configure one provider. The key is read from the environment and <code>.env</code> is ignored by git. Keep keys out of source control.</p>
+      <pre><code># OpenAI-compatible provider
+KUZA_AI_PROVIDER=openai
+KUZA_AI_KEY=sk-...
+KUZA_AI_MODEL=gpt-4o-mini
+# Optional custom endpoint: OpenRouter, Groq, Ollama, Freebuff...
+# KUZA_AI_BASE_URL=https://openrouter.ai/api/v1
+
+# Anthropic
+# KUZA_AI_PROVIDER=anthropic
+# ANTHROPIC_API_KEY=sk-ant-...
+# KUZA_AI_MODEL=claude-3-5-sonnet-latest</code></pre>
+      <p><code>kuza agent</code> reads your project, searches files, patches code, installs packages, fetches allowed hosts and runs checks. It follows <code>AGENTS.md</code>, <code>KUZA.md</code> or <code>CLAUDE.md</code>, stays inside the project, never touches <code>.env</code>, and asks for confirmation before writes unless <code>--yes</code> is passed. <code>kuza agent --init</code> creates project rules; <code>--print-prompt</code> shows the generated system prompt.</p>
+      <div class="callout"><strong>No AI required:</strong> <code>kuza ai --doctor</code> and <code>kuza agent --doctor</code> diagnose missing keys, provider settings and project context without making a network request.</div>
+    </section>
+
+    <section class="panel" id="config" data-search="configuration plugins kuza config js env hooks oncompile onbuild onrun environment">
+      <h2><span class="num">18</span>Configuration and plugins</h2>
+      <p>Project plugins live in <code>kuza.config.js</code>. They can add custom commands and run hooks around compilation, building and execution.</p>
+      <pre><code>export default {
+  commands: {
+    hello: () =&gt; console.log("Hello from a plugin command"),
+  },
+  plugins: [
+    {
+      name: "example",
+      onCompile: (code, file) =&gt; code,
+      onBuild: (result) =&gt; result,
+      onRun: (result) =&gt; result,
+    },
+  ],
+};</code></pre>
+      <p class="small muted">Environment variables for AI routing and limits are documented in <code>.env.example</code> and used only by the AI features. Standard Node variables such as <code>PORT</code> are read with <code>env</code> inside Kuza programs.</p>
+    </section>
+
+    <section class="panel" id="verify" data-search="verify check build test diagnostics doctor troubleshooting errors deployment dist">
+      <h2><span class="num">19</span>Check, build and verify</h2>
+      <ul class="small muted">
+        <li><code>npx kuza check</code> compiles every <code>.kuza</code> file and prints diagnostics with file and line positions.</li>
+        <li><code>npx kuza build</code> writes the static site (or server bundle) to <code>dist/</code>.</li>
+        <li><code>npx kuza types &lt;file.kuza&gt;</code> validates generated declarations.</li>
+        <li><code>npx kuza inspect</code> checks installed integration versions, missing dependencies and recommendations.</li>
+        <li><code>npx kuza doctor</code> finds stale global installs and PATH conflicts.</li>
+        <li><code>npx kuza ai --doctor</code> and <code>npx kuza agent --doctor</code> diagnose optional AI configuration.</li>
+      </ul>
+      <pre><code>npx kuza check
+npx kuza build
+npx kuza integrations --status verified
+npx kuza doctor</code></pre>
+      <div class="callout">Run commands from the project root. If a newly installed global command is missing, use <code>npx kuza ...</code> or fix PATH as reported by <code>kuza doctor</code>.</div>
+    </section>
+
+    <section class="panel" id="commands" data-keep data-search="built-in command reference commands syntax examples search">
+      <h2><span class="num">20</span>Built-in command reference</h2>
+      <p>202 built-in commands generated from the installed <code>kuza-core</code>. Use the search box in the sidebar or the field below. Multiple words are combined with AND, so <code>json parse</code> finds commands matching both.</p>
+      <div class="chips"><a class="chip" href="#cat-output">Output <span>6</span></a><a class="chip" href="#cat-types">Types <span>10</span></a><a class="chip" href="#cat-math">Math <span>15</span></a><a class="chip" href="#cat-strings">Strings <span>18</span></a><a class="chip" href="#cat-arrays">Arrays <span>27</span></a><a class="chip" href="#cat-objects">Objects <span>6</span></a><a class="chip" href="#cat-time">Time <span>7</span></a><a class="chip" href="#cat-input">Input <span>2</span></a><a class="chip" href="#cat-files">Files <span>6</span></a><a class="chip" href="#cat-http">HTTP <span>3</span></a><a class="chip" href="#cat-dom">DOM <span>7</span></a><a class="chip" href="#cat-utils">Utils <span>6</span></a><a class="chip" href="#cat-tables">Tables <span>22</span></a><a class="chip" href="#cat-site">Site <span>34</span></a><a class="chip" href="#cat-storage">Storage <span>4</span></a><a class="chip" href="#cat-server">Server <span>10</span></a><a class="chip" href="#cat-integration">Integration <span>4</span></a><a class="chip" href="#cat-async">Async <span>15</span></a></div>
+      <div class="commands-toolbar">
+        <input id="q-inline" type="search" placeholder="Filter commands, structures, keywords and sections" autocomplete="off" spellcheck="false" aria-label="Filter reference" />
+        <p class="hint">Shortcut: <kbd>/</kbd> focuses search, <kbd>Esc</kbd> clears it. Results update instantly; no network request is made.</p>
+      </div>
+      <div class="empty" id="empty">No section, command, structure or keyword matches your search. Try a shorter word or clear the field.</div>
+    </section>
+
+    <section class="cat" id="cat-output" data-cat>
+    <div class="cat-head">
+      <h3>Output</h3>
+      <span class="count">6 commands</span>
+      <a class="back-top" href="#commands">Back to top</a>
+    </div>
+    <div class="grid"><article class="cmd" data-kind="command" data-search="log print logln output print a value to the console log &gt;&gt; &quot;hello, world!&quot;; command built-in">
+    <div class="cmd-head"><code>log &gt;&gt; value</code><span class="alias">alias: print, logln</span></div>
+    <p class="cmd-desc">Print a value to the console</p>
+    <pre><code>log &gt;&gt; &quot;Hello, world!&quot;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="warn warning output print a warning in yellow warn &gt;&gt; &quot;careful!&quot;; command built-in">
+    <div class="cmd-head"><code>warn &gt;&gt; value</code><span class="alias">alias: warning</span></div>
+    <p class="cmd-desc">Print a warning in yellow</p>
+    <pre><code>warn &gt;&gt; &quot;Careful!&quot;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="err logerror output print an error in red err &gt;&gt; &quot;something went wrong&quot;; command built-in">
+    <div class="cmd-head"><code>err &gt;&gt; value</code><span class="alias">alias: logError</span></div>
+    <p class="cmd-desc">Print an error in red</p>
+    <pre><code>err &gt;&gt; &quot;Something went wrong&quot;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="alert notify output show a popup in the browser, or a line in the console in node.js alert &gt;&gt; &quot;done!&quot;; command built-in">
+    <div class="cmd-head"><code>alert &gt;&gt; message</code><span class="alias">alias: notify</span></div>
+    <p class="cmd-desc">Show a popup in the browser, or a line in the console in Node.js</p>
+    <pre><code>alert &gt;&gt; &quot;Done!&quot;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="clear cls output clear the console clear; command built-in">
+    <div class="cmd-head"><code>clear</code><span class="alias">alias: cls</span></div>
+    <p class="cmd-desc">Clear the console</p>
+    <pre><code>clear;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="table  output print an array or object as a table table &gt;&gt; users; command built-in">
+    <div class="cmd-head"><code>table &gt;&gt; value</code></div>
+    <p class="cmd-desc">Print an array or object as a table</p>
+    <pre><code>table &gt;&gt; users;</code></pre>
+  </article></div>
+  </section>
+<section class="cat" id="cat-types" data-cat>
+    <div class="cat-head">
+      <h3>Types</h3>
+      <span class="count">10 commands</span>
+      <a class="back-top" href="#commands">Back to top</a>
+    </div>
+    <div class="grid"><article class="cmd" data-kind="command" data-search="typeof type types the type of a value: number, string, object, boolean... :t = typeof &gt;&gt; 42; command built-in">
+    <div class="cmd-head"><code>typeof &gt;&gt; value</code><span class="alias">alias: type</span></div>
+    <p class="cmd-desc">The type of a value: number, string, object, boolean...</p>
+    <pre><code>:t = typeof &gt;&gt; 42;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="new  types create an instance of a class from an npm package: new &gt;&gt; database&lt;&quot;:memory:&quot;&gt;; :db = new &gt;&gt; date&lt;0&gt;; command built-in">
+    <div class="cmd-head"><code>new &gt;&gt; constructorCall</code></div>
+    <p class="cmd-desc">Create an instance of a class from an npm package: new &gt;&gt; Database&lt;&quot;:memory:&quot;&gt;;</p>
+    <pre><code>:db = new &gt;&gt; Date&lt;0&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="int toint types convert a value to an integer :n = int &gt;&gt; &quot;42&quot;; command built-in">
+    <div class="cmd-head"><code>int &gt;&gt; value</code><span class="alias">alias: toInt</span></div>
+    <p class="cmd-desc">Convert a value to an integer</p>
+    <pre><code>:n = int &gt;&gt; &quot;42&quot;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="float tofloat types convert a value to a floating-point number :x = float &gt;&gt; &quot;3.14&quot;; command built-in">
+    <div class="cmd-head"><code>float &gt;&gt; value</code><span class="alias">alias: toFloat</span></div>
+    <p class="cmd-desc">Convert a value to a floating-point number</p>
+    <pre><code>:x = float &gt;&gt; &quot;3.14&quot;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="str tostr types convert a value to a string :s = str &gt;&gt; 42; command built-in">
+    <div class="cmd-head"><code>str &gt;&gt; value</code><span class="alias">alias: toStr</span></div>
+    <p class="cmd-desc">Convert a value to a string</p>
+    <pre><code>:s = str &gt;&gt; 42;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="bool tobool types convert a value to true or false :ok = bool &gt;&gt; 1; command built-in">
+    <div class="cmd-head"><code>bool &gt;&gt; value</code><span class="alias">alias: toBool</span></div>
+    <p class="cmd-desc">Convert a value to true or false</p>
+    <pre><code>:ok = bool &gt;&gt; 1;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="isnum isnumber types check whether a value is a number ?isnum &gt;&gt; x &gt;&gt; [ log &gt;&gt; &quot;number&quot;; ] command built-in">
+    <div class="cmd-head"><code>isNum &gt;&gt; value</code><span class="alias">alias: isNumber</span></div>
+    <p class="cmd-desc">Check whether a value is a number</p>
+    <pre><code>?isNum &gt;&gt; x &gt;&gt; [ log &gt;&gt; &quot;number&quot;; ]</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="isstr isstring types check whether a value is a string ?isstr &gt;&gt; x &gt;&gt; [ log &gt;&gt; &quot;string&quot;; ] command built-in">
+    <div class="cmd-head"><code>isStr &gt;&gt; value</code><span class="alias">alias: isString</span></div>
+    <p class="cmd-desc">Check whether a value is a string</p>
+    <pre><code>?isStr &gt;&gt; x &gt;&gt; [ log &gt;&gt; &quot;string&quot;; ]</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="isarr isarray types check whether a value is an array ?isarr &gt;&gt; items &gt;&gt; [ log &gt;&gt; &quot;array&quot;; ] command built-in">
+    <div class="cmd-head"><code>isArr &gt;&gt; value</code><span class="alias">alias: isArray</span></div>
+    <p class="cmd-desc">Check whether a value is an array</p>
+    <pre><code>?isArr &gt;&gt; items &gt;&gt; [ log &gt;&gt; &quot;array&quot;; ]</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="isobj isobject types check whether a value is an object ?isobj &gt;&gt; user &gt;&gt; [ log &gt;&gt; &quot;object&quot;; ] command built-in">
+    <div class="cmd-head"><code>isObj &gt;&gt; value</code><span class="alias">alias: isObject</span></div>
+    <p class="cmd-desc">Check whether a value is an object</p>
+    <pre><code>?isObj &gt;&gt; user &gt;&gt; [ log &gt;&gt; &quot;object&quot;; ]</code></pre>
+  </article></div>
+  </section>
+<section class="cat" id="cat-math" data-cat>
+    <div class="cat-head">
+      <h3>Math</h3>
+      <span class="count">15 commands</span>
+      <a class="back-top" href="#commands">Back to top</a>
+    </div>
+    <div class="grid"><article class="cmd" data-kind="command" data-search="abs  math absolute value (without the sign) :n = abs &gt;&gt; -5; command built-in">
+    <div class="cmd-head"><code>abs &gt;&gt; value</code></div>
+    <p class="cmd-desc">Absolute value (without the sign)</p>
+    <pre><code>:n = abs &gt;&gt; -5;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="max  math the largest of the given numbers :m = max &gt;&gt; &lt;42, 17&gt;; command built-in">
+    <div class="cmd-head"><code>max &gt;&gt; &lt;a, b&gt;</code></div>
+    <p class="cmd-desc">The largest of the given numbers</p>
+    <pre><code>:m = max &gt;&gt; &lt;42, 17&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="min  math the smallest of the given numbers :m = min &gt;&gt; &lt;42, 17&gt;; command built-in">
+    <div class="cmd-head"><code>min &gt;&gt; &lt;a, b&gt;</code></div>
+    <p class="cmd-desc">The smallest of the given numbers</p>
+    <pre><code>:m = min &gt;&gt; &lt;42, 17&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="round  math round to the nearest integer :n = round &gt;&gt; 3.6; command built-in">
+    <div class="cmd-head"><code>round &gt;&gt; value</code></div>
+    <p class="cmd-desc">Round to the nearest integer</p>
+    <pre><code>:n = round &gt;&gt; 3.6;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="floor  math round down :n = floor &gt;&gt; 3.9; command built-in">
+    <div class="cmd-head"><code>floor &gt;&gt; value</code></div>
+    <p class="cmd-desc">Round down</p>
+    <pre><code>:n = floor &gt;&gt; 3.9;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="ceil  math round up :n = ceil &gt;&gt; 3.1; command built-in">
+    <div class="cmd-head"><code>ceil &gt;&gt; value</code></div>
+    <p class="cmd-desc">Round up</p>
+    <pre><code>:n = ceil &gt;&gt; 3.1;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="sqrt  math square root :n = sqrt &gt;&gt; 16; command built-in">
+    <div class="cmd-head"><code>sqrt &gt;&gt; value</code></div>
+    <p class="cmd-desc">Square root</p>
+    <pre><code>:n = sqrt &gt;&gt; 16;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="pow  math raise a number to a power :n = pow &gt;&gt; &lt;2, 10&gt;; command built-in">
+    <div class="cmd-head"><code>pow &gt;&gt; &lt;base, exponent&gt;</code></div>
+    <p class="cmd-desc">Raise a number to a power</p>
+    <pre><code>:n = pow &gt;&gt; &lt;2, 10&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="rand random math random integer from 0 to max-1 :n = rand &gt;&gt; 100; command built-in">
+    <div class="cmd-head"><code>rand &gt;&gt; max</code><span class="alias">alias: random</span></div>
+    <p class="cmd-desc">Random integer from 0 to max-1</p>
+    <pre><code>:n = rand &gt;&gt; 100;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="randrange randbetween math random integer from from to to, inclusive :n = randrange &gt;&gt; &lt;1, 6&gt;; command built-in">
+    <div class="cmd-head"><code>randRange &gt;&gt; &lt;from, to&gt;</code><span class="alias">alias: randBetween</span></div>
+    <p class="cmd-desc">Random integer from from to to, inclusive</p>
+    <pre><code>:n = randRange &gt;&gt; &lt;1, 6&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="randpick pick math random element from an array :who = randpick &gt;&gt; [&quot;anya&quot;, &quot;boris&quot;, &quot;vera&quot;]; command built-in">
+    <div class="cmd-head"><code>randPick &gt;&gt; array</code><span class="alias">alias: pick</span></div>
+    <p class="cmd-desc">Random element from an array</p>
+    <pre><code>:who = randPick &gt;&gt; [&quot;Anya&quot;, &quot;Boris&quot;, &quot;Vera&quot;];</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="sum  math sum of the numbers in an array :total = sum &gt;&gt; [1, 2, 3]; command built-in">
+    <div class="cmd-head"><code>sum &gt;&gt; array</code></div>
+    <p class="cmd-desc">Sum of the numbers in an array</p>
+    <pre><code>:total = sum &gt;&gt; [1, 2, 3];</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="avg average mean math arithmetic mean of an array :m = avg &gt;&gt; [1, 2, 3, 4]; command built-in">
+    <div class="cmd-head"><code>avg &gt;&gt; array</code><span class="alias">alias: average, mean</span></div>
+    <p class="cmd-desc">Arithmetic mean of an array</p>
+    <pre><code>:m = avg &gt;&gt; [1, 2, 3, 4];</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="clamp  math constrain a number to a range :n = clamp &gt;&gt; &lt;150, 0, 100&gt;; command built-in">
+    <div class="cmd-head"><code>clamp &gt;&gt; &lt;value, low, high&gt;</code></div>
+    <p class="cmd-desc">Constrain a number to a range</p>
+    <pre><code>:n = clamp &gt;&gt; &lt;150, 0, 100&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="sign  math sign of a number: -1, 0 or 1 :s = sign &gt;&gt; -5; command built-in">
+    <div class="cmd-head"><code>sign &gt;&gt; value</code></div>
+    <p class="cmd-desc">Sign of a number: -1, 0 or 1</p>
+    <pre><code>:s = sign &gt;&gt; -5;</code></pre>
+  </article></div>
+  </section>
+<section class="cat" id="cat-strings" data-cat>
+    <div class="cat-head">
+      <h3>Strings</h3>
+      <span class="count">18 commands</span>
+      <a class="back-top" href="#commands">Back to top</a>
+    </div>
+    <div class="grid"><article class="cmd" data-kind="command" data-search="upper uppercase toupper strings convert a string to uppercase :s = upper &gt;&gt; &quot;hello&quot;; command built-in">
+    <div class="cmd-head"><code>upper &gt;&gt; text</code><span class="alias">alias: uppercase, toUpper</span></div>
+    <p class="cmd-desc">Convert a string to UPPERCASE</p>
+    <pre><code>:s = upper &gt;&gt; &quot;hello&quot;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="lower lowercase tolower strings convert a string to lowercase :s = lower &gt;&gt; &quot;hello&quot;; command built-in">
+    <div class="cmd-head"><code>lower &gt;&gt; text</code><span class="alias">alias: lowercase, toLower</span></div>
+    <p class="cmd-desc">Convert a string to lowercase</p>
+    <pre><code>:s = lower &gt;&gt; &quot;HELLO&quot;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="trim  strings remove whitespace from both ends of a string :s = trim &gt;&gt; &quot;  hi  &quot;; command built-in">
+    <div class="cmd-head"><code>trim &gt;&gt; text</code></div>
+    <p class="cmd-desc">Remove whitespace from both ends of a string</p>
+    <pre><code>:s = trim &gt;&gt; &quot;  hi  &quot;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="len length size strings length of a string or array, or the number of keys in an object :n = len &gt;&gt; &quot;hello&quot;; command built-in">
+    <div class="cmd-head"><code>len &gt;&gt; value</code><span class="alias">alias: length, size</span></div>
+    <p class="cmd-desc">Length of a string or array, or the number of keys in an object</p>
+    <pre><code>:n = len &gt;&gt; &quot;hello&quot;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="split  strings split a string into an array using a separator :parts = split &gt;&gt; &lt;&quot;a,b,c&quot;, &quot;,&quot;&gt;; command built-in">
+    <div class="cmd-head"><code>split &gt;&gt; &lt;text, separator&gt;</code></div>
+    <p class="cmd-desc">Split a string into an array using a separator</p>
+    <pre><code>:parts = split &gt;&gt; &lt;&quot;a,b,c&quot;, &quot;,&quot;&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="join  strings join an array into a string using a separator :s = join &gt;&gt; &lt;[&quot;a&quot;, &quot;b&quot;], &quot; | &quot;&gt;; command built-in">
+    <div class="cmd-head"><code>join &gt;&gt; &lt;array, separator&gt;</code></div>
+    <p class="cmd-desc">Join an array into a string using a separator</p>
+    <pre><code>:s = join &gt;&gt; &lt;[&quot;a&quot;, &quot;b&quot;], &quot; | &quot;&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="replace replaceall strings replace every occurrence of a substring :s = replace &gt;&gt; &lt;&quot;a-b-c&quot;, &quot;-&quot;, &quot;+&quot;&gt;; command built-in">
+    <div class="cmd-head"><code>replace &gt;&gt; &lt;text, search, replacement&gt;</code><span class="alias">alias: replaceAll</span></div>
+    <p class="cmd-desc">Replace every occurrence of a substring</p>
+    <pre><code>:s = replace &gt;&gt; &lt;&quot;a-b-c&quot;, &quot;-&quot;, &quot;+&quot;&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="contains includes has strings check whether a substring or element is present ?contains &gt;&gt; &lt;greeting, &quot;hello&quot;&gt; &gt;&gt; [ log &gt;&gt; &quot;found&quot;; ] command built-in">
+    <div class="cmd-head"><code>contains &gt;&gt; &lt;value, item&gt;</code><span class="alias">alias: includes, has</span></div>
+    <p class="cmd-desc">Check whether a substring or element is present</p>
+    <pre><code>?contains &gt;&gt; &lt;greeting, &quot;hello&quot;&gt; &gt;&gt; [ log &gt;&gt; &quot;found&quot;; ]</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="startswith beginswith strings check whether a string starts with a substring ?startswith &gt;&gt; &lt;url, &quot;https&quot;&gt; &gt;&gt; [ log &gt;&gt; &quot;https&quot;; ] command built-in">
+    <div class="cmd-head"><code>startsWith &gt;&gt; &lt;text, prefix&gt;</code><span class="alias">alias: beginsWith</span></div>
+    <p class="cmd-desc">Check whether a string starts with a substring</p>
+    <pre><code>?startsWith &gt;&gt; &lt;url, &quot;https&quot;&gt; &gt;&gt; [ log &gt;&gt; &quot;https&quot;; ]</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="endswith  strings check whether a string ends with a substring ?endswith &gt;&gt; &lt;file, &quot;.kuza&quot;&gt; &gt;&gt; [ log &gt;&gt; &quot;our file&quot;; ] command built-in">
+    <div class="cmd-head"><code>endsWith &gt;&gt; &lt;text, suffix&gt;</code></div>
+    <p class="cmd-desc">Check whether a string ends with a substring</p>
+    <pre><code>?endsWith &gt;&gt; &lt;file, &quot;.kuza&quot;&gt; &gt;&gt; [ log &gt;&gt; &quot;our file&quot;; ]</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="indexof findindex strings position of a substring or element, or -1 if not found :i = indexof &gt;&gt; &lt;items, 42&gt;; command built-in">
+    <div class="cmd-head"><code>indexOf &gt;&gt; &lt;value, item&gt;</code><span class="alias">alias: findIndex</span></div>
+    <p class="cmd-desc">Position of a substring or element, or -1 if not found</p>
+    <pre><code>:i = indexOf &gt;&gt; &lt;items, 42&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="slice substr strings take part of a string or array :s = slice &gt;&gt; &lt;&quot;kuza language&quot;, 0, 4&gt;; command built-in">
+    <div class="cmd-head"><code>slice &gt;&gt; &lt;value, start, end&gt;</code><span class="alias">alias: substr</span></div>
+    <p class="cmd-desc">Take part of a string or array</p>
+    <pre><code>:s = slice &gt;&gt; &lt;&quot;Kuza language&quot;, 0, 4&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="repeat  strings repeat a string several times :line = repeat &gt;&gt; &lt;&quot;-&quot;, 20&gt;; command built-in">
+    <div class="cmd-head"><code>repeat &gt;&gt; &lt;text, times&gt;</code></div>
+    <p class="cmd-desc">Repeat a string several times</p>
+    <pre><code>:line = repeat &gt;&gt; &lt;&quot;-&quot;, 20&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="charat char strings character at a given position :c = charat &gt;&gt; &lt;&quot;kuza&quot;, 0&gt;; command built-in">
+    <div class="cmd-head"><code>charAt &gt;&gt; &lt;text, index&gt;</code><span class="alias">alias: char</span></div>
+    <p class="cmd-desc">Character at a given position</p>
+    <pre><code>:c = charAt &gt;&gt; &lt;&quot;Kuza&quot;, 0&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="padleft padstart strings pad a string on the left to a given length :s = padleft &gt;&gt; &lt;&quot;7&quot;, 3, &quot;0&quot;&gt;; command built-in">
+    <div class="cmd-head"><code>padLeft &gt;&gt; &lt;text, length, fill&gt;</code><span class="alias">alias: padStart</span></div>
+    <p class="cmd-desc">Pad a string on the left to a given length</p>
+    <pre><code>:s = padLeft &gt;&gt; &lt;&quot;7&quot;, 3, &quot;0&quot;&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="padright padend strings pad a string on the right to a given length :s = padright &gt;&gt; &lt;&quot;7&quot;, 3, &quot;.&quot;&gt;; command built-in">
+    <div class="cmd-head"><code>padRight &gt;&gt; &lt;text, length, fill&gt;</code><span class="alias">alias: padEnd</span></div>
+    <p class="cmd-desc">Pad a string on the right to a given length</p>
+    <pre><code>:s = padRight &gt;&gt; &lt;&quot;7&quot;, 3, &quot;.&quot;&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="words  strings split a string into words on whitespace :w = words &gt;&gt; &quot;i am learning kuza&quot;; command built-in">
+    <div class="cmd-head"><code>words &gt;&gt; text</code></div>
+    <p class="cmd-desc">Split a string into words on whitespace</p>
+    <pre><code>:w = words &gt;&gt; &quot;I am learning kuza&quot;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="capitalize  strings capitalize the first letter :s = capitalize &gt;&gt; &quot;kuza&quot;; command built-in">
+    <div class="cmd-head"><code>capitalize &gt;&gt; text</code></div>
+    <p class="cmd-desc">Capitalize the first letter</p>
+    <pre><code>:s = capitalize &gt;&gt; &quot;kuza&quot;;</code></pre>
+  </article></div>
+  </section>
+<section class="cat" id="cat-arrays" data-cat>
+    <div class="cat-head">
+      <h3>Arrays</h3>
+      <span class="count">27 commands</span>
+      <a class="back-top" href="#commands">Back to top</a>
+    </div>
+    <div class="grid"><article class="cmd" data-kind="command" data-search="push add arrays append an element to the end of an array push &gt;&gt; &lt;items, 42&gt;; command built-in">
+    <div class="cmd-head"><code>push &gt;&gt; &lt;array, value&gt;</code><span class="alias">alias: add</span></div>
+    <p class="cmd-desc">Append an element to the end of an array</p>
+    <pre><code>push &gt;&gt; &lt;items, 42&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="pop  arrays remove and return the last element of an array :last = pop &gt;&gt; items; command built-in">
+    <div class="cmd-head"><code>pop &gt;&gt; array</code></div>
+    <p class="cmd-desc">Remove and return the last element of an array</p>
+    <pre><code>:last = pop &gt;&gt; items;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="shift  arrays remove and return the first element of an array :first = shift &gt;&gt; items; command built-in">
+    <div class="cmd-head"><code>shift &gt;&gt; array</code></div>
+    <p class="cmd-desc">Remove and return the first element of an array</p>
+    <pre><code>:first = shift &gt;&gt; items;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="unshift  arrays prepend an element to the beginning of an array unshift &gt;&gt; &lt;items, 0&gt;; command built-in">
+    <div class="cmd-head"><code>unshift &gt;&gt; &lt;array, value&gt;</code></div>
+    <p class="cmd-desc">Prepend an element to the beginning of an array</p>
+    <pre><code>unshift &gt;&gt; &lt;items, 0&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="filter where arrays keep elements for which the check returns true :adults = filter &gt;&gt; &lt;users, (u) -&gt; u.age &gt;= 18&gt;; command built-in">
+    <div class="cmd-head"><code>filter &gt;&gt; &lt;array, check&gt;</code><span class="alias">alias: where</span></div>
+    <p class="cmd-desc">Keep elements for which the check returns true</p>
+    <pre><code>:adults = filter &gt;&gt; &lt;users, (u) -&gt; u.age &gt;= 18&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="map transform arrays transform every element of an array with a function :squares = map &gt;&gt; &lt;items, (x) -&gt; x * x&gt;; command built-in">
+    <div class="cmd-head"><code>map &gt;&gt; &lt;array, change&gt;</code><span class="alias">alias: transform</span></div>
+    <p class="cmd-desc">Transform every element of an array with a function</p>
+    <pre><code>:squares = map &gt;&gt; &lt;items, (x) -&gt; x * x&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="find firstmatch arrays find the first element that passes the check :adult = find &gt;&gt; &lt;users, (u) -&gt; u.age &gt;= 18&gt;; command built-in">
+    <div class="cmd-head"><code>find &gt;&gt; &lt;array, check&gt;</code><span class="alias">alias: firstMatch</span></div>
+    <p class="cmd-desc">Find the first element that passes the check</p>
+    <pre><code>:adult = find &gt;&gt; &lt;users, (u) -&gt; u.age &gt;= 18&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="each foreach arrays run an action for every element each &gt;&gt; &lt;items, (x) -&gt; log &gt;&gt; x&gt;; command built-in">
+    <div class="cmd-head"><code>each &gt;&gt; &lt;array, action&gt;</code><span class="alias">alias: forEach</span></div>
+    <p class="cmd-desc">Run an action for every element</p>
+    <pre><code>each &gt;&gt; &lt;items, (x) -&gt; log &gt;&gt; x&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="sort sorted arrays sort an array (returns a copy) :sorted = sort &gt;&gt; [3, 1, 2]; command built-in">
+    <div class="cmd-head"><code>sort &gt;&gt; &lt;array, key&gt;</code><span class="alias">alias: sorted</span></div>
+    <p class="cmd-desc">Sort an array (returns a copy)</p>
+    <pre><code>:sorted = sort &gt;&gt; [3, 1, 2];</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="reverse reversed arrays reverse an array or string (returns a copy) :r = reverse &gt;&gt; [1, 2, 3]; command built-in">
+    <div class="cmd-head"><code>reverse &gt;&gt; array</code><span class="alias">alias: reversed</span></div>
+    <p class="cmd-desc">Reverse an array or string (returns a copy)</p>
+    <pre><code>:r = reverse &gt;&gt; [1, 2, 3];</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="unique uniq arrays remove duplicate elements :u = unique &gt;&gt; [1, 1, 2, 3, 3]; command built-in">
+    <div class="cmd-head"><code>unique &gt;&gt; array</code><span class="alias">alias: uniq</span></div>
+    <p class="cmd-desc">Remove duplicate elements</p>
+    <pre><code>:u = unique &gt;&gt; [1, 1, 2, 3, 3];</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="removeat  arrays remove an element at a position (returns a copy) :r = removeat &gt;&gt; &lt;items, 0&gt;; command built-in">
+    <div class="cmd-head"><code>removeAt &gt;&gt; &lt;array, index&gt;</code></div>
+    <p class="cmd-desc">Remove an element at a position (returns a copy)</p>
+    <pre><code>:r = removeAt &gt;&gt; &lt;items, 0&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="count  arrays how many times a value appears in an array :n = count &gt;&gt; &lt;[1, 2, 1], 1&gt;; command built-in">
+    <div class="cmd-head"><code>count &gt;&gt; &lt;array, value&gt;</code></div>
+    <p class="cmd-desc">How many times a value appears in an array</p>
+    <pre><code>:n = count &gt;&gt; &lt;[1, 2, 1], 1&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="flatten flat arrays flatten nested arrays by one level :f = flatten &gt;&gt; [[1, 2], [3]]; command built-in">
+    <div class="cmd-head"><code>flatten &gt;&gt; array</code><span class="alias">alias: flat</span></div>
+    <p class="cmd-desc">Flatten nested arrays by one level</p>
+    <pre><code>:f = flatten &gt;&gt; [[1, 2], [3]];</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="last tail arrays the last element of an array :x = last &gt;&gt; [1, 2, 3]; command built-in">
+    <div class="cmd-head"><code>last &gt;&gt; array</code><span class="alias">alias: tail</span></div>
+    <p class="cmd-desc">The last element of an array</p>
+    <pre><code>:x = last &gt;&gt; [1, 2, 3];</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="take first arrays the first n elements (returns a copy) :top3 = take &gt;&gt; &lt;items, 3&gt;; command built-in">
+    <div class="cmd-head"><code>take &gt;&gt; &lt;array, n&gt;</code><span class="alias">alias: first</span></div>
+    <p class="cmd-desc">The first n elements (returns a copy)</p>
+    <pre><code>:top3 = take &gt;&gt; &lt;items, 3&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="drop skip arrays a copy of the array without the first n elements :rest = drop &gt;&gt; &lt;items, 2&gt;; command built-in">
+    <div class="cmd-head"><code>drop &gt;&gt; &lt;array, n&gt;</code><span class="alias">alias: skip</span></div>
+    <p class="cmd-desc">A copy of the array without the first n elements</p>
+    <pre><code>:rest = drop &gt;&gt; &lt;items, 2&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="chunk chunks arrays split an array into groups of `size` elements :pages = chunk &gt;&gt; &lt;items, 10&gt;; command built-in">
+    <div class="cmd-head"><code>chunk &gt;&gt; &lt;array, size&gt;</code><span class="alias">alias: chunks</span></div>
+    <p class="cmd-desc">Split an array into groups of `size` elements</p>
+    <pre><code>:pages = chunk &gt;&gt; &lt;items, 10&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="sumof totalof arrays sum the values returned by a function for each element :total = sumof &gt;&gt; &lt;items, (x) -&gt; x.price&gt;; command built-in">
+    <div class="cmd-head"><code>sumOf &gt;&gt; &lt;array, getter&gt;</code><span class="alias">alias: totalOf</span></div>
+    <p class="cmd-desc">Sum the values returned by a function for each element</p>
+    <pre><code>:total = sumOf &gt;&gt; &lt;items, (x) -&gt; x.price&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="reduce fold arrays reduce an array to one value with (acc, item) -&gt; acc :total = reduce &gt;&gt; &lt;items, (acc, x) -&gt; acc + x, 0&gt;; command built-in">
+    <div class="cmd-head"><code>reduce &gt;&gt; &lt;array, accumulator, initial&gt;</code><span class="alias">alias: fold</span></div>
+    <p class="cmd-desc">Reduce an array to one value with (acc, item) -&gt; acc</p>
+    <pre><code>:total = reduce &gt;&gt; &lt;items, (acc, x) -&gt; acc + x, 0&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="flatmap  arrays map each element and flatten the results into one array :tags = flatmap &gt;&gt; &lt;posts, (p) -&gt; p.tags&gt;; command built-in">
+    <div class="cmd-head"><code>flatMap &gt;&gt; &lt;array, change&gt;</code></div>
+    <p class="cmd-desc">Map each element and flatten the results into one array</p>
+    <pre><code>:tags = flatMap &gt;&gt; &lt;posts, (p) -&gt; p.tags&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="partition  arrays split an array into [matching, rest] :groups = partition &gt;&gt; &lt;users, (u) -&gt; u.active&gt;; command built-in">
+    <div class="cmd-head"><code>partition &gt;&gt; &lt;array, check&gt;</code></div>
+    <p class="cmd-desc">Split an array into [matching, rest]</p>
+    <pre><code>:groups = partition &gt;&gt; &lt;users, (u) -&gt; u.active&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="zip  arrays combine two arrays into pairs by index :pairs = zip &gt;&gt; &lt;names, ages&gt;; command built-in">
+    <div class="cmd-head"><code>zip &gt;&gt; &lt;left, right&gt;</code></div>
+    <p class="cmd-desc">Combine two arrays into pairs by index</p>
+    <pre><code>:pairs = zip &gt;&gt; &lt;names, ages&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="uniqueby  arrays remove duplicates using the value returned by a function :once = uniqueby &gt;&gt; &lt;users, (u) -&gt; u.email&gt;; command built-in">
+    <div class="cmd-head"><code>uniqueBy &gt;&gt; &lt;array, key&gt;</code></div>
+    <p class="cmd-desc">Remove duplicates using the value returned by a function</p>
+    <pre><code>:once = uniqueBy &gt;&gt; &lt;users, (u) -&gt; u.email&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="union  arrays union of two arrays without duplicates :all = union &gt;&gt; &lt;a, b&gt;; command built-in">
+    <div class="cmd-head"><code>union &gt;&gt; &lt;left, right&gt;</code></div>
+    <p class="cmd-desc">Union of two arrays without duplicates</p>
+    <pre><code>:all = union &gt;&gt; &lt;a, b&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="intersect  arrays elements present in both arrays :both = intersect &gt;&gt; &lt;a, b&gt;; command built-in">
+    <div class="cmd-head"><code>intersect &gt;&gt; &lt;left, right&gt;</code></div>
+    <p class="cmd-desc">Elements present in both arrays</p>
+    <pre><code>:both = intersect &gt;&gt; &lt;a, b&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="difference  arrays elements in the first array that are not in the second :onlya = difference &gt;&gt; &lt;a, b&gt;; command built-in">
+    <div class="cmd-head"><code>difference &gt;&gt; &lt;left, right&gt;</code></div>
+    <p class="cmd-desc">Elements in the first array that are not in the second</p>
+    <pre><code>:onlyA = difference &gt;&gt; &lt;a, b&gt;;</code></pre>
+  </article></div>
+  </section>
+<section class="cat" id="cat-objects" data-cat>
+    <div class="cat-head">
+      <h3>Objects</h3>
+      <span class="count">6 commands</span>
+      <a class="back-top" href="#commands">Back to top</a>
+    </div>
+    <div class="grid"><article class="cmd" data-kind="command" data-search="keys  objects list of an object&#39;s keys :k = keys &gt;&gt; user; command built-in">
+    <div class="cmd-head"><code>keys &gt;&gt; object</code></div>
+    <p class="cmd-desc">List of an object&#39;s keys</p>
+    <pre><code>:k = keys &gt;&gt; user;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="values  objects list of an object&#39;s values :v = values &gt;&gt; user; command built-in">
+    <div class="cmd-head"><code>values &gt;&gt; object</code></div>
+    <p class="cmd-desc">List of an object&#39;s values</p>
+    <pre><code>:v = values &gt;&gt; user;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="haskey hasown objects check whether an object has a key ?haskey &gt;&gt; &lt;user, &quot;name&quot;&gt; &gt;&gt; [ log &gt;&gt; user.name; ] command built-in">
+    <div class="cmd-head"><code>hasKey &gt;&gt; &lt;object, key&gt;</code><span class="alias">alias: hasOwn</span></div>
+    <p class="cmd-desc">Check whether an object has a key</p>
+    <pre><code>?hasKey &gt;&gt; &lt;user, &quot;name&quot;&gt; &gt;&gt; [ log &gt;&gt; user.name; ]</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="merge assign objects merge two objects into a new one :all = merge &gt;&gt; &lt;base, extra&gt;; command built-in">
+    <div class="cmd-head"><code>merge &gt;&gt; &lt;a, b&gt;</code><span class="alias">alias: assign</span></div>
+    <p class="cmd-desc">Merge two objects into a new one</p>
+    <pre><code>:all = merge &gt;&gt; &lt;base, extra&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="jsonparse fromjson objects json string → object :user = jsonparse &gt;&gt; &quot;{\&quot;name\&quot;:\&quot;anya\&quot;}&quot;; command built-in">
+    <div class="cmd-head"><code>jsonParse &gt;&gt; text</code><span class="alias">alias: fromJson</span></div>
+    <p class="cmd-desc">JSON string → object</p>
+    <pre><code>:user = jsonParse &gt;&gt; &quot;{\&quot;name\&quot;:\&quot;Anya\&quot;}&quot;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="jsonstringify tojson objects object → pretty-printed json string :text = jsonstringify &gt;&gt; user; command built-in">
+    <div class="cmd-head"><code>jsonStringify &gt;&gt; value</code><span class="alias">alias: toJson</span></div>
+    <p class="cmd-desc">Object → pretty-printed JSON string</p>
+    <pre><code>:text = jsonStringify &gt;&gt; user;</code></pre>
+  </article></div>
+  </section>
+<section class="cat" id="cat-time" data-cat>
+    <div class="cat-head">
+      <h3>Time</h3>
+      <span class="count">7 commands</span>
+      <a class="back-top" href="#commands">Back to top</a>
+    </div>
+    <div class="grid"><article class="cmd" data-kind="command" data-search="now timestamp time current time in milliseconds :t = now; command built-in">
+    <div class="cmd-head"><code>now</code><span class="alias">alias: timestamp</span></div>
+    <p class="cmd-desc">Current time in milliseconds</p>
+    <pre><code>:t = now;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="today  time today&#39;s date in 2026-11-21 format log &gt;&gt; today; command built-in">
+    <div class="cmd-head"><code>today</code></div>
+    <p class="cmd-desc">Today&#39;s date in 2026-11-21 format</p>
+    <pre><code>log &gt;&gt; today;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="date formatdate time the date in local format :d = date; command built-in">
+    <div class="cmd-head"><code>date &gt;&gt; &lt;value&gt;</code><span class="alias">alias: formatDate</span></div>
+    <p class="cmd-desc">The date in local format</p>
+    <pre><code>:d = date;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="year  time current year log &gt;&gt; year; command built-in">
+    <div class="cmd-head"><code>year</code></div>
+    <p class="cmd-desc">Current year</p>
+    <pre><code>log &gt;&gt; year;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="month  time current month (1-12) log &gt;&gt; month; command built-in">
+    <div class="cmd-head"><code>month</code></div>
+    <p class="cmd-desc">Current month (1-12)</p>
+    <pre><code>log &gt;&gt; month;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="day  time current day of the month log &gt;&gt; day; command built-in">
+    <div class="cmd-head"><code>day</code></div>
+    <p class="cmd-desc">Current day of the month</p>
+    <pre><code>log &gt;&gt; day;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="wait sleep time wait for the given number of milliseconds wait &gt;&gt; 1000; command built-in">
+    <div class="cmd-head"><code>wait &gt;&gt; ms</code><span class="alias">alias: sleep</span></div>
+    <p class="cmd-desc">Wait for the given number of milliseconds</p>
+    <pre><code>wait &gt;&gt; 1000;</code></pre>
+  </article></div>
+  </section>
+<section class="cat" id="cat-input" data-cat>
+    <div class="cat-head">
+      <h3>Input</h3>
+      <span class="count">2 commands</span>
+      <a class="back-top" href="#commands">Back to top</a>
+    </div>
+    <div class="grid"><article class="cmd" data-kind="command" data-search="prompt ask input input ask the user for text :name = prompt &gt;&gt; &quot;what is your name?&quot;; command built-in">
+    <div class="cmd-head"><code>prompt &gt;&gt; message</code><span class="alias">alias: ask, input</span></div>
+    <p class="cmd-desc">Ask the user for text</p>
+    <pre><code>:name = prompt &gt;&gt; &quot;What is your name?&quot;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="confirm yesno input ask a yes/no question :ok = confirm &gt;&gt; &quot;continue?&quot;; command built-in">
+    <div class="cmd-head"><code>confirm &gt;&gt; message</code><span class="alias">alias: yesno</span></div>
+    <p class="cmd-desc">Ask a yes/no question</p>
+    <pre><code>:ok = confirm &gt;&gt; &quot;Continue?&quot;;</code></pre>
+  </article></div>
+  </section>
+<section class="cat" id="cat-files" data-cat>
+    <div class="cat-head">
+      <h3>Files</h3>
+      <span class="count">6 commands</span>
+      <a class="back-top" href="#commands">Back to top</a>
+    </div>
+    <div class="grid"><article class="cmd" data-kind="command" data-search="readfile read files read a text file (node.js only) :text = readfile &gt;&gt; &quot;data.txt&quot;; command built-in">
+    <div class="cmd-head"><code>readFile &gt;&gt; path</code><span class="alias">alias: read</span></div>
+    <p class="cmd-desc">Read a text file (Node.js only)</p>
+    <pre><code>:text = readFile &gt;&gt; &quot;data.txt&quot;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="writefile write files write text to a file, overwriting it (node.js only) writefile &gt;&gt; &lt;&quot;out.txt&quot;, &quot;hello&quot;&gt;; command built-in">
+    <div class="cmd-head"><code>writeFile &gt;&gt; &lt;path, text&gt;</code><span class="alias">alias: write</span></div>
+    <p class="cmd-desc">Write text to a file, overwriting it (Node.js only)</p>
+    <pre><code>writeFile &gt;&gt; &lt;&quot;out.txt&quot;, &quot;hello&quot;&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="appendfile append files append text to the end of a file (node.js only) appendfile &gt;&gt; &lt;&quot;log.txt&quot;, &quot;another line&quot;&gt;; command built-in">
+    <div class="cmd-head"><code>appendFile &gt;&gt; &lt;path, text&gt;</code><span class="alias">alias: append</span></div>
+    <p class="cmd-desc">Append text to the end of a file (Node.js only)</p>
+    <pre><code>appendFile &gt;&gt; &lt;&quot;log.txt&quot;, &quot;another line&quot;&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="exists fileexists files check whether a file or folder exists (node.js only) ?exists &gt;&gt; &quot;data.txt&quot; &gt;&gt; [ log &gt;&gt; readfile &gt;&gt; &quot;data.txt&quot;; ] command built-in">
+    <div class="cmd-head"><code>exists &gt;&gt; path</code><span class="alias">alias: fileExists</span></div>
+    <p class="cmd-desc">Check whether a file or folder exists (Node.js only)</p>
+    <pre><code>?exists &gt;&gt; &quot;data.txt&quot; &gt;&gt; [ log &gt;&gt; readFile &gt;&gt; &quot;data.txt&quot;; ]</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="listdir ls files list files in a folder (node.js only) log &gt;&gt; listdir &gt;&gt; &quot;.&quot;; command built-in">
+    <div class="cmd-head"><code>listDir &gt;&gt; path</code><span class="alias">alias: ls</span></div>
+    <p class="cmd-desc">List files in a folder (Node.js only)</p>
+    <pre><code>log &gt;&gt; listDir &gt;&gt; &quot;.&quot;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="removefile deletefile files delete a file (node.js only, use with care!) removefile &gt;&gt; &quot;temp.txt&quot;; command built-in">
+    <div class="cmd-head"><code>removeFile &gt;&gt; path</code><span class="alias">alias: deleteFile</span></div>
+    <p class="cmd-desc">Delete a file (Node.js only, use with care!)</p>
+    <pre><code>removeFile &gt;&gt; &quot;temp.txt&quot;;</code></pre>
+  </article></div>
+  </section>
+<section class="cat" id="cat-http" data-cat>
+    <div class="cat-head">
+      <h3>HTTP</h3>
+      <span class="count">3 commands</span>
+      <a class="back-top" href="#commands">Back to top</a>
+    </div>
+    <div class="grid"><article class="cmd" data-kind="command" data-search="httpget get http make a get request and return the response text :html = httpget &gt;&gt; &quot;https://example.com&quot;; command built-in">
+    <div class="cmd-head"><code>httpGet &gt;&gt; url</code><span class="alias">alias: get</span></div>
+    <p class="cmd-desc">Make a GET request and return the response text</p>
+    <pre><code>:html = httpGet &gt;&gt; &quot;https://example.com&quot;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="httpjson getjson http make a get request and return the parsed json :data = httpjson &gt;&gt; &quot;https://api.github.com&quot;; command built-in">
+    <div class="cmd-head"><code>httpJson &gt;&gt; url</code><span class="alias">alias: getJson</span></div>
+    <p class="cmd-desc">Make a GET request and return the parsed JSON</p>
+    <pre><code>:data = httpJson &gt;&gt; &quot;https://api.github.com&quot;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="httppost post http make a post request with a body and return the response text :res = httppost &gt;&gt; &lt;url, jsonstringify &gt;&gt; payload&gt;; command built-in">
+    <div class="cmd-head"><code>httpPost &gt;&gt; &lt;url, body&gt;</code><span class="alias">alias: post</span></div>
+    <p class="cmd-desc">Make a POST request with a body and return the response text</p>
+    <pre><code>:res = httpPost &gt;&gt; &lt;url, jsonStringify &gt;&gt; payload&gt;;</code></pre>
+  </article></div>
+  </section>
+<section class="cat" id="cat-dom" data-cat>
+    <div class="cat-head">
+      <h3>DOM</h3>
+      <span class="count">7 commands</span>
+      <a class="back-top" href="#commands">Back to top</a>
+    </div>
+    <div class="grid"><article class="cmd" data-kind="command" data-search="domget  dom find an element by css selector (browser) :title = domget &gt;&gt; &quot;h1&quot;; command built-in">
+    <div class="cmd-head"><code>domGet &gt;&gt; selector</code></div>
+    <p class="cmd-desc">Find an element by CSS selector (browser)</p>
+    <pre><code>:title = domGet &gt;&gt; &quot;h1&quot;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="domtext text dom set an element&#39;s text (browser) domtext &gt;&gt; &lt;&quot;h1&quot;, &quot;hello!&quot;&gt;; command built-in">
+    <div class="cmd-head"><code>domText &gt;&gt; &lt;selector, text&gt;</code><span class="alias">alias: text</span></div>
+    <p class="cmd-desc">Set an element&#39;s text (browser)</p>
+    <pre><code>domText &gt;&gt; &lt;&quot;h1&quot;, &quot;Hello!&quot;&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="domhtml html dom set the html inside an element (browser) domhtml &gt;&gt; &lt;&quot;#app&quot;, &quot;&lt;b&gt;hello&lt;/b&gt;&quot;&gt;; command built-in">
+    <div class="cmd-head"><code>domHtml &gt;&gt; &lt;selector, html&gt;</code><span class="alias">alias: html</span></div>
+    <p class="cmd-desc">Set the HTML inside an element (browser)</p>
+    <pre><code>domHtml &gt;&gt; &lt;&quot;#app&quot;, &quot;&lt;b&gt;Hello&lt;/b&gt;&quot;&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="domstyle css dom change a css property of an element (browser) domstyle &gt;&gt; &lt;&quot;h1&quot;, &quot;color&quot;, &quot;tomato&quot;&gt;; command built-in">
+    <div class="cmd-head"><code>domStyle &gt;&gt; &lt;selector, property, value&gt;</code><span class="alias">alias: css</span></div>
+    <p class="cmd-desc">Change a CSS property of an element (browser)</p>
+    <pre><code>domStyle &gt;&gt; &lt;&quot;h1&quot;, &quot;color&quot;, &quot;tomato&quot;&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="domon on dom subscribe to an element&#39;s event (browser) domon &gt;&gt; &lt;&quot;#btn&quot;, &quot;click&quot;, onclick&gt;; command built-in">
+    <div class="cmd-head"><code>domOn &gt;&gt; &lt;selector, event, handler&gt;</code><span class="alias">alias: on</span></div>
+    <p class="cmd-desc">Subscribe to an element&#39;s event (browser)</p>
+    <pre><code>domOn &gt;&gt; &lt;&quot;#btn&quot;, &quot;click&quot;, onClick&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="domadd domappend dom append html to the end of an element (browser) domadd &gt;&gt; &lt;&quot;#list&quot;, &quot;&lt;li&gt;new&lt;/li&gt;&quot;&gt;; command built-in">
+    <div class="cmd-head"><code>domAdd &gt;&gt; &lt;selector, html&gt;</code><span class="alias">alias: domAppend</span></div>
+    <p class="cmd-desc">Append HTML to the end of an element (browser)</p>
+    <pre><code>domAdd &gt;&gt; &lt;&quot;#list&quot;, &quot;&lt;li&gt;new&lt;/li&gt;&quot;&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="domvalue value dom read or write an input field&#39;s value (browser) :text = domvalue &gt;&gt; &lt;&quot;#name&quot;, null&gt;; command built-in">
+    <div class="cmd-head"><code>domValue &gt;&gt; &lt;selector, value&gt;</code><span class="alias">alias: value</span></div>
+    <p class="cmd-desc">Read or write an input field&#39;s value (browser)</p>
+    <pre><code>:text = domValue &gt;&gt; &lt;&quot;#name&quot;, null&gt;;</code></pre>
+  </article></div>
+  </section>
+<section class="cat" id="cat-utils" data-cat>
+    <div class="cat-head">
+      <h3>Utils</h3>
+      <span class="count">6 commands</span>
+      <a class="back-top" href="#commands">Back to top</a>
+    </div>
+    <div class="grid"><article class="cmd" data-kind="command" data-search="error newerror utils create an error object :e = error &gt;&gt; &quot;message&quot;; command built-in">
+    <div class="cmd-head"><code>error &gt;&gt; message</code><span class="alias">alias: newError</span></div>
+    <p class="cmd-desc">Create an error object</p>
+    <pre><code>:e = error &gt;&gt; &quot;message&quot;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="assert expect utils throw an error if a condition is false assert &gt;&gt; &lt;age &gt;= 18, &quot;must be 18+&quot;&gt;; command built-in">
+    <div class="cmd-head"><code>assert &gt;&gt; &lt;condition, message&gt;</code><span class="alias">alias: expect</span></div>
+    <p class="cmd-desc">Throw an error if a condition is false</p>
+    <pre><code>assert &gt;&gt; &lt;age &gt;= 18, &quot;must be 18+&quot;&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="uuid id utils a random unique identifier :id = uuid; command built-in">
+    <div class="cmd-head"><code>uuid</code><span class="alias">alias: id</span></div>
+    <p class="cmd-desc">A random unique identifier</p>
+    <pre><code>:id = uuid;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="clone copy deepcopy utils deep-copy an array or object :copy = clone &gt;&gt; items; command built-in">
+    <div class="cmd-head"><code>clone &gt;&gt; value</code><span class="alias">alias: copy, deepCopy</span></div>
+    <p class="cmd-desc">Deep-copy an array or object</p>
+    <pre><code>:copy = clone &gt;&gt; items;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="env getenv utils read an environment variable (node.js) :key = env &gt;&gt; &quot;kuza_api_key&quot;; command built-in">
+    <div class="cmd-head"><code>env &gt;&gt; name</code><span class="alias">alias: getEnv</span></div>
+    <p class="cmd-desc">Read an environment variable (Node.js)</p>
+    <pre><code>:key = env &gt;&gt; &quot;KUZA_API_KEY&quot;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="args cliargs utils command-line arguments log &gt;&gt; args; command built-in">
+    <div class="cmd-head"><code>args</code><span class="alias">alias: cliArgs</span></div>
+    <p class="cmd-desc">Command-line arguments</p>
+    <pre><code>log &gt;&gt; args;</code></pre>
+  </article></div>
+  </section>
+<section class="cat" id="cat-tables" data-cat>
+    <div class="cat-head">
+      <h3>Tables</h3>
+      <span class="count">22 commands</span>
+      <a class="back-top" href="#commands">Back to top</a>
+    </div>
+    <div class="grid"><article class="cmd" data-kind="command" data-search="tablefrom fromrows rowstotable tables turn an array of objects into a table :users = tablefrom &gt;&gt; data; command built-in">
+    <div class="cmd-head"><code>tableFrom &gt;&gt; rows</code><span class="alias">alias: fromRows, rowsToTable</span></div>
+    <p class="cmd-desc">Turn an array of objects into a table</p>
+    <pre><code>:users = tableFrom &gt;&gt; data;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="tablesave savetable tables save a table to a json file (node.js only) tablesave &gt;&gt; &lt;users, &quot;users.json&quot;&gt;; command built-in">
+    <div class="cmd-head"><code>tableSave &gt;&gt; &lt;table, path&gt;</code><span class="alias">alias: saveTable</span></div>
+    <p class="cmd-desc">Save a table to a JSON file (Node.js only)</p>
+    <pre><code>tableSave &gt;&gt; &lt;users, &quot;users.json&quot;&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="tableload loadtable tables load a table from a json file (node.js only) :users = tableload &gt;&gt; &quot;users.json&quot;; command built-in">
+    <div class="cmd-head"><code>tableLoad &gt;&gt; path</code><span class="alias">alias: loadTable</span></div>
+    <p class="cmd-desc">Load a table from a JSON file (Node.js only)</p>
+    <pre><code>:users = tableLoad &gt;&gt; &quot;users.json&quot;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="whererows filterrows tables table rows that satisfy a condition :adults = whererows &gt;&gt; &lt;users, (row) -&gt; row.age &gt;= 18&gt;; command built-in">
+    <div class="cmd-head"><code>whereRows &gt;&gt; &lt;table, check&gt;</code><span class="alias">alias: filterRows</span></div>
+    <p class="cmd-desc">Table rows that satisfy a condition</p>
+    <pre><code>:adults = whereRows &gt;&gt; &lt;users, (row) -&gt; row.age &gt;= 18&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="orderby sortrows tables sort rows by a column (direction: &quot;asc&quot; or &quot;desc&quot;) :sorted = orderby &gt;&gt; &lt;users, &quot;age&quot;, &quot;desc&quot;&gt;; command built-in">
+    <div class="cmd-head"><code>orderBy &gt;&gt; &lt;table, key, direction&gt;</code><span class="alias">alias: sortRows</span></div>
+    <p class="cmd-desc">Sort rows by a column (direction: &quot;asc&quot; or &quot;desc&quot;)</p>
+    <pre><code>:sorted = orderBy &gt;&gt; &lt;users, &quot;age&quot;, &quot;desc&quot;&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="groupby grouprows tables group rows by the value of a column :bycity = groupby &gt;&gt; &lt;users, &quot;city&quot;&gt;; command built-in">
+    <div class="cmd-head"><code>groupBy &gt;&gt; &lt;table, key&gt;</code><span class="alias">alias: groupRows</span></div>
+    <p class="cmd-desc">Group rows by the value of a column</p>
+    <pre><code>:byCity = groupBy &gt;&gt; &lt;users, &quot;city&quot;&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="pluck columnof tables an array of values from one column :names = pluck &gt;&gt; &lt;users, &quot;name&quot;&gt;; command built-in">
+    <div class="cmd-head"><code>pluck &gt;&gt; &lt;table, key&gt;</code><span class="alias">alias: columnOf</span></div>
+    <p class="cmd-desc">An array of values from one column</p>
+    <pre><code>:names = pluck &gt;&gt; &lt;users, &quot;name&quot;&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="sumby totalby tables sum of a numeric column :revenue = sumby &gt;&gt; &lt;orders, &quot;amount&quot;&gt;; command built-in">
+    <div class="cmd-head"><code>sumBy &gt;&gt; &lt;table, key&gt;</code><span class="alias">alias: totalBy</span></div>
+    <p class="cmd-desc">Sum of a numeric column</p>
+    <pre><code>:revenue = sumBy &gt;&gt; &lt;orders, &quot;amount&quot;&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="avgby averageby tables average of a numeric column :average = avgby &gt;&gt; &lt;orders, &quot;amount&quot;&gt;; command built-in">
+    <div class="cmd-head"><code>avgBy &gt;&gt; &lt;table, key&gt;</code><span class="alias">alias: averageBy</span></div>
+    <p class="cmd-desc">Average of a numeric column</p>
+    <pre><code>:average = avgBy &gt;&gt; &lt;orders, &quot;amount&quot;&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="countby tally tables count how often each value appears in a column :stats = countby &gt;&gt; &lt;users, &quot;city&quot;&gt;; command built-in">
+    <div class="cmd-head"><code>countBy &gt;&gt; &lt;table, key&gt;</code><span class="alias">alias: tally</span></div>
+    <p class="cmd-desc">Count how often each value appears in a column</p>
+    <pre><code>:stats = countBy &gt;&gt; &lt;users, &quot;city&quot;&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="indexby keyedby tables build a { columnvalue: row } object for fast lookup :byid = indexby &gt;&gt; &lt;users, &quot;id&quot;&gt;; command built-in">
+    <div class="cmd-head"><code>indexBy &gt;&gt; &lt;table, key&gt;</code><span class="alias">alias: keyedBy</span></div>
+    <p class="cmd-desc">Build a { columnValue: row } object for fast lookup</p>
+    <pre><code>:byId = indexBy &gt;&gt; &lt;users, &quot;id&quot;&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="updaterows patchrows tables return a new table where matching rows have the columns from `change` applied :updated = updaterows &gt;&gt; &lt;users, (row) -&gt; row.age &gt;= 18, (row) -&gt; {active: true}&gt;; command built-in">
+    <div class="cmd-head"><code>updateRows &gt;&gt; &lt;table, check, change&gt;</code><span class="alias">alias: patchRows</span></div>
+    <p class="cmd-desc">Return a new table where matching rows have the columns from `change` applied</p>
+    <pre><code>:updated = updateRows &gt;&gt; &lt;users, (row) -&gt; row.age &gt;= 18, (row) -&gt; {active: true}&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="columns selectcolumns pickcolumns tables keep only the listed columns in each row :brief = columns &gt;&gt; &lt;users, [&quot;id&quot;, &quot;name&quot;]&gt;; command built-in">
+    <div class="cmd-head"><code>columns &gt;&gt; &lt;table, keys&gt;</code><span class="alias">alias: selectColumns, pickColumns</span></div>
+    <p class="cmd-desc">Keep only the listed columns in each row</p>
+    <pre><code>:brief = columns &gt;&gt; &lt;users, [&quot;id&quot;, &quot;name&quot;]&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="rowcount rowscount tables number of rows in a table :n = rowcount &gt;&gt; users; command built-in">
+    <div class="cmd-head"><code>rowCount &gt;&gt; table</code><span class="alias">alias: rowsCount</span></div>
+    <p class="cmd-desc">Number of rows in a table</p>
+    <pre><code>:n = rowCount &gt;&gt; users;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="firstrow  tables the first row of a table, or null :user = firstrow &gt;&gt; users; command built-in">
+    <div class="cmd-head"><code>firstRow &gt;&gt; table</code></div>
+    <p class="cmd-desc">The first row of a table, or null</p>
+    <pre><code>:user = firstRow &gt;&gt; users;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="lastrow  tables the last row of a table, or null :user = lastrow &gt;&gt; users; command built-in">
+    <div class="cmd-head"><code>lastRow &gt;&gt; table</code></div>
+    <p class="cmd-desc">The last row of a table, or null</p>
+    <pre><code>:user = lastRow &gt;&gt; users;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="takerows  tables the first n rows of a table :top = takerows &gt;&gt; &lt;users, 10&gt;; command built-in">
+    <div class="cmd-head"><code>takeRows &gt;&gt; &lt;table, count&gt;</code></div>
+    <p class="cmd-desc">The first n rows of a table</p>
+    <pre><code>:top = takeRows &gt;&gt; &lt;users, 10&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="droprows  tables table rows without the first n rows :rest = droprows &gt;&gt; &lt;users, 10&gt;; command built-in">
+    <div class="cmd-head"><code>dropRows &gt;&gt; &lt;table, count&gt;</code></div>
+    <p class="cmd-desc">Table rows without the first n rows</p>
+    <pre><code>:rest = dropRows &gt;&gt; &lt;users, 10&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="distinctrows  tables unique rows by a column name or function :once = distinctrows &gt;&gt; &lt;users, (u) -&gt; u.email&gt;; command built-in">
+    <div class="cmd-head"><code>distinctRows &gt;&gt; &lt;table, key&gt;</code></div>
+    <p class="cmd-desc">Unique rows by a column name or function</p>
+    <pre><code>:once = distinctRows &gt;&gt; &lt;users, (u) -&gt; u.email&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="sortrowsby  tables sort a table by a column and return a new table :sorted = sortrowsby &gt;&gt; &lt;users, &quot;age&quot;, &quot;desc&quot;&gt;; command built-in">
+    <div class="cmd-head"><code>sortRowsBy &gt;&gt; &lt;table, key, direction&gt;</code></div>
+    <p class="cmd-desc">Sort a table by a column and return a new table</p>
+    <pre><code>:sorted = sortRowsBy &gt;&gt; &lt;users, &quot;age&quot;, &quot;desc&quot;&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="mergetables  tables merge the rows of two tables, keeping every column :all = mergetables &gt;&gt; &lt;admins, users&gt;; command built-in">
+    <div class="cmd-head"><code>mergeTables &gt;&gt; &lt;left, right&gt;</code></div>
+    <p class="cmd-desc">Merge the rows of two tables, keeping every column</p>
+    <pre><code>:all = mergeTables &gt;&gt; &lt;admins, users&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="tablefromrows  tables create a table from an array of objects (columns can be specified explicitly) :users = tablefromrows &gt;&gt; &lt;data, [&quot;id&quot;, &quot;name&quot;]&gt;; command built-in">
+    <div class="cmd-head"><code>tableFromRows &gt;&gt; &lt;rows, columns&gt;</code></div>
+    <p class="cmd-desc">Create a table from an array of objects (columns can be specified explicitly)</p>
+    <pre><code>:users = tableFromRows &gt;&gt; &lt;data, [&quot;id&quot;, &quot;name&quot;]&gt;;</code></pre>
+  </article></div>
+  </section>
+<section class="cat" id="cat-site" data-cat>
+    <div class="cat-head">
+      <h3>Site</h3>
+      <span class="count">34 commands</span>
+      <a class="back-top" href="#commands">Back to top</a>
+    </div>
+    <div class="grid"><article class="cmd" data-kind="command" data-search="page  site start a page: reset the content and set the tab title page &gt;&gt; &quot;my site&quot;; command built-in">
+    <div class="cmd-head"><code>page &gt;&gt; title</code></div>
+    <p class="cmd-desc">Start a page: reset the content and set the tab title</p>
+    <pre><code>page &gt;&gt; &quot;My site&quot;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="heading  site a large page heading heading &gt;&gt; &quot;hello!&quot;; command built-in">
+    <div class="cmd-head"><code>heading &gt;&gt; &lt;text, className&gt;</code></div>
+    <p class="cmd-desc">A large page heading</p>
+    <pre><code>heading &gt;&gt; &quot;Hello!&quot;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="para  site a paragraph of text para &gt;&gt; &quot;my first site with kuza.&quot;; command built-in">
+    <div class="cmd-head"><code>para &gt;&gt; &lt;text, className&gt;</code></div>
+    <p class="cmd-desc">A paragraph of text</p>
+    <pre><code>para &gt;&gt; &quot;My first site with Kuza.&quot;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="button  site a button; the second argument is a handler, the third is a tailwind class list button&lt;&quot;click me&quot;, onclick&gt;; command built-in">
+    <div class="cmd-head"><code>button &gt;&gt; &lt;text, handler, className&gt;</code></div>
+    <p class="cmd-desc">A button; the second argument is a handler, the third is a Tailwind class list</p>
+    <pre><code>button&lt;&quot;Click me&quot;, onClick&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="field  site an input field; the name is needed to read its value with fieldvalue field&lt;&quot;your name&quot;, &quot;name&quot;&gt;; command built-in">
+    <div class="cmd-head"><code>field &gt;&gt; &lt;placeholder, name&gt;</code></div>
+    <p class="cmd-desc">An input field; the name is needed to read its value with fieldValue</p>
+    <pre><code>field&lt;&quot;Your name&quot;, &quot;name&quot;&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="fieldvalue  site read what the user entered into the field with this name log &gt;&gt; fieldvalue &gt;&gt; &quot;name&quot;; command built-in">
+    <div class="cmd-head"><code>fieldValue &gt;&gt; name</code></div>
+    <p class="cmd-desc">Read what the user entered into the field with this name</p>
+    <pre><code>log &gt;&gt; fieldValue &gt;&gt; &quot;name&quot;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="list  site a list: each array element becomes an item list &gt;&gt; [&quot;first&quot;, &quot;second&quot;]; command built-in">
+    <div class="cmd-head"><code>list &gt;&gt; items</code></div>
+    <p class="cmd-desc">A list: each array element becomes an item</p>
+    <pre><code>list &gt;&gt; [&quot;First&quot;, &quot;Second&quot;];</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="link  site a link; the third argument is a tailwind class list link&lt;&quot;documentation&quot;, &quot;https://example.com&quot;&gt;; command built-in">
+    <div class="cmd-head"><code>link &gt;&gt; &lt;text, href, className&gt;</code></div>
+    <p class="cmd-desc">A link; the third argument is a Tailwind class list</p>
+    <pre><code>link&lt;&quot;Documentation&quot;, &quot;https://example.com&quot;&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="image  site an image from a url image&lt;&quot;./logo.png&quot;, &quot;logo&quot;&gt;; command built-in">
+    <div class="cmd-head"><code>image &gt;&gt; &lt;src, alt&gt;</code></div>
+    <p class="cmd-desc">An image from a URL</p>
+    <pre><code>image&lt;&quot;./logo.png&quot;, &quot;Logo&quot;&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="render  site render everything built by the page commands (browser) render; command built-in">
+    <div class="cmd-head"><code>render</code></div>
+    <p class="cmd-desc">Render everything built by the page commands (browser)</p>
+    <pre><code>render;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="body  site a body container; pass tailwind classes in &lt;&gt; body&lt;&quot;flex gap-4&quot;&gt; &gt;&gt; [ para &gt;&gt; &quot;text&quot;; ]; command built-in">
+    <div class="cmd-head"><code>body&lt;&quot;class&quot;&gt; &gt;&gt; [ ... ]</code></div>
+    <p class="cmd-desc">A body container; pass Tailwind classes in &lt;&gt;</p>
+    <pre><code>body&lt;&quot;flex gap-4&quot;&gt; &gt;&gt; [ para &gt;&gt; &quot;Text&quot;; ];</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="box  site a box container; pass tailwind classes in &lt;&gt; box&lt;&quot;flex gap-4&quot;&gt; &gt;&gt; [ para &gt;&gt; &quot;text&quot;; ]; command built-in">
+    <div class="cmd-head"><code>box&lt;&quot;class&quot;&gt; &gt;&gt; [ ... ]</code></div>
+    <p class="cmd-desc">A box container; pass Tailwind classes in &lt;&gt;</p>
+    <pre><code>box&lt;&quot;flex gap-4&quot;&gt; &gt;&gt; [ para &gt;&gt; &quot;Text&quot;; ];</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="row  site a row container; pass tailwind classes in &lt;&gt; row&lt;&quot;flex gap-4&quot;&gt; &gt;&gt; [ para &gt;&gt; &quot;text&quot;; ]; command built-in">
+    <div class="cmd-head"><code>row&lt;&quot;class&quot;&gt; &gt;&gt; [ ... ]</code></div>
+    <p class="cmd-desc">A row container; pass Tailwind classes in &lt;&gt;</p>
+    <pre><code>row&lt;&quot;flex gap-4&quot;&gt; &gt;&gt; [ para &gt;&gt; &quot;Text&quot;; ];</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="column col site a column container; pass tailwind classes in &lt;&gt; column&lt;&quot;flex gap-4&quot;&gt; &gt;&gt; [ para &gt;&gt; &quot;text&quot;; ]; command built-in">
+    <div class="cmd-head"><code>column&lt;&quot;class&quot;&gt; &gt;&gt; [ ... ]</code><span class="alias">alias: col</span></div>
+    <p class="cmd-desc">A column container; pass Tailwind classes in &lt;&gt;</p>
+    <pre><code>column&lt;&quot;flex gap-4&quot;&gt; &gt;&gt; [ para &gt;&gt; &quot;Text&quot;; ];</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="card  site a card container; pass tailwind classes in &lt;&gt; card&lt;&quot;flex gap-4&quot;&gt; &gt;&gt; [ para &gt;&gt; &quot;text&quot;; ]; command built-in">
+    <div class="cmd-head"><code>card&lt;&quot;class&quot;&gt; &gt;&gt; [ ... ]</code></div>
+    <p class="cmd-desc">A card container; pass Tailwind classes in &lt;&gt;</p>
+    <pre><code>card&lt;&quot;flex gap-4&quot;&gt; &gt;&gt; [ para &gt;&gt; &quot;Text&quot;; ];</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="section  site a section container; pass tailwind classes in &lt;&gt; section&lt;&quot;flex gap-4&quot;&gt; &gt;&gt; [ para &gt;&gt; &quot;text&quot;; ]; command built-in">
+    <div class="cmd-head"><code>section&lt;&quot;class&quot;&gt; &gt;&gt; [ ... ]</code></div>
+    <p class="cmd-desc">A section container; pass Tailwind classes in &lt;&gt;</p>
+    <pre><code>section&lt;&quot;flex gap-4&quot;&gt; &gt;&gt; [ para &gt;&gt; &quot;Text&quot;; ];</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="nav  site a nav container; pass tailwind classes in &lt;&gt; nav&lt;&quot;flex gap-4&quot;&gt; &gt;&gt; [ para &gt;&gt; &quot;text&quot;; ]; command built-in">
+    <div class="cmd-head"><code>nav&lt;&quot;class&quot;&gt; &gt;&gt; [ ... ]</code></div>
+    <p class="cmd-desc">A nav container; pass Tailwind classes in &lt;&gt;</p>
+    <pre><code>nav&lt;&quot;flex gap-4&quot;&gt; &gt;&gt; [ para &gt;&gt; &quot;Text&quot;; ];</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="header  site a header of the current request :agent = header &gt;&gt; &quot;user-agent&quot;; command built-in">
+    <div class="cmd-head"><code>header&lt;&quot;class&quot;&gt; &gt;&gt; [ ... ]</code></div>
+    <p class="cmd-desc">A header of the current request</p>
+    <pre><code>:agent = header &gt;&gt; &quot;user-agent&quot;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="footer  site page footer; tailwind classes can be passed in &lt;&gt; footer &gt;&gt; [ para &gt;&gt; &quot;footer text&quot;; ]; command built-in">
+    <div class="cmd-head"><code>footer&lt;&quot;class&quot;&gt; &gt;&gt; [ ... ]</code></div>
+    <p class="cmd-desc">Page footer; Tailwind classes can be passed in &lt;&gt;</p>
+    <pre><code>footer &gt;&gt; [ para &gt;&gt; &quot;Footer text&quot;; ];</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="main  site main content area of the page; tailwind classes can be passed in &lt;&gt; main &gt;&gt; [ para &gt;&gt; &quot;main content&quot;; ]; command built-in">
+    <div class="cmd-head"><code>main&lt;&quot;class&quot;&gt; &gt;&gt; [ ... ]</code></div>
+    <p class="cmd-desc">Main content area of the page; Tailwind classes can be passed in &lt;&gt;</p>
+    <pre><code>main &gt;&gt; [ para &gt;&gt; &quot;Main content&quot;; ];</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="article  site article with headings and text; tailwind classes can be passed in &lt;&gt; article &gt;&gt; [ para &gt;&gt; &quot;article text&quot;; ]; command built-in">
+    <div class="cmd-head"><code>article&lt;&quot;class&quot;&gt; &gt;&gt; [ ... ]</code></div>
+    <p class="cmd-desc">Article with headings and text; Tailwind classes can be passed in &lt;&gt;</p>
+    <pre><code>article &gt;&gt; [ para &gt;&gt; &quot;Article text&quot;; ];</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="aside  site sidebar column; tailwind classes can be passed in &lt;&gt; aside &gt;&gt; [ para &gt;&gt; &quot;sidebar text&quot;; ]; command built-in">
+    <div class="cmd-head"><code>aside&lt;&quot;class&quot;&gt; &gt;&gt; [ ... ]</code></div>
+    <p class="cmd-desc">Sidebar column; Tailwind classes can be passed in &lt;&gt;</p>
+    <pre><code>aside &gt;&gt; [ para &gt;&gt; &quot;Sidebar text&quot;; ];</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="grid  site grid layout that arranges cards automatically; tailwind classes can be passed in &lt;&gt; grid &gt;&gt; [ para &gt;&gt; &quot;grid item&quot;; ]; command built-in">
+    <div class="cmd-head"><code>grid&lt;&quot;class&quot;&gt; &gt;&gt; [ ... ]</code></div>
+    <p class="cmd-desc">Grid layout that arranges cards automatically; Tailwind classes can be passed in &lt;&gt;</p>
+    <pre><code>grid &gt;&gt; [ para &gt;&gt; &quot;Grid item&quot;; ];</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="hero  site large hero section at the top of a page; tailwind classes can be passed in &lt;&gt; hero &gt;&gt; [ para &gt;&gt; &quot;hero text&quot;; ]; command built-in">
+    <div class="cmd-head"><code>hero&lt;&quot;class&quot;&gt; &gt;&gt; [ ... ]</code></div>
+    <p class="cmd-desc">Large hero section at the top of a page; Tailwind classes can be passed in &lt;&gt;</p>
+    <pre><code>hero &gt;&gt; [ para &gt;&gt; &quot;Hero text&quot;; ];</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="form  site form with fields and a submit button; tailwind classes can be passed in &lt;&gt; form &gt;&gt; [ para &gt;&gt; &quot;form fields&quot;; ]; command built-in">
+    <div class="cmd-head"><code>form&lt;&quot;class&quot;&gt; &gt;&gt; [ ... ]</code></div>
+    <p class="cmd-desc">Form with fields and a submit button; Tailwind classes can be passed in &lt;&gt;</p>
+    <pre><code>form &gt;&gt; [ para &gt;&gt; &quot;Form fields&quot;; ];</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="center  site centered block; tailwind classes can be passed in &lt;&gt; center &gt;&gt; [ para &gt;&gt; &quot;centered text&quot;; ]; command built-in">
+    <div class="cmd-head"><code>center&lt;&quot;class&quot;&gt; &gt;&gt; [ ... ]</code></div>
+    <p class="cmd-desc">Centered block; Tailwind classes can be passed in &lt;&gt;</p>
+    <pre><code>center &gt;&gt; [ para &gt;&gt; &quot;Centered text&quot;; ];</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="subheading subhead h2 site second-level subheading subheading &gt;&gt; &quot;features&quot;; command built-in">
+    <div class="cmd-head"><code>subheading &gt;&gt; &lt;text, className&gt;</code><span class="alias">alias: subhead, h2</span></div>
+    <p class="cmd-desc">Second-level subheading</p>
+    <pre><code>subheading &gt;&gt; &quot;Features&quot;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="small muted site small muted text small &gt;&gt; &quot;works without a bundler&quot;; command built-in">
+    <div class="cmd-head"><code>small &gt;&gt; &lt;text, className&gt;</code><span class="alias">alias: muted</span></div>
+    <p class="cmd-desc">Small muted text</p>
+    <pre><code>small &gt;&gt; &quot;Works without a bundler&quot;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="badge tagbadge site small label badge badge &gt;&gt; &quot;beta&quot;; command built-in">
+    <div class="cmd-head"><code>badge &gt;&gt; &lt;text, className&gt;</code><span class="alias">alias: tagBadge</span></div>
+    <p class="cmd-desc">Small label badge</p>
+    <pre><code>badge &gt;&gt; &quot;beta&quot;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="quote cite site quote with an optional author quote&lt;&quot;a language should stay simple&quot;, &quot;someone&quot;&gt;; command built-in">
+    <div class="cmd-head"><code>quote &gt;&gt; &lt;text, author, className&gt;</code><span class="alias">alias: cite</span></div>
+    <p class="cmd-desc">Quote with an optional author</p>
+    <pre><code>quote&lt;&quot;A language should stay simple&quot;, &quot;Someone&quot;&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="divider hr site horizontal divider line divider; command built-in">
+    <div class="cmd-head"><code>divider</code><span class="alias">alias: hr</span></div>
+    <p class="cmd-desc">Horizontal divider line</p>
+    <pre><code>divider;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="codeblock code site monospace code block codeblock &gt;&gt; &#39;log &gt;&gt; &quot;hello&quot;;&#39;; command built-in">
+    <div class="cmd-head"><code>codeBlock &gt;&gt; &lt;code, className&gt;</code><span class="alias">alias: code</span></div>
+    <p class="cmd-desc">Monospace code block</p>
+    <pre><code>codeBlock &gt;&gt; &#39;log &gt;&gt; &quot;hello&quot;;&#39;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="checkbox check site checkbox; read its value with fieldvalue checkbox&lt;&quot;i agree&quot;, &quot;agree&quot;&gt;; command built-in">
+    <div class="cmd-head"><code>checkbox &gt;&gt; &lt;label, name&gt;</code><span class="alias">alias: check</span></div>
+    <p class="cmd-desc">Checkbox; read its value with fieldValue</p>
+    <pre><code>checkbox&lt;&quot;I agree&quot;, &quot;agree&quot;&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="choices dropdown site drop-down list of options choices&lt;&quot;plan&quot;, [&quot;free&quot;, &quot;pro&quot;], &quot;plan&quot;&gt;; command built-in">
+    <div class="cmd-head"><code>choices &gt;&gt; &lt;label, options, name&gt;</code><span class="alias">alias: dropdown</span></div>
+    <p class="cmd-desc">Drop-down list of options</p>
+    <pre><code>choices&lt;&quot;Plan&quot;, [&quot;Free&quot;, &quot;Pro&quot;], &quot;plan&quot;&gt;;</code></pre>
+  </article></div>
+  </section>
+<section class="cat" id="cat-storage" data-cat>
+    <div class="cat-head">
+      <h3>Storage</h3>
+      <span class="count">4 commands</span>
+      <a class="back-top" href="#commands">Back to top</a>
+    </div>
+    <div class="grid"><article class="cmd" data-kind="command" data-search="storeget loaddata storage read a value from localstorage (json), returning the fallback if it is missing :name = storeget &gt;&gt; &lt;&quot;name&quot;, &quot;world&quot;&gt;; command built-in">
+    <div class="cmd-head"><code>storeGet &gt;&gt; &lt;key, fallback&gt;</code><span class="alias">alias: loadData</span></div>
+    <p class="cmd-desc">Read a value from localStorage (JSON), returning the fallback if it is missing</p>
+    <pre><code>:name = storeGet &gt;&gt; &lt;&quot;name&quot;, &quot;world&quot;&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="storeset savedata storage save a value to localstorage and return it storeset &gt;&gt; &lt;&quot;name&quot;, &quot;kuza&quot;&gt;; command built-in">
+    <div class="cmd-head"><code>storeSet &gt;&gt; &lt;key, value&gt;</code><span class="alias">alias: saveData</span></div>
+    <p class="cmd-desc">Save a value to localStorage and return it</p>
+    <pre><code>storeSet &gt;&gt; &lt;&quot;name&quot;, &quot;Kuza&quot;&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="storeremove  storage remove a value from localstorage storeremove &gt;&gt; &quot;name&quot;; command built-in">
+    <div class="cmd-head"><code>storeRemove &gt;&gt; key</code></div>
+    <p class="cmd-desc">Remove a value from localStorage</p>
+    <pre><code>storeRemove &gt;&gt; &quot;name&quot;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="storeclear  storage clear localstorage for the current site storeclear; command built-in">
+    <div class="cmd-head"><code>storeClear</code></div>
+    <p class="cmd-desc">Clear localStorage for the current site</p>
+    <pre><code>storeClear;</code></pre>
+  </article></div>
+  </section>
+<section class="cat" id="cat-server" data-cat>
+    <div class="cat-head">
+      <h3>Server</h3>
+      <span class="count">10 commands</span>
+      <a class="back-top" href="#commands">Back to top</a>
+    </div>
+    <div class="grid"><article class="cmd" data-kind="command" data-search="route  server register an http route; paths support parameters like /users/:id route &gt;&gt; &lt;&quot;get&quot;, &quot;/users/:id&quot;, showuser&gt;; command built-in">
+    <div class="cmd-head"><code>route &gt;&gt; &lt;method, path, handler&gt;</code></div>
+    <p class="cmd-desc">Register an HTTP route; paths support parameters like /users/:id</p>
+    <pre><code>route &gt;&gt; &lt;&quot;GET&quot;, &quot;/users/:id&quot;, showUser&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="respond  server respond to the current request; objects are automatically converted to json respond &gt;&gt; &lt;{ ok: true }, 200&gt;; command built-in">
+    <div class="cmd-head"><code>respond &gt;&gt; &lt;payload, status, headers&gt;</code></div>
+    <p class="cmd-desc">Respond to the current request; objects are automatically converted to JSON</p>
+    <pre><code>respond &gt;&gt; &lt;{ ok: true }, 200&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="param  server a path parameter from a route like /users/:id :id = param &gt;&gt; &quot;id&quot;; command built-in">
+    <div class="cmd-head"><code>param &gt;&gt; name</code></div>
+    <p class="cmd-desc">A path parameter from a route like /users/:id</p>
+    <pre><code>:id = param &gt;&gt; &quot;id&quot;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="query queryparam server a query-string parameter like ?name=value :q = query &gt;&gt; &quot;q&quot;; command built-in">
+    <div class="cmd-head"><code>query &gt;&gt; name</code><span class="alias">alias: queryParam</span></div>
+    <p class="cmd-desc">A query-string parameter like ?name=value</p>
+    <pre><code>:q = query &gt;&gt; &quot;q&quot;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="requestbody bodydata server the current request body: a json object or a string :data = requestbody; command built-in">
+    <div class="cmd-head"><code>requestBody</code><span class="alias">alias: bodyData</span></div>
+    <p class="cmd-desc">The current request body: a JSON object or a string</p>
+    <pre><code>:data = requestBody;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="method  server the http method of the current request :m = method; command built-in">
+    <div class="cmd-head"><code>method</code></div>
+    <p class="cmd-desc">The HTTP method of the current request</p>
+    <pre><code>:m = method;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="serverpath  server the path of the current request :p = serverpath; command built-in">
+    <div class="cmd-head"><code>serverPath</code></div>
+    <p class="cmd-desc">The path of the current request</p>
+    <pre><code>:p = serverPath;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="listen  server start an http server (node.js only); used with kuza serve listen &gt;&gt; 3000; command built-in">
+    <div class="cmd-head"><code>listen &gt;&gt; port</code></div>
+    <p class="cmd-desc">Start an HTTP server (Node.js only); used with kuza serve</p>
+    <pre><code>listen &gt;&gt; 3000;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="requestheader headervalue server a header from the current http request :auth = requestheader &gt;&gt; &quot;authorization&quot;; command built-in">
+    <div class="cmd-head"><code>requestHeader &gt;&gt; name</code><span class="alias">alias: headerValue</span></div>
+    <p class="cmd-desc">A header from the current HTTP request</p>
+    <pre><code>:auth = requestHeader &gt;&gt; &quot;authorization&quot;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="cors  server set access-control-allow-origin for every server response cors &gt;&gt; &quot;https://example.com&quot;; command built-in">
+    <div class="cmd-head"><code>cors &gt;&gt; origin</code></div>
+    <p class="cmd-desc">Set Access-Control-Allow-Origin for every server response</p>
+    <pre><code>cors &gt;&gt; &quot;https://example.com&quot;;</code></pre>
+  </article></div>
+  </section>
+<section class="cat" id="cat-integration" data-cat>
+    <div class="cat-head">
+      <h3>Integration</h3>
+      <span class="count">4 commands</span>
+      <a class="back-top" href="#commands">Back to top</a>
+    </div>
+    <div class="grid"><article class="cmd" data-kind="command" data-search="emit emitevent integration dispatch a customevent in the browser — listen from react, vue or any host emit &gt;&gt; &lt;&quot;kuza:count&quot;, { value: 5 }&gt;; command built-in">
+    <div class="cmd-head"><code>emit &gt;&gt; &lt;name, detail&gt;</code><span class="alias">alias: emitEvent</span></div>
+    <p class="cmd-desc">Dispatch a CustomEvent in the browser — listen from React, Vue or any host</p>
+    <pre><code>emit &gt;&gt; &lt;&quot;kuza:count&quot;, { value: 5 }&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="onevent  integration subscribe to a host event or another part of the application onevent &gt;&gt; &lt;&quot;kuza:count&quot;, (data) -&gt; log &gt;&gt; data&gt;; command built-in">
+    <div class="cmd-head"><code>onEvent &gt;&gt; &lt;name, handler&gt;</code></div>
+    <p class="cmd-desc">Subscribe to a host event or another part of the application</p>
+    <pre><code>onEvent &gt;&gt; &lt;&quot;kuza:count&quot;, (data) -&gt; log &gt;&gt; data&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="hostcall  integration call a function the host (react/vue/node) placed on globalthis :result = hostcall &gt;&gt; &lt;&quot;onlogin&quot;, { id: 1 }&gt;; command built-in">
+    <div class="cmd-head"><code>hostCall &gt;&gt; &lt;name, args&gt;</code></div>
+    <p class="cmd-desc">Call a function the host (React/Vue/Node) placed on globalThis</p>
+    <pre><code>:result = hostCall &gt;&gt; &lt;&quot;onLogin&quot;, { id: 1 }&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="hostvalue  integration read a value from the host&#39;s globalthis :token = hostvalue &gt;&gt; &quot;__initial_state__&quot;; command built-in">
+    <div class="cmd-head"><code>hostValue &gt;&gt; name</code></div>
+    <p class="cmd-desc">Read a value from the host&#39;s globalThis</p>
+    <pre><code>:token = hostValue &gt;&gt; &quot;__INITIAL_STATE__&quot;;</code></pre>
+  </article></div>
+  </section>
+<section class="cat" id="cat-async" data-cat>
+    <div class="cat-head">
+      <h3>Async</h3>
+      <span class="count">15 commands</span>
+      <a class="back-top" href="#commands">Back to top</a>
+    </div>
+    <div class="grid"><article class="cmd" data-kind="command" data-search="all promiseall async wait for every promise in an array :results = all &gt;&gt; [fetchtext&lt;&quot;https://a&quot;&gt;, fetchtext&lt;&quot;https://b&quot;&gt;]; command built-in">
+    <div class="cmd-head"><code>all &gt;&gt; values</code><span class="alias">alias: promiseAll</span></div>
+    <p class="cmd-desc">Wait for every Promise in an array</p>
+    <pre><code>:results = all &gt;&gt; [fetchText&lt;&quot;https://a&quot;&gt;, fetchText&lt;&quot;https://b&quot;&gt;];</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="allsettled settleall async wait for every promise and return fulfilled/rejected statuses :results = allsettled &gt;&gt; tasks; command built-in">
+    <div class="cmd-head"><code>allSettled &gt;&gt; values</code><span class="alias">alias: settleAll</span></div>
+    <p class="cmd-desc">Wait for every Promise and return fulfilled/rejected statuses</p>
+    <pre><code>:results = allSettled &gt;&gt; tasks;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="race promiserace async the first promise to settle :first = race &gt;&gt; [fasttask&lt;&gt;, slowtask&lt;&gt;]; command built-in">
+    <div class="cmd-head"><code>race &gt;&gt; values</code><span class="alias">alias: promiseRace</span></div>
+    <p class="cmd-desc">The first Promise to settle</p>
+    <pre><code>:first = race &gt;&gt; [fastTask&lt;&gt;, slowTask&lt;&gt;];</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="any promiseany async the first promise that fulfils (rejections are ignored) :ok = any &gt;&gt; [primary&lt;&gt;, fallback&lt;&gt;]; command built-in">
+    <div class="cmd-head"><code>any &gt;&gt; values</code><span class="alias">alias: promiseAny</span></div>
+    <p class="cmd-desc">The first Promise that fulfils (rejections are ignored)</p>
+    <pre><code>:ok = any &gt;&gt; [primary&lt;&gt;, fallback&lt;&gt;];</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="timeout withtimeout async limit how long to wait for a promise :data = timeout &gt;&gt; &lt;task, 2000&gt;; command built-in">
+    <div class="cmd-head"><code>timeout &gt;&gt; &lt;promise, ms, message&gt;</code><span class="alias">alias: withTimeout</span></div>
+    <p class="cmd-desc">Limit how long to wait for a Promise</p>
+    <pre><code>:data = timeout &gt;&gt; &lt;task, 2000&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="retry withretry async retry an async operation with a delay and backoff :data = retry &gt;&gt; &lt;(()-&gt; fetchjson&lt;&gt;()), { attempts: 3, delay: 200 }&gt;; command built-in">
+    <div class="cmd-head"><code>retry &gt;&gt; &lt;operation, options&gt;</code><span class="alias">alias: withRetry</span></div>
+    <p class="cmd-desc">Retry an async operation with a delay and backoff</p>
+    <pre><code>:data = retry &gt;&gt; &lt;(()-&gt; fetchJson&lt;&gt;()), { attempts: 3, delay: 200 }&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="abortcontroller newabort async create an abortcontroller for cancelling async work :ctrl = abortcontroller&lt;&gt;; command built-in">
+    <div class="cmd-head"><code>abortController</code><span class="alias">alias: newAbort</span></div>
+    <p class="cmd-desc">Create an AbortController for cancelling async work</p>
+    <pre><code>:ctrl = abortController&lt;&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="aborterror cancelerror async create a standard aborterror throw &gt;&gt; aborterror&lt;&quot;cancelled&quot;&gt;; command built-in">
+    <div class="cmd-head"><code>abortError &gt;&gt; reason</code><span class="alias">alias: cancelError</span></div>
+    <p class="cmd-desc">Create a standard AbortError</p>
+    <pre><code>throw &gt;&gt; abortError&lt;&quot;cancelled&quot;&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="isaborterror  async check whether an error represents a cancellation ?isaborterror&lt;e&gt; &gt;&gt; [ log &gt;&gt; &quot;cancelled&quot;; ] command built-in">
+    <div class="cmd-head"><code>isAbortError &gt;&gt; error</code></div>
+    <p class="cmd-desc">Check whether an error represents a cancellation</p>
+    <pre><code>?isAbortError&lt;e&gt; &gt;&gt; [ log &gt;&gt; &quot;cancelled&quot;; ]</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="mapasync asyncmap async transform items asynchronously with a concurrency limit :pages = mapasync &gt;&gt; &lt;urls, (url) -&gt; fetchtext&lt;url&gt;, 4&gt;; command built-in">
+    <div class="cmd-head"><code>mapAsync &gt;&gt; &lt;items, fn, concurrency&gt;</code><span class="alias">alias: asyncMap</span></div>
+    <p class="cmd-desc">Transform items asynchronously with a concurrency limit</p>
+    <pre><code>:pages = mapAsync &gt;&gt; &lt;urls, (url) -&gt; fetchText&lt;url&gt;, 4&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="filterasync asyncfilter async filter items asynchronously :ok = filterasync &gt;&gt; &lt;urls, (url) -&gt; checkurl&lt;url&gt;, 4&gt;; command built-in">
+    <div class="cmd-head"><code>filterAsync &gt;&gt; &lt;items, predicate, concurrency&gt;</code><span class="alias">alias: asyncFilter</span></div>
+    <p class="cmd-desc">Filter items asynchronously</p>
+    <pre><code>:ok = filterAsync &gt;&gt; &lt;urls, (url) -&gt; checkUrl&lt;url&gt;, 4&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="foreachasync asynceach async run an async action for each item with a concurrency limit foreachasync &gt;&gt; &lt;files, (file) -&gt; writefile&lt;file, &quot;...&quot;&gt;, 2&gt;; command built-in">
+    <div class="cmd-head"><code>forEachAsync &gt;&gt; &lt;items, fn, concurrency&gt;</code><span class="alias">alias: asyncEach</span></div>
+    <p class="cmd-desc">Run an async action for each item with a concurrency limit</p>
+    <pre><code>forEachAsync &gt;&gt; &lt;files, (file) -&gt; writeFile&lt;file, &quot;...&quot;&gt;, 2&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="collectasync gatherasync async collect the values of an async iterator into an array :all = collectasync &gt;&gt; stream; command built-in">
+    <div class="cmd-head"><code>collectAsync &gt;&gt; iterable</code><span class="alias">alias: gatherAsync</span></div>
+    <p class="cmd-desc">Collect the values of an async iterator into an array</p>
+    <pre><code>:all = collectAsync &gt;&gt; stream;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="promisify topromise async convert a callback-style (error, value) function into a promise-returning function :readasync = promisify&lt;fs.readfile&gt;; command built-in">
+    <div class="cmd-head"><code>promisify &gt;&gt; fn</code><span class="alias">alias: toPromise</span></div>
+    <p class="cmd-desc">Convert a callback-style (error, value) function into a Promise-returning function</p>
+    <pre><code>:readAsync = promisify&lt;fs.readFile&gt;;</code></pre>
+  </article>
+<article class="cmd" data-kind="command" data-search="callsafely safecall async call a sync or async handler safely without losing errors callsafely &gt;&gt; &lt;handler, null, [event]&gt;; command built-in">
+    <div class="cmd-head"><code>callSafely &gt;&gt; &lt;fn, thisArg, args&gt;</code><span class="alias">alias: safeCall</span></div>
+    <p class="cmd-desc">Call a sync or async handler safely without losing errors</p>
+    <pre><code>callSafely &gt;&gt; &lt;handler, null, [event]&gt;;</code></pre>
+  </article></div>
+  </section>
+
+    <p class="footer-note">Generated by Kuza 6.0.0. Command and structure text comes from the bundled English overlay; source definitions live in <code>packages/core/commands.json</code>. This page contains no remote scripts and works offline.</p>
+  </main>
+</div>
+<script>
+(function () {
+  "use strict";
+  var q = document.getElementById("q");
+  var qInline = document.getElementById("q-inline");
+  var status = document.getElementById("search-status");
+  var empty = document.getElementById("empty");
+  var sidebar = document.getElementById("sidebar");
+  var toggle = document.getElementById("nav-toggle");
+  var units = Array.prototype.slice.call(document.querySelectorAll("[data-search]"));
+  var cats = Array.prototype.slice.call(document.querySelectorAll("[data-cat]"));
+  var defaultStatus = "202 commands, 14 structures, 20 keywords";
+
+  function setQuery(value) {
+    if (q && q.value !== value) q.value = value;
+    if (qInline && qInline.value !== value) qInline.value = value;
+    apply(value);
+  }
+
+  function apply(raw) {
+    var terms = String(raw || "").trim().toLowerCase().split(/\s+/).filter(Boolean);
+    var visible = 0;
+    units.forEach(function (el) {
+      var text = el.getAttribute("data-search") || "";
+      var show = terms.every(function (term) { return text.indexOf(term) !== -1; });
+      if (el.hasAttribute("data-keep")) show = true;
+      el.classList.toggle("search-hidden", !show);
+      if (!el.classList.contains("panel") && !el.hasAttribute("data-keep") && show) visible += 1;
+    });
+    cats.forEach(function (cat) {
+      var any = Array.prototype.slice.call(cat.querySelectorAll(".cmd")).some(function (cmd) {
+        return !cmd.classList.contains("search-hidden");
+      });
+      cat.classList.toggle("search-hidden", terms.length > 0 && !any);
+      if (terms.length === 0) cat.classList.remove("search-hidden");
+    });
+    if (empty) empty.classList.toggle("show", terms.length > 0 && visible === 0);
+    if (status) {
+      status.textContent = terms.length
+        ? (visible === 0 ? "No matches" : visible + (visible === 1 ? " match" : " matches") + " for \"" + raw.trim() + "\"")
+        : defaultStatus;
+    }
+  }
+
+  function onInput(event) {
+    setQuery(event.target.value);
+  }
+  if (q) q.addEventListener("input", onInput);
+  if (qInline) qInline.addEventListener("input", onInput);
+
+  document.addEventListener("keydown", function (event) {
+    var tag = (event.target && event.target.tagName) || "";
+    var typing = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+    if (event.key === "/" && !typing) {
+      event.preventDefault();
+      if (sidebar) sidebar.classList.add("open");
+      if (toggle) toggle.setAttribute("aria-expanded", "true");
+      if (q) q.focus();
+    }
+    if (event.key === "Escape" && (q === document.activeElement || qInline === document.activeElement)) {
+      setQuery("");
+    }
+  });
+
+  if (toggle && sidebar) {
+    toggle.addEventListener("click", function () {
+      var open = sidebar.classList.toggle("open");
+      toggle.setAttribute("aria-expanded", String(open));
+    });
+    sidebar.addEventListener("click", function (event) {
+      if (event.target.closest && event.target.closest("nav a") && window.innerWidth <= 940) {
+        sidebar.classList.remove("open");
+        toggle.setAttribute("aria-expanded", "false");
+      }
+    });
+  }
+
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll("#sidebar-nav a[data-nav]"));
+  var targets = navLinks.map(function (link) {
+    return { link: link, section: document.getElementById(link.getAttribute("data-nav")) };
+  }).filter(function (item) { return item.section; });
+
+  function setActive() {
+    if (!targets.length) return;
+    var current = targets[0];
+    var y = window.scrollY + 130;
+    for (var i = 0; i < targets.length; i += 1) {
+      if (targets[i].section.offsetTop <= y) current = targets[i];
+    }
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
+      current = targets[targets.length - 1];
+    }
+    targets.forEach(function (item) {
+      if (item === current) item.link.setAttribute("aria-current", "true");
+      else item.link.removeAttribute("aria-current");
+    });
+  }
+  var scheduled = false;
+  window.addEventListener("scroll", function () {
+    if (scheduled) return;
+    scheduled = true;
+    window.requestAnimationFrame(function () {
+      scheduled = false;
+      setActive();
+    });
+  }, { passive: true });
+  window.addEventListener("resize", setActive);
+  setActive();
+})();
+</script>
+</body>
+</html>

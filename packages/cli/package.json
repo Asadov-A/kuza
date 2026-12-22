@@ -1,6 +1,6 @@
 {
   "name": "kuza-lang",
-  "version": "0.5.9",
+  "version": "6.0.0",
   "description": "Kuza CLI — run, build, check and ship sites with an AI assistant",
   "license": "MIT",
   "type": "module",
@@ -8,6 +8,10 @@
     "kuza": "dist/index.js"
   },
   "main": "./dist/index.js",
+  "exports": {
+    ".": "./dist/index.js",
+    "./detect": "./dist/detect.js"
+  },
   "files": [
     "dist",
     "templates",
@@ -31,7 +35,7 @@
     "test": "npm run build && vitest run"
   },
   "dependencies": {
-    "kuza-core": "^0.5.8",
+    "kuza-core": "^6.0.0",
     "boxen": "^8.0.1",
     "chalk": "^5.3.0",
     "gradient-string": "^3.0.0"

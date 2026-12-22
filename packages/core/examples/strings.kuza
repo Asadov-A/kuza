@@ -1,13 +1,13 @@
-## strings.kuza — работа со строками
+## strings.kuza — working with strings
 
-:text = "  Kuza — маленький язык  ";
+:text = "  Kuza — a small language  ";
 :clean = trim >> text;
 
 log >> upper >> clean;
 log >> lower >> clean;
 log >> capitalize >> "kuza";
 
-log >> "Слов: " + len >> <words >> clean>;
+log >> "Words: " + len >> <words >> clean>;
 
 :parts = split >> <clean, " ">;
 log >> join >> <reverse >> parts, " / ">;
@@ -17,7 +17,7 @@ log >> repeat >> <"=", 20>;
 log >> padLeft >> <"7", 3, "0">;
 log >> padRight >> <"7", 3, ".">;
 
-?contains >> <clean, "язык"> >> [
-  log >> "Слово \"язык\" есть в тексте";
+?contains >> <clean, "language"> >> [
+  log >> "The word \"language\" is in the text";
 ]
-log >> "Позиция \"Kuza\": " + indexOf >> <clean, "Kuza">;
+log >> "Position of \"Kuza\": " + indexOf >> <clean, "Kuza">;

@@ -174,6 +174,7 @@ const dictionaries = {
       "Slash commands:",
       "  /help              this help",
       "  /commands [filter] list language commands",
+        "  /cli               project actions: /dev /build /check /integrations /docs",
       "  /examples          examples; /examples run hello",
       "  /clear             clear screen and reset variables",
       "  /ai [question/task] unified AI: decides whether to answer or edit files",

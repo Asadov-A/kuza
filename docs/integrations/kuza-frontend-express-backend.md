@@ -1,59 +1,69 @@
-# Kuza-фронтенд + Express-бэкенд
+# Kuza frontend with an Express backend
 
-**Сценарий:** Kuza собирает страницу (`dist/`), Express отдаёт статику и JSON
-API, а расчёты живут в функциях Kuza.
+**Scenario:** Kuza builds the page into `dist/`, Express serves static files and
+the JSON API, and calculations live in Kuza functions.
 
-**Статус:** `verified` — проверено с Express 5.3.0 и Kuza 0.5.x. См.
+**Status:** `verified` - tested with Express 5.3.0 on Kuza 0.5.x. See
 [express.md](express.md).
 
-## Архитектура
+## Architecture
 
 ```text
-main.kuza ──kuza build──▶ dist/index.html ──┐
-                                            ├─▶ Express (server.mjs)
-kuza/logic/pricing.kuza ──build --lib──▶ pricing.js ┘   GET /api/price/:cents
-                                                        GET /  → dist/index.html
+main.kuza ------------------ kuza build ------> dist/index.html --+
+                                                                    +-> Express (server.mjs)
+kuza/logic/pricing.kuza ---- build --lib ----> pricing.js --------+
+                                                                    GET /api/price/:cents
+                                                                    GET /  -> dist/index.html
 ```
 
-- Kuza отвечает за страницу и чистые функции.
-- Express отвечает за HTTP: маршруты, статику, коды ответов.
-- Функции Kuza не знают про Express — их можно переиспользовать в React/Node.
+- Kuza owns the page and pure functions.
+- Express owns HTTP routing, static files and status codes.
+- Kuza functions know nothing about Express and can be reused in React or
+  Node.js.
 
-## 1. Создайте проект
+## 1. Create a project
+
+Use the frontend target for an empty folder:
 
 ```bash
-mkdir shop && cd shop
-kuza new . --mode standard
+npx kuza new shop --target frontend
+cd shop
 npm install
-kuza integrate express
+npx kuza integrate express
 npm install
 ```
 
-## 2. Соберите функции
+If you are already inside an empty folder, `npx kuza new . --target frontend`
+works the same way. `kuza integrate express` adds
+`kuza/integrations/express/pricing.kuza` and `server.mjs`, adds the `express`
+dependency and the `kuza:express` build script, and never overwrites existing
+files.
+
+## 2. Build the functions and page
 
 ```bash
-npm run kuza:express     # pricing.kuza → pricing.js
-npx kuza build           # main.kuza → dist/
+npm run kuza:express     # pricing.kuza -> pricing.js
+npx kuza build           # main.kuza -> dist/
 ```
 
-## 3. Запустите сервер
+## 3. Start the server
 
 ```bash
 node kuza/integrations/express/server.mjs
 # Kuza + Express on http://localhost:3000
 ```
 
-Проверка:
+Verify:
 
 ```bash
 curl http://localhost:3000/api/price/1900
 # {"cents":1900,"label":"$19.00"}
 
 curl -i http://localhost:3000/
-# 200, HTML из dist/
+# 200, HTML from dist/
 ```
 
-## 4. Добавьте свои маршруты
+## 4. Add your own routes
 
 ```js
 // server.mjs
@@ -74,9 +84,10 @@ func pricingLabel<plan, cents> >> [
 ]
 ```
 
-Пересоберите `npm run kuza:express` после изменения `.kuza`.
+Rerun `npm run kuza:express` after changing `.kuza` files. Async Kuza functions
+can also be imported and awaited from Express handlers; they return Promises.
 
-## 5. Продакшен
+## 5. Production
 
 ```bash
 npm run kuza:express
@@ -84,33 +95,34 @@ npx kuza build
 PORT=8080 node kuza/integrations/express/server.mjs
 ```
 
-`dist/` раздаётся статикой, API — JSON. Для кеша/сжатия/HTTPS добавьте
-стандартный reverse proxy (nginx, Caddy) перед Express.
+`dist/` is served statically and the API returns JSON. Add a reverse proxy
+(nginx, Caddy) in front of Express for TLS, compression and caching.
 
-## Ограничения
+## Limitations
 
-- Не поднимайте одновременно `kuza serve` и Express на одном порту: выберите
-  один HTTP-слой.
-- Шаблон — стартовая точка, а не полноценный роутер приложения.
-- Обработчики Express асинхронные, но функции Kuza внутри синхронные.
-- Express 4 не тестировался.
+- Do not run `kuza serve` and Express on the same port; choose one HTTP layer.
+- The generated server is a starting point, not a complete application router.
+- Express handlers may be async, and Kuza functions may be sync or async; make
+  sure imported async functions are awaited.
+- Express 4 was not tested.
+- Streaming and WebSocket handlers remain plain JavaScript.
 
-## Диагностика
+## Troubleshooting
 
-**404 на `/`** — `dist/` не собран или сервер запущен из другого каталога.
-Выполните `npx kuza build` из корня проекта.
+**404 on `/`** - `dist/` is missing or the server was started from another
+folder. Run `npx kuza build` from the project root.
 
-**`Cannot find module './pricing.js'`** — не выполнен `npm run kuza:express`.
+**`Cannot find module './pricing.js'`** - run `npm run kuza:express` first.
 
-**`EADDRINUSE`** — смените `PORT`.
+**`EADDRINUSE`** - change `PORT`.
 
-## Связанное
+## Related
 
 - [Express + Kuza](express.md)
-- [Общие контракты данных](shared-data-contracts.md)
-- [Каталог интеграций](README.md)
+- [Shared data contracts](shared-data-contracts.md)
+- [Integration catalog](README.md)
 
-## Запускаемый пример
+## Runnable example
 
-Реальный Express-сервер с Kuza-функциями и статикой проверяется тестом
+The generated Express server with Kuza functions and static files is checked by
 `packages/cli/tests/integrations.test.ts` (`kuza integrate express`).

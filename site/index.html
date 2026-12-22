@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101417">
+  <meta name="description" content="Build web applications with the Kuza programming language.">
+  <title>Kuza — Build with Kuza</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="index.html" aria-label="Kuza home"><img src="favicon.svg" alt="" width="32" height="32"><span class="brand-name">kuza</span></a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="#ecosystem">Ecosystem</a>
+        <a href="docs.html">Documentation</a>
+        <a href="https://github.com/Asadov-A/kuza" rel="noopener">GitHub ↗</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <section class="hero shell" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <h1 id="hero-title">Build with<br>Kuza<span class="accent">.</span></h1>
+        <p class="lead">A programming language for the web. Write interfaces and server logic in Kuza, and run them on JavaScript.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="docs.html#start">Get started →</a>
+          <a class="btn btn-secondary" href="docs.html">Read the docs</a>
+        </div>
+        <div class="install-strip"><code id="install-command">npm create kuza@latest</code><button type="button" class="copy-btn" data-copy="#install-command">Copy</button></div>
+      </div>
+      <div class="playground" aria-label="Interactive Kuza example">
+        <div class="playground-top"><span>01 / EXAMPLE</span><span class="example-status">● Interactive</span></div>
+        <div class="code-window">
+          <div class="code-head"><span>main.kuza</span><button type="button" class="copy-btn" data-copy="#hero-code">Copy</button></div>
+          <pre id="hero-code"><code>:count = 0;
+
+view App&lt;&gt; &gt;&gt; [
+  heading &gt;&gt; "Count: {count}";
+  button &gt;&gt; &lt;"Add one", bump&gt;;
+  render;
+];
+
+func bump&lt;&gt; &gt;&gt; [
+  count = count + 1;
+];</code></pre>
+        </div>
+        <div class="live-counter">
+          <div><span class="preview-label">OUTPUT</span><div class="counter-readout">Count: <output id="counter-value" aria-live="polite">0</output></div></div>
+          <div class="counter-actions"><button type="button" id="counter-add" class="btn btn-primary">Add one</button><button type="button" id="counter-reset" class="reset-btn">Reset</button></div>
+        </div>
+      </div>
+    </section>
+    <section class="ecosystem" id="ecosystem" aria-labelledby="eco-title">
+      <div class="shell eco-layout">
+        <div class="section-heading"><p class="eyebrow"><span class="brand-line"></span> CONNECTIONS</p><h2 id="eco-title">Ecosystem</h2><p>Explore integrations and their current status.</p></div>
+        <div class="eco-content">
+          <div class="tech-scroll" aria-label="Technologies"><div id="tech-list" class="tech-list"></div></div>
+          <div class="tech-detail" id="tech-detail" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+    <section class="cli-section" id="cli" aria-labelledby="cli-title">
+      <div class="shell cli-layout">
+        <div class="cli-copy">
+          <p class="eyebrow"><span class="brand-line"></span> TOOLING</p>
+          <h2 id="cli-title">The Kuza CLI</h2>
+          <p>Run, check and build your project from the terminal. The CLI also manages integrations and opens your local docs.</p>
+          <a class="text-link" href="docs.html#cli">Explore CLI commands →</a>
+        </div>
+        <div class="terminal">
+          <div class="code-head"><span>Terminal / kuza</span><span>Startup screen</span></div>
+          <div class="console-screen">
+            <svg class="console-logo" viewBox="0 0 270 64" role="img" aria-label="KUZA">
+              <path d="M0 0h13v26L36 0h17L27 30l28 34H38L13 34v30H0z M68 0h13v42c0 7 4 10 13 10s13-3 13-10V0h13v43c0 14-9 21-26 21s-26-7-26-21z M134 0h51v11l-35 41h36v12h-54V53l35-41h-33z M219 0h15l27 64h-14l-6-15h-30l-6 15h-14zm-4 38h22l-11-27z"/>
+            </svg>
+            <div class="console-welcome">
+              <div><strong>Kuza</strong> <span id="console-version">v6.0.0</span></div>
+              <p>Welcome to the Kuza console.</p>
+              <span>Type code or choose an action below.</span>
+            </div>
+          </div>
+          <div class="console-actions" aria-label="Explore console actions">
+            <button type="button" data-console="/ai">AI</button>
+            <button type="button" data-console="/agent">Agent</button>
+            <button type="button" data-console="/commands">Commands</button>
+            <button type="button" data-console="/help">Help</button>
+          </div>
+          <p class="console-note" id="console-note" aria-live="polite">Explore console actions above.</p>
+        </div>
+      </div>
+    </section>
+    <section class="overview shell" aria-labelledby="overview-title">
+      <div><p class="eyebrow"><span class="brand-line"></span> NEXT STEPS</p><h2 id="overview-title">Explore Kuza</h2></div>
+      <div class="next-links">
+        <a href="docs.html#start"><span>01</span> Create your first project <b>→</b></a>
+        <a href="docs.html#language"><span>02</span> Learn the language <b>→</b></a>
+        <a href="docs.html#targets"><span>03</span> Explore project targets <b>→</b></a>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="shell footer-inner"><span>Kuza · MIT</span><a href="docs.html">Documentation</a></div></footer>
+  <script src="data/featured.js"></script>
+  <script src="data/counter.js"></script>
+  <script src="data/cli-help.js"></script>
+  <script src="data/repl-help.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

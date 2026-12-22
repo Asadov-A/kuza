@@ -165,4 +165,4 @@ for (const command of commands) {
 }
 
 writeFileSync(path, JSON.stringify(data, null, 2) + "\n", "utf8");
-console.log(`✅ Команд в наборе: ${commands.length}, всего в языке: ${data.commands.length}`);
+console.log(`✅ Commands in set: ${commands.length}, total in language: ${data.commands.length}`);

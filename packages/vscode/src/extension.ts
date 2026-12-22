@@ -39,12 +39,12 @@ function commandMarkdown(command: CommandDef): vscode.MarkdownString {
   md.appendCodeblock(signature(command), EXT);
   md.appendMarkdown(`\n${command.description}\n\n`);
   if (command.aliases.length > 0) {
-    md.appendMarkdown(`Алиасы: \`${command.aliases.join("`, `")}\`\n\n`);
+    md.appendMarkdown(`Aliases: \`${command.aliases.join("`, `")}\`\n\n`);
   }
   if (command.returns) {
-    md.appendMarkdown(`Возвращает: \`${command.returns}\`\n\n`);
+    md.appendMarkdown(`Returns: \`${command.returns}\`\n\n`);
   }
-  md.appendMarkdown(`**Пример**\n`);
+  md.appendMarkdown(`**Example**\n`);
   md.appendCodeblock(command.example, EXT);
   return md;
 }
@@ -122,7 +122,7 @@ export function activate(context: vscode.ExtensionContext): void {
 
       for (const keyword of KEYWORDS) {
         const item = new vscode.CompletionItem(keyword.name, vscode.CompletionItemKind.Keyword);
-        item.detail = "ключевое слово";
+        item.detail = "keyword";
         item.documentation = new vscode.MarkdownString(
           `${keyword.description}\n\n\`\`\`${EXT}\n${keyword.example}\n\`\`\``,
         );
@@ -168,7 +168,7 @@ export function activate(context: vscode.ExtensionContext): void {
   const runCommand = vscode.commands.registerCommand("kuza.run", async () => {
     const editor = vscode.window.activeTextEditor;
     if (!editor) {
-      vscode.window.showWarningMessage(`Открой файл ${FILE_EXT}, чтобы запустить его.`);
+      vscode.window.showWarningMessage(`Open a ${FILE_EXT} file to run it.`);
       return;
     }
     if (editor.document.isDirty) await editor.document.save();

@@ -8,39 +8,32 @@ dependency.
 ## Install and your first site
 
 ```bash
-mkdir my-site && cd my-site
-npm install kuza-lang
+npm create kuza@latest
 npm run dev
 ```
 
-`postinstall` creates this in an empty folder:
+Run the creator in an empty directory. It asks whether to add a backend or
+an installable mobile web starter. Use `npm create kuza@latest -- my-site`
+to create a new directory. Pass `--yes` for defaults, `--no-starter` for
+dependency only, or `--backend` and `--mobile` for optional starters.
 
-```text
-index.html          minimal page shell: Tailwind, one stylesheet link, {main.kuza}
-main.kuza           the whole app: structure, logic and state
-public/styles.css   optional starter design (delete the link in index.html to reset)
-public/favicon.svg  site icon
-START.md            short getting-started guide
-public/docs.html    full local reference (all commands, CLI, AI, backend)
-.env.example        copy to .env to connect AI
-README.md
-.gitignore
+For an existing project:
+
+```bash
+npm install kuza-lang
+npx kuza docs
 ```
 
-Installing into an existing project (React, Vue, Next.js, Python, .NET, …)
-**never overwrites** your files: the smart installer detects the project from
-manifests, dependencies, sources and workspace files and adds only the
-`kuza-lang` dependency. A folder with just `.git` or a README still counts as
-new and gets the starter. An existing Kuza project is preserved, and a monorepo
-root is skipped automatically.
+The package includes the CLI, local documentation and an offline landing page.
+Open the landing page with `npx kuza welcome`. Installing the package does not
+generate or overwrite project files. The creator handles scaffolding explicitly.
 
-Install modes: `minimal`, `standard` (default), `full`, `integration`, `custom`,
-`script`. Use `--dry-run` to preview, `--force` to overwrite, `--allow-root` to
-explicitly allow a workspace root, and `--json` for a machine-readable report.
+The starter contains `index.html`, `main.kuza`, `public/docs.html`,
+`START.md`, a stylesheet and an icon. Run `npm run dev` for localhost,
+`npm run build` for production and `npm run check` for diagnostics.
 
-Without installing, use `npx kuza-lang@latest new my-site`. Always include
-`@latest`: npx caches older releases and plain `npx kuza-lang` can silently run
-an outdated version. Inside a project, `npx kuza` uses the installed local one.
+Advanced setup is available through `npx kuza new --help`. Use `--dry-run`
+to preview a plan. The installer protects workspace roots by default.
 
 ## Integrations
 
@@ -208,3 +201,8 @@ Shortcuts: `kuza n`, `d`, `b`, `c`, `r`, `s`, `a`, `g`, `u`.
 - Editor extension: `kuza-vscode`
 
 License: MIT.
+# Welcome and documentation
+
+After installing Kuza, run `npx kuza welcome` to open the bundled offline introduction and project setup. Run `npx kuza docs` to open the local reference.
+
+The package installation leaves existing project files untouched. Create a project explicitly with `npx kuza new my-app`.

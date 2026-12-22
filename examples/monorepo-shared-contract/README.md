@@ -1,43 +1,42 @@
-# Monorepo: общий контракт, Kuza-бэкенд, React/Vue/mobile
+# Monorepo: shared contract, Kuza backend, React/Vue/mobile
 
-Реальный запускаемый пример: один контракт на Kuza используется
-Kuza-бэкендом, React-фронтендом (SSR), Vue-фронтендом (SSR) и
-mobile-подобным клиентом.
+A runnable example where one Kuza contract is shared by a Kuza backend, React
+SSR frontend, Vue SSR frontend and a mobile-like client.
 
-## Структура
+## Structure
 
+```text
+packages/contracts/src/pricing.kuza   shared contract (normalizeCents, formatPrice)
+apps/api/server.kuza                  Kuza HTTP API (/api/price/:cents)
+apps/web-react/render.mjs             React 19 SSR client
+apps/web-vue/render.mjs               Vue 3 SSR client
+apps/mobile/client.mjs                mobile-like client (simulation, not a device)
 ```
-packages/contracts/src/pricing.kuza   общий контракт (normalizeCents, formatPrice)
-apps/api/server.kuza                 Kuza HTTP API (/api/price/:cents)
-apps/web-react/render.mjs            React 19 SSR-клиент
-apps/web-vue/render.mjs              Vue 3 SSR-клиент
-apps/mobile/client.mjs               мобильный клиент (симуляция, не устройство)
-```
 
-## Установка
+## Setup
 
-Из корня monorepo Kuza:
+From the Kuza monorepo root:
 
 ```bash
 npm install
 node packages/cli/dist/index.js build examples/monorepo-shared-contract/packages/contracts/src/pricing.kuza --lib
 ```
 
-Или внутри примера (если `kuza` доступен в PATH):
+Or inside the example (when `kuza` is available in `PATH`):
 
 ```bash
 npm run build:contract
 ```
 
-## Запуск
+## Run
 
-Терминал 1 — API:
+Terminal 1 - API:
 
 ```bash
 PORT=3000 node packages/cli/dist/index.js serve examples/monorepo-shared-contract/apps/api/server.kuza
 ```
 
-Терминал 2 (из каталога примера):
+Terminal 2 (from the example directory):
 
 ```bash
 API_URL=http://127.0.0.1:3000 node apps/web-react/render.mjs
@@ -52,20 +51,21 @@ $env:PORT="3000"; node ..\..\packages\cli\dist\index.js serve apps\api\server.ku
 $env:API_URL="http://127.0.0.1:3000"; node apps\web-react\render.mjs
 ```
 
-## Проверка
+## Verify
 
 ```bash
-node packages/cli/dist/index.js run  # не нужен
 npx vitest run packages/cli/tests/ecosystem.test.ts
 ```
 
-Автотест собирает контракт, поднимает Kuza-сервер на свободном порту,
-проверяет `/api/price/1900`, запускает React/Vue/mobile-клиенты и сравнивает
-вывод.
+The automated test builds the contract, starts the Kuza server on a free port,
+checks `/api/price/1900`, runs the React/Vue/mobile clients and compares their
+output.
 
-## Ограничения
+## Limitations
 
-- Mobile-клиент — это Node-скрипт с HTTP/JSON, а **не** тест на устройстве
-  или эмуляторе.
-- React/Vue рендерятся на сервере (`renderToStaticMarkup` /
-  `renderToString`); браузерный гидрат не проверяется.
+- The mobile client is a Node.js script using HTTP/JSON, **not** a device or
+  emulator test.
+- React and Vue render on the server (`renderToStaticMarkup` /
+  `renderToString`); browser hydration is not tested.
+- Each frontend parses the API response itself; shared types are not generated
+  automatically from the Kuza contract.

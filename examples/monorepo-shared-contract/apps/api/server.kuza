@@ -1,6 +1,6 @@
 use "../../packages/contracts/src/pricing.kuza";
 
-## Kuza-бэкенд: один и тот же контракт с фронтендом.
+## Kuza backend: the same contract as the frontend.
 func price<> >> [
   :raw = param >> "cents";
   :cents = normalizeCents<raw>;

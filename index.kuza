@@ -1,5 +1,5 @@
-## Демо компилятора Kuza (не сайт)
-## Запуск: npm run cli -- run index.kuza
+## Kuza compiler demo (not a website)
+## Run: npm run cli -- run index.kuza
 
 :name = prompt >> "Enter your name: ";
 

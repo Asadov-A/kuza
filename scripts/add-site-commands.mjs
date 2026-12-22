@@ -246,4 +246,4 @@ for (const command of commands) {
 }
 
 writeFileSync(path, JSON.stringify(data, null, 2) + "\n", "utf8");
-console.log(`✅ Добавлено команд: ${commands.length}, всего: ${data.commands.length}`);
+console.log(`✅ Added commands: ${commands.length}, total: ${data.commands.length}`);

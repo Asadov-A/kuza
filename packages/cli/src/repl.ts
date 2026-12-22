@@ -9,6 +9,8 @@
  */
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import { basename, dirname, join } from "node:path";
 import { createInterface } from "node:readline";
@@ -159,6 +161,7 @@ async function runReplSession(): Promise<boolean> {
       const names = [
         "/help",
         "/commands",
+        "/cli", "/build", "/check", "/dev", "/integrations", "/docs",
         "/examples",
         "/clear",
         "/ai",
@@ -351,6 +354,21 @@ async function runReplSession(): Promise<boolean> {
     const rest = restParts.join(" ");
 
     switch ((name ?? "").toLowerCase()) {
+      case "cli":
+        console.log("Console actions: /build, /check, /dev, /integrations, /docs. Use kuza help for all terminal commands.");
+        return false;
+
+      case "build":
+      case "check":
+      case "dev":
+      case "integrations":
+      case "docs": {
+        const action = (name ?? "").toLowerCase();
+        const cli = fileURLToPath(new URL("./index.js", import.meta.url));
+        const result = spawnSync(process.execPath, [cli, action, ...restParts], { stdio: "inherit" });
+        if (result.error || result.status !== 0) console.log(dim(result.error?.message ?? `Command exited with ${result.status}`));
+        return false;
+      }
       case "help":
         console.log("");
         console.log(bold(t("helpTitle")));

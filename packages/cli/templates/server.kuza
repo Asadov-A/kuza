@@ -1,0 +1,27 @@
+## server.kuza — the HTTP backend entry. Run it with `npm run dev` (kuza serve server.kuza).
+## Routes receive `param`, `query`, `requestBody`, `requestHeader`; send JSON with `respond`.
+
+func health<> >> [
+  respond >> <{ ok: true, service: "kuza-api" }, 200>;
+];
+
+func hello<> >> [
+  :name = param >> "name";
+  respond >> <{ message: "Hello, " + name }, 200>;
+];
+
+func echo<> >> [
+  :body = requestBody;
+  respond >> <{ received: body }, 200>;
+];
+
+route >> <"GET", "/health", health>;
+route >> <"GET", "/api/hello/:name", hello>;
+route >> <"POST", "/api/echo", echo>;
+
+:configured = int >> env >> "PORT";
+?configured >> [
+  listen >> configured;
+] || [
+  listen >> 3000;
+];

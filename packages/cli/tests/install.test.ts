@@ -174,8 +174,6 @@ describe("installProject: режимы и безопасность", () => {
       "index.html",
       "main.kuza",
       "START.md",
-      "AGENTS.md",
-      ".env.example",
       "README.md",
       ".gitignore",
       "public/docs.html",
@@ -185,7 +183,9 @@ describe("installProject: режимы и безопасность", () => {
     ]) {
       expect(existsSync(join(dir, file))).toBe(true);
     }
-    expect(report.dependenciesAdded["kuza-lang"]).toMatch(/^\^0\.5\./);
+    expect(existsSync(join(dir, "AGENTS.md"))).toBe(false);
+    expect(existsSync(join(dir, ".env.example"))).toBe(false);
+    expect(report.dependenciesAdded["kuza-lang"]).toMatch(/^\^6\./);
     expect(report.scriptsAdded).toMatchObject({
       dev: "kuza dev",
       start: "kuza dev",
@@ -201,7 +201,7 @@ describe("installProject: режимы и безопасность", () => {
     expect(existsSync(join(dir, "index.html"))).toBe(false);
     expect(existsSync(join(dir, "main.kuza"))).toBe(false);
     const pkg = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
-    expect(pkg.dependencies["kuza-lang"]).toMatch(/^\^0\.5\./);
+    expect(pkg.dependencies["kuza-lang"]).toMatch(/^\^6\./);
     expect(pkg.scripts).toBeUndefined();
   });
 
@@ -230,7 +230,7 @@ describe("installProject: режимы и безопасность", () => {
     expect(existsSync(join(dir, "START.md"))).toBe(false);
     const pkg = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
     expect(pkg.dependencies.react).toBe("^19.0.0");
-    expect(pkg.dependencies["kuza-lang"]).toMatch(/^\^0\.5\./);
+    expect(pkg.dependencies["kuza-lang"]).toMatch(/^\^6\./);
     expect(pkg.scripts.dev).toBe("vite");
   });
 
@@ -398,64 +398,59 @@ describe("uninstallProject: безопасное удаление", () => {
   });
 });
 
-describe("postinstall: сценарии окружения", () => {
-  it("в пустом каталоге создаёт стартовый проект", () => {
+describe("postinstall: side-effect-free guidance", () => {
+  it("prints guidance and writes nothing in an empty directory", () => {
     const dir = tempProject();
     const result = runPostinstall(dir);
     expect(result.status).toBe(0);
-    expect(existsSync(join(dir, "main.kuza"))).toBe(true);
-    expect(existsSync(join(dir, "index.html"))).toBe(true);
-  });
-
-  it("KUZA_NO_POSTINSTALL=1 полностью отключает установку", () => {
-    const dir = tempProject();
-    const result = runPostinstall(dir, { KUZA_NO_POSTINSTALL: "1" });
-    expect(result.status).toBe(0);
+    expect(result.stdout).toMatch(/project files were not modified/i);
+    expect(result.stdout).toMatch(/npm create kuza@latest/);
+    expect(result.stdout).toMatch(/KUZA_NO_POSTINSTALL|kuza docs/);
     expect(readdirSync(dir)).toEqual([]);
   });
 
-  it("KUZA_INSTALL_MODE=minimal не создаёт landing", () => {
-    const dir = tempProject();
-    const result = runPostinstall(dir, { KUZA_INSTALL_MODE: "minimal" });
-    expect(result.status).toBe(0);
-    expect(existsSync(join(dir, "index.html"))).toBe(false);
-    expect(existsSync(join(dir, "package.json"))).toBe(true);
-  });
-
-  it("в существующем проекте не создаёт landing и добавляет зависимость", () => {
+  it("does not modify an existing project or its package.json", () => {
     const dir = tempProject();
     writeJson(dir, "package.json", {
       name: "web",
+      scripts: { dev: "vite" },
       dependencies: { react: "^19.0.0" },
     });
     mkdirSync(join(dir, "src"));
     writeFileSync(join(dir, "index.html"), "<div id=root></div>");
-    const result = runPostinstall(dir);
-    expect(result.status).toBe(0);
-    expect(result.stdout).toMatch(/existing project detected/i);
-    expect(existsSync(join(dir, "main.kuza"))).toBe(false);
-    const pkg = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
-    expect(pkg.dependencies["kuza-lang"]).toBeTruthy();
-  });
-
-  it("в корне monorepo молчит и ничего не пишет", () => {
-    const dir = tempProject();
-    writeJson(dir, "package.json", { name: "mono", private: true, workspaces: ["packages/*"] });
-    const result = runPostinstall(dir);
-    expect(result.status).toBe(0);
-    expect(result.stdout).toMatch(/monorepo/i);
-    expect(readdirSync(dir).sort()).toEqual(["package.json"]);
-  });
-
-  it("существующий Kuza-проект не меняется", () => {
-    const dir = tempProject();
-    writeFileSync(join(dir, "main.kuza"), 'log >> "mine";\n');
-    writeJson(dir, "package.json", { dependencies: { "kuza-lang": "^0.5.8" } });
     const before = readFileSync(join(dir, "package.json"), "utf8");
     const result = runPostinstall(dir);
     expect(result.status).toBe(0);
-    expect(result.stdout).toMatch(/existing Kuza project/i);
+    expect(result.stdout).toMatch(/project files were not modified/i);
     expect(readFileSync(join(dir, "package.json"), "utf8")).toBe(before);
+    expect(existsSync(join(dir, "main.kuza"))).toBe(false);
+    expect(readdirSync(dir).sort()).toEqual(["index.html", "package.json", "src"]);
+  });
+
+  it("ignores legacy scaffolding environment variables", () => {
+    const dir = tempProject();
+    const result = runPostinstall(dir, {
+      KUZA_INSTALL_MODE: "minimal",
+      KUZA_TARGET: "backend",
+    });
+    expect(result.status).toBe(0);
+    expect(readdirSync(dir)).toEqual([]);
+  });
+
+  it("is silent for global installs", () => {
+    const dir = tempProject();
+    const result = runPostinstall(dir, { npm_config_global: "true" });
+    expect(result.status).toBe(0);
+    expect(result.stdout.trim()).toBe("");
+    expect(readdirSync(dir)).toEqual([]);
+  });
+
+  it("KUZA_NO_POSTINSTALL=1 silences the hint without writing files", () => {
+    const dir = tempProject();
+    const result = runPostinstall(dir, { KUZA_NO_POSTINSTALL: "1" });
+    expect(result.status).toBe(0);
+    expect(result.stdout.trim()).toBe("");
+    expect(readdirSync(dir)).toEqual([]);
   });
 });
 
@@ -468,7 +463,7 @@ describe("CLI: --json и новые команды", () => {
     expect(report.ok).toBe(true);
     expect(report.mode).toBe("minimal");
     expect(report.detection.kind).toBe("empty");
-    expect(report.dependenciesAdded["kuza-lang"]).toMatch(/^\^0\.5\./);
+    expect(report.dependenciesAdded["kuza-lang"]).toMatch(/^\^6\./);
   });
 
   it("kuza integrations --json отдаёт verified и roadmap", () => {

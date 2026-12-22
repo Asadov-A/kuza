@@ -18,6 +18,7 @@ import {
   integrationSummary,
   type IntegrationDefinition,
 } from "./index.js";
+import { englishIntegration } from "./locale.js";
 
 export interface PackageManifest {
   name?: string;
@@ -66,7 +67,16 @@ export function searchIntegrations(
       if (filters.status && item.status !== filters.status) return false;
       if (filters.category && item.category !== filters.category) return false;
       if (query) {
-        const haystack = [item.id, item.name, item.packageName, item.category, item.status, item.summary, item.gap ?? ""]
+        const english = englishIntegration(item);
+        const haystack = [
+          item.id,
+          item.name,
+          item.packageName,
+          item.category,
+          item.status,
+          english.summary,
+          english.gap ?? "",
+        ]
           .join(" ")
           .toLowerCase();
         if (!query.split(/\s+/).every((word) => haystack.includes(word))) return false;
@@ -117,32 +127,32 @@ export function inspectIntegration(
 
   if (definition.status !== "verified") {
     recommendations.push(
-      `Интеграция ещё не проверена (${definition.status}): kuza integrate откажется её устанавливать.`,
+      `Integration is not verified yet (${definition.status}): kuza integrate will refuse to install it.`,
     );
   } else if (installedVersion) {
     if (definition.versionRange && !satisfiesVersionRange(installedVersion, definition.versionRange)) {
       packageStatus = "version-mismatch";
       issues.push(
-        `Установлена ${definition.packageName}@${installedVersion}, проверенный диапазон: ${definition.versionRange}.`,
+        `Installed ${definition.packageName}@${installedVersion}, verified range: ${definition.versionRange}.`,
       );
       recommendations.push(
-        `Проверьте npm ls ${definition.packageName}; для гарантированной совместимости нужна версия ${definition.testedWith}.`,
+        `Check npm ls ${definition.packageName}; version ${definition.testedWith} is required for guaranteed compatibility.`,
       );
     } else {
       packageStatus = "ok";
     }
     if (declaredRange && !satisfiesVersionRange(installedVersion, declaredRange)) {
       issues.push(
-        `package.json требует ${definition.packageName}@${declaredRange}, а установлена ${installedVersion}.`,
+        `package.json requires ${definition.packageName}@${declaredRange}, but ${installedVersion} is installed.`,
       );
-      recommendations.push(`Выполните npm install ${definition.packageName}.`);
+      recommendations.push(`Run npm install ${definition.packageName}.`);
     }
   } else {
-    issues.push(`Пакет ${definition.packageName} не установлен в node_modules.`);
+    issues.push(`Package ${definition.packageName} is not installed in node_modules.`);
     if (declaredRange) {
-      recommendations.push(`Зависимость объявлена (${declaredRange}), но пакет не установлен — выполните npm install.`);
+      recommendations.push(`Dependency is declared (${declaredRange}) but the package is not installed — run npm install.`);
     } else {
-      recommendations.push(`Запустите kuza integrate ${definition.id}, затем npm install.`);
+      recommendations.push(`Run kuza integrate ${definition.id}, then npm install.`);
     }
   }
 
@@ -224,10 +234,10 @@ export function checkProjectIntegrations(projectDir = process.cwd()): ProjectInt
       status,
     });
     if (status === "missing") {
-      report.recommendations.push(`npm install — ${definition.packageName} объявлен, но не установлен.`);
+      report.recommendations.push(`npm install — ${definition.packageName} is declared but not installed.`);
     } else if (status === "version-mismatch") {
       report.recommendations.push(
-        `${definition.packageName}@${installedVersion} вне проверенного диапазона ${definition.versionRange ?? "?"}; протестировано с ${definition.testedWith}.`,
+        `${definition.packageName}@${installedVersion} is outside the verified range ${definition.versionRange ?? "?"}; tested with ${definition.testedWith}.`,
       );
     }
   }

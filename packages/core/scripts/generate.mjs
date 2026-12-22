@@ -1,14 +1,18 @@
 #!/usr/bin/env node
 /**
- * ГЕНЕРАТОР АРТЕФАКТОВ.
+ * Generates derived artefacts from the command catalogue.
  *
- * Один файл commands.json — и из него появляется всё остальное:
- *   • src/commands.generated.ts  — данные для компилятора и автодополнения
- *   • ../../docs/commands.md     — документация
- *   • packages/vscode/syntaxes/* — подсветка для VS Code (если пакет есть)
- *   • packages/vscode/snippets/* — сниппеты (если пакет есть)
+ * commands.json is the source of truth. This script produces:
+ *   - src/commands.generated.ts       typed data for the compiler and runtime
+ *   - ../../docs/commands.md          the complete command reference
+ *   - packages/vscode/syntaxes/*      TextMate grammar when the extension exists
+ *   - packages/vscode/snippets/*      snippets when the extension exists
  *
- * Запуск: npm run generate   (из корня или из packages/core)
+ * English descriptions and examples come from the shared overlay in
+ * packages/cli/templates/docs-en.json so every generated document and editor
+ * description is English-only.
+ *
+ * Run from the repository root: npm run generate
  */
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -19,59 +23,137 @@ const here = dirname(fileURLToPath(import.meta.url));
 const packageDir = join(here, "..");
 const repoRoot = join(packageDir, "..", "..");
 
-// ── 1. Читаем config.ts (единственный источник имени и расширения) ────
-const configSource = readFileSync(join(packageDir, "src", "config.ts"), "utf8");
-const pick = (key) => {
+function readConfig(key) {
+  const configSource = readFileSync(join(packageDir, "src", "config.ts"), "utf8");
   const match = configSource.match(new RegExp(`export const ${key} = "([^"]*)"`));
-  if (!match) throw new Error(`Не нашёл ${key} в src/config.ts`);
+  if (!match) throw new Error(`Missing ${key} in src/config.ts`);
   return match[1];
-};
-const NAME = pick("NAME");
-const EXT = pick("EXT");
-const VERSION = pick("VERSION");
-const TAGLINE = pick("TAGLINE");
+}
 
-// ── 2. Читаем и проверяем commands.json ───────────────────────────────
+const NAME = readConfig("NAME");
+const EXT = readConfig("EXT");
+const VERSION = readConfig("VERSION");
+const TAGLINE = readConfig("TAGLINE");
+
 const dataPath = join(packageDir, "commands.json");
 const data = JSON.parse(readFileSync(dataPath, "utf8"));
 
+const overlayPath = join(repoRoot, "packages", "cli", "templates", "docs-en.json");
+const overlay = existsSync(overlayPath)
+  ? JSON.parse(readFileSync(overlayPath, "utf8"))
+  : { commands: {}, structures: {}, keywords: {} };
+
+const enCommand = (command) =>
+  overlay.commands?.[command.id] ?? {
+    description: command.description,
+    example: command.example,
+  };
+const enStructure = (structure) =>
+  overlay.structures?.[structure.name] ?? {
+    description: structure.description,
+    example: structure.example,
+  };
+const enKeyword = (keyword) =>
+  overlay.keywords?.[keyword.name] ?? {
+    description: keyword.description,
+    example: keyword.example,
+  };
+
+/** English snippet overrides for structures whose snippet still had Russian sample data. */
+const STRUCTURE_SNIPPET = {
+  insert: 'insert into ${1:users} values <${2:1, "Ava"}>;$0',
+  table: ':${1:users} = table<${2:id, name}>;\n${1:users}.add<${3:1, "Ava"}>;$0',
+};
+
+/** English signatures for structures whose raw syntax still has Russian placeholders. */
+const STRUCTURE_SYNTAX = {
+  select: "select columns from table where condition order by column desc limit N",
+  update: "update table set column = value where condition;",
+  delete: "delete from table where condition;",
+  insert: 'insert into users values <1, "Ava", 30>;',
+};
+
+// 1. Validate commands.json.
 const problems = [];
 const categoryIds = new Set((data.categories ?? []).map((category) => category.id));
 const seen = new Map();
 
 for (const command of data.commands ?? []) {
   if (!categoryIds.has(command.category)) {
-    problems.push(`Команда "${command.name}": неизвестная категория "${command.category}"`);
+    problems.push(`Command "${command.name}": unknown category "${command.category}"`);
   }
   for (const name of [command.name, ...(command.aliases ?? [])]) {
     if (seen.has(name)) {
-      problems.push(`Имя "${name}" встречается дважды: ${seen.get(name)} и ${command.name}`);
+      problems.push(`Name "${name}" is used twice: ${seen.get(name)} and ${command.name}`);
     } else {
       seen.set(name, command.name);
     }
   }
-  const placeholders = [...String(command.codegen).matchAll(/\{(\d+)\}/g)].map((m) => Number(m[1]));
+  const placeholders = [...String(command.codegen).matchAll(/\{(\d+)\}/g)].map((match) =>
+    Number(match[1]),
+  );
   for (const index of placeholders) {
     if (index >= (command.params?.length ?? 0)) {
       problems.push(
-        `Команда "${command.name}": в codegen есть {${index}}, но параметров только ${command.params?.length ?? 0}`,
+        `Command "${command.name}": codegen uses {${index}} but only ${command.params?.length ?? 0} parameters are declared`,
       );
     }
   }
   if (command.args === "none" && placeholders.length > 0) {
-    problems.push(`Команда "${command.name}": args = "none", но codegen ждёт аргументы`);
+    problems.push(`Command "${command.name}": args = "none" but codegen uses arguments`);
   }
 }
 
 if (problems.length > 0) {
-  console.error("❌ commands.json содержит ошибки:");
-  for (const problem of problems) console.error("   • " + problem);
+  console.error("commands.json has errors:");
+  for (const problem of problems) console.error("  - " + problem);
   process.exit(1);
 }
 
-// ── 3. src/commands.generated.ts ──────────────────────────────────────
-const generatedTs = `// ⚠️ ЭТОТ ФАЙЛ СГЕНЕРИРОВАН ИЗ commands.json — не редактируй его вручную.
-// Чтобы изменить команды: правь commands.json и запусти "npm run generate".
+// 2. src/commands.generated.ts.
+// The generated module carries English descriptions and examples (from the
+// shared overlay) so runtime, CLI help and AI context never see Russian text.
+const englishData = {
+  categories: data.categories.map((category) => ({
+    id: category.id,
+    title: category.titleEn || category.title,
+    titleEn: category.titleEn || category.title,
+  })),
+  keywords: (data.keywords ?? []).map((keyword) => {
+    const en = enKeyword(keyword);
+    return { name: keyword.name, description: en.description, example: en.example };
+  }),
+  structures: (data.structures ?? []).map((structure) => {
+    const en = enStructure(structure);
+    return {
+      name: structure.name,
+      syntax: STRUCTURE_SYNTAX[structure.name] ?? structure.syntax,
+      description: en.description,
+      example: en.example,
+      snippet: STRUCTURE_SNIPPET[structure.name] ?? structure.snippet,
+    };
+  }),
+  commands: (data.commands ?? []).map((command) => {
+    const en = enCommand(command);
+    return {
+      id: command.id,
+      name: command.name,
+      aliases: command.aliases,
+      category: command.category,
+      args: command.args,
+      min: command.min,
+      max: command.max,
+      params: command.params,
+      description: en.description,
+      example: en.example,
+      codegen: command.codegen,
+      returns: command.returns,
+    };
+  }),
+};
+
+const generatedTs = `// This file is generated from commands.json. Do not edit it by hand.
+// To update it, edit commands.json and run "npm run generate".
 
 export interface CommandsDataShape {
   categories: Array<{ id: string; title: string; titleEn: string }>;
@@ -99,101 +181,113 @@ export interface CommandsDataShape {
   }>;
 }
 
-export const COMMANDS_DATA: CommandsDataShape = ${JSON.stringify(data, null, 2)};
+export const COMMANDS_DATA: CommandsDataShape = ${JSON.stringify(englishData, null, 2)};
 `;
 
 writeFileSync(join(packageDir, "src", "commands.generated.ts"), generatedTs, "utf8");
 
-// ── 4. docs/commands.md ───────────────────────────────────────────────
+// 3. docs/commands.md (English).
 const docs = [];
-docs.push(`# Команды ${NAME}`);
+docs.push(`# ${NAME} command reference`);
 docs.push("");
 docs.push(
-  `> Файл сгенерирован из \`packages/core/commands.json\`. Хочешь новую команду — добавь запись туда и запусти \`npm run generate\`.`,
+  "> Generated from `packages/core/commands.json`. To change a command, update the catalogue and run `npm run generate`.",
 );
 docs.push("");
-docs.push(`Версия: ${VERSION}. Расширение файлов: \`.${EXT}\`. ${TAGLINE}.`);
+docs.push(`Version: ${VERSION}. File extension: \`.${EXT}\`. ${TAGLINE}.`);
 docs.push("");
-docs.push(`Всего команд: **${data.commands.length}**.`);
+docs.push(`Total commands: **${data.commands.length}**.`);
 docs.push("");
-docs.push("## Синтаксис");
+docs.push("## Structures");
 docs.push("");
-docs.push("| Конструкция | Что делает |");
+docs.push("| Syntax | What it does |");
 docs.push("| --- | --- |");
 for (const structure of data.structures) {
-  docs.push(`| \`${structure.syntax}\` | ${structure.description} |`);
+  const en = enStructure(structure);
+  docs.push(
+    `| \`${(STRUCTURE_SYNTAX[structure.name] ?? structure.syntax).replace(/\|/g, "\\|")}\` | ${en.description.replace(/\|/g, "\\|")} |`,
+  );
 }
 docs.push("");
-docs.push("### Пример программы");
+docs.push("### Example program");
 docs.push("");
 docs.push("```" + EXT);
-docs.push(":name = \"Kuza\";");
-docs.push("log >> `Привет, ${name}!`;");
+docs.push(':name = "Kuza";');
+docs.push("log >> `Hello, ${name}!`;");
 docs.push("");
 docs.push("func add<a, b> >> [");
 docs.push("  return a + b;");
 docs.push("]");
 docs.push("");
 docs.push("?add<2, 3> > 4 >> [");
-docs.push("  log >> \"больше четырёх\";");
+docs.push('  log >> "More than four";');
 docs.push("] || [");
-docs.push("  log >> \"мало\";");
+docs.push('  log >> "Four or fewer";');
 docs.push("]");
 docs.push("```");
 docs.push("");
-docs.push("## Ключевые слова");
+docs.push("## Keywords");
 docs.push("");
-docs.push("| Ключевое слово | Что делает |");
+docs.push("| Keyword | What it does |");
 docs.push("| --- | --- |");
 for (const keyword of data.keywords) {
-  docs.push(`| \`${keyword.name}\` | ${keyword.description} |`);
+  const en = enKeyword(keyword);
+  docs.push(`| \`${keyword.name}\` | ${en.description.replace(/\|/g, "\\|")} |`);
 }
 docs.push("");
-docs.push("## Команды по категориям");
+docs.push("## Commands by category");
 for (const category of data.categories) {
   const commands = data.commands.filter((command) => command.category === category.id);
   if (commands.length === 0) continue;
   docs.push("");
-  docs.push(`### ${category.title}`);
+  docs.push(`### ${category.titleEn || category.title}`);
   docs.push("");
-  docs.push("| Команда | Что делает | Пример |");
+  docs.push("| Command | What it does | Example |");
   docs.push("| --- | --- | --- |");
   for (const command of commands) {
+    const en = enCommand(command);
     const aliases = command.aliases?.length ? ` (${command.aliases.join(", ")})` : "";
     docs.push(
-      `| \`${command.name}\`${aliases} | ${command.description} | \`${command.example.replace(/\|/g, "\\|")}\` |`,
+      `| \`${command.name}\`${aliases} | ${en.description.replace(/\|/g, "\\|")} | \`${en.example.replace(/\|/g, "\\|")}\` |`,
     );
   }
 }
 docs.push("");
-docs.push("## Как добавить свою команду");
+docs.push("## Adding your own command");
 docs.push("");
-docs.push("1. Открой `packages/core/commands.json`.");
-docs.push("2. Добавь объект в массив `commands`: имя, категория, аргументы, описание, пример и `codegen`.");
-docs.push("3. В `codegen` подставляй аргументы через `{0}`, `{1}` или все сразу через `{rest}`.");
-docs.push("4. Запусти `npm run generate` — обновятся компилятор, подсветка, сниппеты и этот файл.");
+docs.push("1. Edit `packages/core/commands.json`.");
+docs.push(
+  "2. Add an entry to `commands`: name, category, arguments, parameters, description, example and `codegen`.",
+);
+docs.push(
+  "3. In `codegen` use `{0}`, `{1}` and so on for parameters, and `{rest}` for the remaining arguments.",
+);
+docs.push(
+  "4. Run `npm run generate` to update the data module, the documentation, grammar and snippets.",
+);
 docs.push("");
-docs.push("Пример:");
+docs.push("Example:");
 docs.push("");
 docs.push("```json");
-docs.push('{ "id": "shout", "name": "shout", "aliases": ["крик"], "category": "output",');
-docs.push('  "args": "single", "params": ["text"], "description": "Вывести громко",');
-docs.push('  "example": "shout >> \\"привет\\";", "codegen": "console.log(String({0}).toUpperCase() + \\"!\\")" }');
+docs.push('{ "id": "shout", "name": "shout", "aliases": ["loud"], "category": "output",');
+docs.push('  "args": "single", "params": ["text"], "description": "Print text in upper case",');
+docs.push('  "example": "shout >> \\"Hello\\";", "codegen": "console.log(String({0}).toUpperCase() + \\"!\\")" }');
 docs.push("```");
 docs.push("");
 
 mkdirSync(join(repoRoot, "docs"), { recursive: true });
 writeFileSync(join(repoRoot, "docs", "commands.md"), docs.join("\n"), "utf8");
 
-// ── 5. VS Code: подсветка и сниппеты (если пакет уже создан) ──────────
+// 4. VS Code grammar, snippets and language configuration when the extension is present.
 const vscodeDir = join(repoRoot, "packages", "vscode");
 if (existsSync(vscodeDir)) {
   const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const commandNames = [...new Set(data.commands.flatMap((command) => [command.name, ...(command.aliases ?? [])]))]
+  const commandNames = [
+    ...new Set(data.commands.flatMap((command) => [command.name, ...(command.aliases ?? [])])),
+  ]
     .sort((a, b) => b.length - a.length)
     .map(escapeRegex)
     .join("|");
-  // Слова, которые не являются командами, но должны подсвечиваться.
   const syntaxKeywords = [
     "select",
     "from",
@@ -284,10 +378,13 @@ if (existsSync(vscodeDir)) {
 
   const snippets = {};
   for (const structure of data.structures) {
+    const en = enStructure(structure);
     snippets[structure.name] = {
       prefix: structure.name,
-      body: structure.snippet.split("\n").map((line) => line.replace(/^\t+/, (tabs) => "\t".repeat(tabs.length))),
-      description: structure.description,
+      body: (STRUCTURE_SNIPPET[structure.name] ?? structure.snippet)
+        .split("\n")
+        .map((line) => line.replace(/^\t+/, (tabs) => "\t".repeat(tabs.length))),
+      description: en.description,
     };
   }
   mkdirSync(join(vscodeDir, "snippets"), { recursive: true });
@@ -330,7 +427,6 @@ if (existsSync(vscodeDir)) {
     "utf8",
   );
 
-  // Манифест расширения подтягиваем к config.ts: имя, расширение, версия.
   const manifestPath = join(vscodeDir, "package.json");
   if (existsSync(manifestPath)) {
     const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
@@ -357,9 +453,7 @@ if (existsSync(vscodeDir)) {
     manifest.contributes.grammars = [
       { language: EXT, scopeName: "source." + EXT, path: "./syntaxes/" + EXT + ".tmLanguage.json" },
     ];
-    manifest.contributes.snippets = [
-      { language: EXT, path: "./snippets/" + EXT + ".json" },
-    ];
+    manifest.contributes.snippets = [{ language: EXT, path: "./snippets/" + EXT + ".json" }];
     const runEntry = (manifest.contributes.commands ?? []).find(
       (entry) => entry.command === NAME.toLowerCase() + ".run",
     );
@@ -367,9 +461,9 @@ if (existsSync(vscodeDir)) {
     writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + "\n", "utf8");
   }
 
-  console.log("   • VS Code: подсветка, сниппеты, language-configuration и манифест обновлены");
+  console.log("  VS Code: grammar, snippets, language-configuration and manifest updated");
 }
 
-console.log(`✅ ${NAME} ${VERSION}: ${data.commands.length} команд, ${data.categories.length} категорий`);
-console.log("   • packages/core/src/commands.generated.ts");
-console.log("   • docs/commands.md");
+console.log(`OK ${NAME} ${VERSION}: ${data.commands.length} commands, ${data.categories.length} categories`);
+console.log("  - packages/core/src/commands.generated.ts");
+console.log("  - docs/commands.md");

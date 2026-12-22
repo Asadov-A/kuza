@@ -81,7 +81,7 @@ describe("ошибки", () => {
     expect(result.ok).toBe(false);
     expect(result.errors[0]!.line).toBe(2);
     expect(result.errors[0]!.column).toBe(6);
-    expect(result.errors[0]!.message).toContain("Неизвестная команда");
+    expect(result.errors[0]!.message).toContain("Unknown command");
   });
 
   it("подсказывает похожее имя", () => {
@@ -92,13 +92,13 @@ describe("ошибки", () => {
   it("проверяет число аргументов", () => {
     const result = compile("log >> <1, 2>;");
     expect(result.ok).toBe(false);
-    expect(result.errors[0]!.message).toContain("2 аргумента");
+    expect(result.errors[0]!.message).toContain("2 arguments");
   });
 
   it("ловит незакрытый блок", () => {
     const result = compile("?true >> [\n  log >> 1;\n");
     expect(result.ok).toBe(false);
-    expect(result.errors[0]!.message).toContain("Не закрыт блок");
+    expect(result.errors[0]!.message).toContain("Unclosed block");
   });
 
   it("ловит опечатку в объявлении переменной", () => {
@@ -249,7 +249,7 @@ describe("шаг A: удобства языка", () => {
     const source = ":n = lenn >> items;";
     const result = compile(source, { mode: "body" });
     const text = formatDiagnostic(result.errors[0]!, source);
-    expect(text).toContain("Исправление:");
+    expect(text).toContain("Fix:");
     expect(text).toContain("len >> items");
   });
 });
@@ -354,7 +354,7 @@ describe("шаг C: сайты", () => {
 
     const result = await run(source);
     expect(result.error).toBeUndefined();
-    expect(result.output.map((entry) => entry.message).join(" ")).toContain("Страница собрана");
+    expect(result.output.map((entry) => entry.message).join(" ")).toContain("Page built");
   });
 
   it("render не требует ни скобок, ни аргументов", () => {
@@ -396,7 +396,7 @@ describe("шаг C: сайты", () => {
   it("блок без [ — понятная ошибка", () => {
     const result = compile('body >> "нет";');
     expect(result.ok).toBe(false);
-    expect(result.errors[0]!.message).toContain("блок");
+    expect(result.errors[0]!.message).toContain("block");
   });
 });
 
@@ -418,7 +418,7 @@ describe("шаг D: экран, данные и сервер", () => {
       ].join("\n"),
     );
     expect(result.error).toBeUndefined();
-    expect(result.output.filter((entry) => entry.message.includes("Страница собрана"))).toHaveLength(2);
+    expect(result.output.filter((entry) => entry.message.includes("Page built"))).toHaveLength(2);
   });
 
   it("контейнер принимает Tailwind-классы", () => {

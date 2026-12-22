@@ -132,13 +132,13 @@ function validateFileList(files: unknown, issues: AdapterIssue[], path: string):
   if (files === undefined) return;
   if (typeof files === "function") return;
   if (!Array.isArray(files)) {
-    issues.push({ path, message: "files должен быть массивом или функцией от контекста", severity: "error" });
+    issues.push({ path, message: "files must be an array or a function of the context", severity: "error" });
     return;
   }
   files.forEach((file, index) => {
     const itemPath = `${path}[${index}]`;
     if (!isRecord(file) || typeof file.path !== "string" || typeof file.content !== "string") {
-      issues.push({ path: itemPath, message: "файл адаптера должен содержать строковые path и content", severity: "error" });
+      issues.push({ path: itemPath, message: "Each adapter file must contain string path and content", severity: "error" });
       return;
     }
     if (
@@ -149,7 +149,7 @@ function validateFileList(files: unknown, issues: AdapterIssue[], path: string):
     ) {
       issues.push({
         path: `${itemPath}.path`,
-        message: "путь файла адаптера должен быть относительным и не выходить за пределы проекта",
+        message: "Adapter file path must be relative and stay inside the project",
         severity: "error",
       });
     }
@@ -161,38 +161,38 @@ export function validateAdapter(value: unknown): AdapterValidationResult {
   const errors: AdapterIssue[] = [];
   const warnings: AdapterIssue[] = [];
   if (!isRecord(value)) {
-    errors.push({ path: "$", message: "адаптер должен быть объектом", severity: "error" });
+    errors.push({ path: "$", message: "adapter must be an object", severity: "error" });
     return { valid: false, errors, warnings };
   }
   if (value.apiVersion !== ADAPTER_API_VERSION) {
     errors.push({
       path: "apiVersion",
-      message: `ожидается apiVersion=${ADAPTER_API_VERSION}, получено ${String(value.apiVersion)}`,
+      message: `expected apiVersion=${ADAPTER_API_VERSION}, got ${String(value.apiVersion)}`,
       severity: "error",
     });
   }
   if (typeof value.id !== "string" || !ID_PATTERN.test(value.id)) {
     errors.push({
       path: "id",
-      message: "id должен состоять из строчных латинских букв, цифр и дефиса",
+      message: "id must be lowercase Latin letters, digits and dashes",
       severity: "error",
     });
   }
   if (typeof value.name !== "string" || value.name.trim() === "") {
-    errors.push({ path: "name", message: "name обязателен", severity: "error" });
+    errors.push({ path: "name", message: "name is required", severity: "error" });
   }
   if (typeof value.version !== "string" || !SEMVER_PATTERN.test(value.version)) {
-    errors.push({ path: "version", message: "version должен быть semver вида 1.2.3", severity: "error" });
+    errors.push({ path: "version", message: "version must be semver like 1.2.3", severity: "error" });
   }
   if (!isRecord(value.package) || typeof value.package.name !== "string" || value.package.name.trim() === "") {
-    errors.push({ path: "package.name", message: "package.name обязателен", severity: "error" });
+    errors.push({ path: "package.name", message: "package.name is required", severity: "error" });
   } else {
     const pkg = value.package;
     if (pkg.range !== undefined && (typeof pkg.range !== "string" || !VERSION_RANGE_PATTERN.test(pkg.range))) {
-      errors.push({ path: "package.range", message: "package.range должен быть диапазоном версий npm", severity: "error" });
+      errors.push({ path: "package.range", message: "package.range must be a version range", severity: "error" });
     }
     if (pkg.testedWith !== undefined && (typeof pkg.testedWith !== "string" || !SEMVER_PATTERN.test(pkg.testedWith))) {
-      errors.push({ path: "package.testedWith", message: "package.testedWith должен быть semver", severity: "error" });
+      errors.push({ path: "package.testedWith", message: "package.testedWith must be semver", severity: "error" });
     }
     if (
       typeof pkg.range === "string" &&
@@ -201,39 +201,39 @@ export function validateAdapter(value: unknown): AdapterValidationResult {
     ) {
       warnings.push({
         path: "package.testedWith",
-        message: `testedWith ${pkg.testedWith} не входит в диапазон ${pkg.range}`,
+        message: `testedWith ${pkg.testedWith} is outside the range ${pkg.range}`,
         severity: "warning",
       });
     }
   }
   if (!isRecord(value.compatibility)) {
-    errors.push({ path: "compatibility", message: "compatibility обязателен", severity: "error" });
+    errors.push({ path: "compatibility", message: "compatibility is required", severity: "error" });
   } else {
     const compat = value.compatibility;
     if (typeof compat.level !== "string" || !COMPATIBILITY_LEVELS.includes(compat.level as CompatibilityLevel)) {
       errors.push({
         path: "compatibility.level",
-        message: `level должен быть одним из: ${COMPATIBILITY_LEVELS.join(", ")}`,
+        message: `level must be one of: ${COMPATIBILITY_LEVELS.join(", ")}`,
         severity: "error",
       });
     }
     if (typeof compat.kuza !== "string" || !VERSION_RANGE_PATTERN.test(compat.kuza)) {
-      errors.push({ path: "compatibility.kuza", message: "compatibility.kuza должен быть диапазоном версий", severity: "error" });
+      errors.push({ path: "compatibility.kuza", message: "compatibility.kuza must be a version range", severity: "error" });
     }
     if (compat.node !== undefined && (typeof compat.node !== "string" || !VERSION_RANGE_PATTERN.test(compat.node))) {
-      errors.push({ path: "compatibility.node", message: "compatibility.node должен быть диапазоном версий", severity: "error" });
+      errors.push({ path: "compatibility.node", message: "compatibility.node must be a version range", severity: "error" });
     }
     if (compat.browser !== undefined && typeof compat.browser !== "boolean") {
-      errors.push({ path: "compatibility.browser", message: "compatibility.browser должен быть boolean", severity: "error" });
+      errors.push({ path: "compatibility.browser", message: "compatibility.browser must be boolean", severity: "error" });
     }
     if (compat.notes !== undefined && (!Array.isArray(compat.notes) || compat.notes.some((note) => typeof note !== "string"))) {
-      errors.push({ path: "compatibility.notes", message: "compatibility.notes должен быть массивом строк", severity: "error" });
+      errors.push({ path: "compatibility.notes", message: "compatibility.notes must be an array of strings", severity: "error" });
     }
     if (compat.runtimeFeatures !== undefined) {
       if (!Array.isArray(compat.runtimeFeatures)) {
         errors.push({
           path: "compatibility.runtimeFeatures",
-          message: "runtimeFeatures должен быть массивом",
+          message: "runtimeFeatures must be an array",
           severity: "error",
         });
       } else {
@@ -241,7 +241,7 @@ export function validateAdapter(value: unknown): AdapterValidationResult {
           if (!KUZA_RUNTIME_FEATURES.includes(feature as KuzaRuntimeFeature)) {
             errors.push({
               path: "compatibility.runtimeFeatures",
-              message: `неизвестная возможность рантайма: ${String(feature)}`,
+              message: `unknown runtime feature: ${String(feature)}`,
               severity: "error",
             });
           }
@@ -251,36 +251,36 @@ export function validateAdapter(value: unknown): AdapterValidationResult {
   }
   if (value.runtime !== undefined) {
     if (!isRecord(value.runtime)) {
-      errors.push({ path: "runtime", message: "runtime должен быть объектом", severity: "error" });
+      errors.push({ path: "runtime", message: "runtime must be an object", severity: "error" });
     } else {
       const mode = value.runtime.importMode;
       if (mode !== undefined && !["auto", "default", "namespace", "named"].includes(String(mode))) {
         errors.push({
           path: "runtime.importMode",
-          message: "importMode должен быть auto, default, namespace или named",
+          message: "importMode must be auto, default, namespace or named",
           severity: "error",
         });
       }
       if (value.runtime.globals !== undefined && !Array.isArray(value.runtime.globals)) {
-        errors.push({ path: "runtime.globals", message: "globals должен быть массивом имён", severity: "error" });
+        errors.push({ path: "runtime.globals", message: "globals must be an array of names", severity: "error" });
       } else if (Array.isArray(value.runtime.globals) && value.runtime.globals.some((name) => typeof name !== "string")) {
-        errors.push({ path: "runtime.globals", message: "globals должен содержать только строки", severity: "error" });
+        errors.push({ path: "runtime.globals", message: "globals must contain only strings", severity: "error" });
       }
       if (value.runtime.setup !== undefined && typeof value.runtime.setup !== "string") {
-        errors.push({ path: "runtime.setup", message: "runtime.setup должен быть строкой-командой", severity: "error" });
+        errors.push({ path: "runtime.setup", message: "runtime.setup must be a command string", severity: "error" });
       }
     }
   }
   if (value.build !== undefined) {
     if (!isRecord(value.build)) {
-      errors.push({ path: "build", message: "build должен быть объектом", severity: "error" });
+      errors.push({ path: "build", message: "build must be an object", severity: "error" });
     } else if (
       value.build.bundler !== undefined &&
       !["kuza", "esbuild", "vite", "custom"].includes(String(value.build.bundler))
     ) {
       errors.push({
         path: "build.bundler",
-        message: "bundler должен быть kuza, esbuild, vite или custom",
+        message: "bundler must be kuza, esbuild, vite or custom",
         severity: "error",
       });
     }
@@ -289,29 +289,29 @@ export function validateAdapter(value: unknown): AdapterValidationResult {
     if (!isRecord(value.types) || !["bundled", "@types", "none"].includes(String(value.types.source))) {
       errors.push({
         path: "types.source",
-        message: "types.source должен быть bundled, @types или none",
+        message: "types.source must be bundled, @types or none",
         severity: "error",
       });
     }
   }
   if (value.hooks !== undefined && (!isRecord(value.hooks) || (value.hooks.setup !== undefined && typeof value.hooks.setup !== "function"))) {
-    errors.push({ path: "hooks.setup", message: "hooks.setup должен быть функцией", severity: "error" });
+    errors.push({ path: "hooks.setup", message: "hooks.setup must be a function", severity: "error" });
   } else if (isRecord(value.hooks)) {
     for (const key of Object.keys(value.hooks)) {
       if (key !== "setup") {
-        warnings.push({ path: `hooks.${key}`, message: `неизвестный хук "${key}" будет проигнорирован`, severity: "warning" });
+        warnings.push({ path: `hooks.${key}`, message: `unknown hook "${key}" will be ignored`, severity: "warning" });
       }
     }
   }
   validateFileList(value.files, errors, "files");
   if (value.docs !== undefined && typeof value.docs !== "string") {
-    errors.push({ path: "docs", message: "docs должен быть строкой", severity: "error" });
+    errors.push({ path: "docs", message: "docs must be a string", severity: "error" });
   }
   if (value.description !== undefined && typeof value.description !== "string") {
-    errors.push({ path: "description", message: "description должен быть строкой", severity: "error" });
+    errors.push({ path: "description", message: "description must be a string", severity: "error" });
   }
   if (isRecord(value.package) && value.package.optional !== undefined && typeof value.package.optional !== "boolean") {
-    errors.push({ path: "package.optional", message: "package.optional должен быть boolean", severity: "error" });
+    errors.push({ path: "package.optional", message: "package.optional must be a boolean", severity: "error" });
   }
   return {
     valid: errors.length === 0,
@@ -362,7 +362,7 @@ export function checkAdapterCompatibility(
   if (!satisfiesVersionRange(kuzaVersion, adapter.compatibility.kuza)) {
     issues.push({
       path: "compatibility.kuza",
-      message: `адаптер требует Kuza ${adapter.compatibility.kuza}, установлена ${kuzaVersion}`,
+      message: `adapter requires Kuza ${adapter.compatibility.kuza}, but Kuza ${kuzaVersion} is installed`,
       severity: "error",
     });
   }
@@ -370,13 +370,13 @@ export function checkAdapterCompatibility(
     if (!nodeVersion) {
       issues.push({
         path: "compatibility.node",
-        message: `адаптер требует Node.js ${adapter.compatibility.node}, но рантайм не Node.js`,
+        message: `adapter requires Node.js ${adapter.compatibility.node}, but the runtime is not Node.js`,
         severity: "error",
       });
     } else if (!satisfiesVersionRange(nodeVersion, adapter.compatibility.node)) {
       issues.push({
         path: "compatibility.node",
-        message: `адаптер требует Node.js ${adapter.compatibility.node}, установлена ${nodeVersion}`,
+        message: `adapter requires Node.js ${adapter.compatibility.node}, but Node.js ${nodeVersion} is installed`,
         severity: "error",
       });
     }
@@ -386,7 +386,7 @@ export function checkAdapterCompatibility(
     // в Node это предупреждение, а не ошибка.
     issues.push({
       path: "compatibility.browser",
-      message: "адаптер предназначен для браузера; сейчас выполнено вне браузера",
+      message: "Adapter is for the browser; it is currently not running in a browser",
       severity: "warning",
     });
   }
@@ -402,7 +402,7 @@ export function checkAdapterCompatibility(
     if (!available) {
       issues.push({
         path: "compatibility.runtimeFeatures",
-        message: `возможность рантайма "${feature}" недоступна в текущем окружении`,
+        message: `runtime feature "${feature}" is not available in the current environment`,
         severity: "error",
       });
     }
