@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
+import { compile } from "kuza-core";
 
 const creator = fileURLToPath(new URL("../../create-kuza/index.js", import.meta.url));
 const dirs: string[] = [];
@@ -28,6 +29,14 @@ describe("create-kuza", () => {
     for (const file of ["index.html", "main.kuza", "public/docs.html", "package.json"]) {
       expect(existsSync(join(dir, file)), file).toBe(true);
     }
+    const source = readFileSync(join(dir, "main.kuza"), "utf8");
+    expect(compile(source).errors).toEqual([]);
+    expect(existsSync(join(dir, "public/kuza/index.html"))).toBe(false);
+    const build = spawnSync(process.execPath, [fileURLToPath(new URL("../dist/index.js", import.meta.url)), "build"], {
+      cwd: dir, encoding: "utf8", timeout: 30000,
+    });
+    expect(build.status, build.stdout + build.stderr).toBe(0);
+    expect(existsSync(join(dir, "dist/index.html"))).toBe(true);
     for (const file of ["server.kuza", "public/manifest.webmanifest", "AGENTS.md"]) {
       expect(existsSync(join(dir, file)), file).toBe(false);
     }

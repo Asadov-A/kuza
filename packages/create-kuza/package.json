@@ -1,6 +1,6 @@
 {
   "name": "create-kuza",
-  "version": "6.0.0",
+  "version": "6.0.1",
   "description": "Create a Kuza project or add Kuza to an existing project",
   "type": "module",
   "license": "MIT",
@@ -15,6 +15,6 @@
     "README.md"
   ],
   "dependencies": {
-    "kuza-lang": "^6.0.0"
+    "kuza-lang": "^6.0.1"
   }
 }

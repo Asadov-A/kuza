@@ -25,6 +25,7 @@ npm test         # if you add tests
 ```
 
 `npm start` is an alias for `npm run dev`.
+To open the separate Kuza product website bundled with the CLI, run `npx kuza welcome`.
 
 ## 2. Change it
 

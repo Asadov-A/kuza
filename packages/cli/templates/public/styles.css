@@ -7,10 +7,16 @@
   --muted: #a2a9af;
   --accent: #fb923c;
 }
+* { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text); font-family: system-ui, "Segoe UI", sans-serif; }
 #kuza-app { display: block; max-width: none; margin: 0; padding: 0; background: transparent; }
+#kuza-app .kuza-header.app-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 16px max(24px, calc((100% - 1040px) / 2)); border-bottom: 1px solid var(--line); }
+#kuza-app .app-brand { margin: 0; color: var(--text); font-size: 24px; font-weight: 750; letter-spacing: -.06em; }
+#kuza-app .kuza-nav.app-nav { display: flex; gap: 18px; flex-wrap: wrap; width: auto; }
+#kuza-app .nav-link { color: var(--muted); font-size: 14px; text-decoration: none; }
+#kuza-app .nav-link:hover, #kuza-app .docs-link:hover { color: var(--text); }
 #kuza-app .kuza-section.welcome { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; width: min(640px, calc(100% - 40px)); margin: 12vh auto; }
-#kuza-app .brand-logo { width: 42px; height: 42px; }
+#kuza-app .welcome img { width: 42px; height: 42px; }
 #kuza-app .welcome-title { font-size: clamp(38px, 7vw, 64px); line-height: 1.1; letter-spacing: -.05em; margin: 0; }
 #kuza-app .welcome-text { color: var(--muted); margin: 0; }
 #kuza-app .counter-value { font-size: 24px; font-weight: 600; margin: 12px 0 0; }

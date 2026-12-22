@@ -1,5 +1,5 @@
 window.KUZA_DATA = {
-  "version": "6.0.0",
+  "version": "6.0.1",
   "coreVersion": "6.0.0",
   "counts": {
     "verified": 47,

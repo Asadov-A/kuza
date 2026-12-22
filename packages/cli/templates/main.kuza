@@ -4,16 +4,23 @@
 
 view App<> >> [
   page >> "My Kuza app";
-  section<"welcome"> >> [
-    image >> <"/favicon.svg", "Kuza", "brand-logo">
-    heading >> <"Hello, Kuza!", "welcome-title">
-    para >> <"Your first Kuza application is ready.", "welcome-text">
-    para >> <"Count: {count}", "counter-value">
-    row<"actions"> >> [
-      button >> <"Add one", increment, "primary-button">
-      button >> <"Reset", reset, "secondary-button">
+  header<"app-header"> >> [
+    para >> <"kuza", "app-brand">;
+    nav<"app-nav"> >> [
+      link >> <"Documentation", "/docs.html", "nav-link">;
+      link >> <"GitHub ↗", "https://github.com/Asadov-A/kuza", "nav-link">;
     ];
-    link >> <"Documentation", "/docs.html", "docs-link">
+  ];
+  section<"welcome"> >> [
+    image >> <"/favicon.svg", "Kuza">;
+    heading >> <"Hello, Kuza!", "welcome-title">;
+    para >> <"Your first Kuza application is ready.", "welcome-text">;
+    para >> <"Count: {count}", "counter-value">;
+    row<"actions"> >> [
+      button >> <"Add one", increment, "primary-button">;
+      button >> <"Reset", reset, "secondary-button">;
+    ];
+    link >> <"Documentation", "/docs.html", "docs-link">;
   ];
   render;
 ];
